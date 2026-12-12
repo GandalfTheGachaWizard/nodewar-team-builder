@@ -350,7 +350,20 @@ def build(players: list[Player], meta: MetaModel, st: Settings) -> Result:
 
     team_names = {s.p.name for s in team}
     bench = [s for s in avail_bench if s.p.name not in team_names]
-    sub_plan = {s.p.name: rank_subs(s, bench) for s in team}
+    # backups: signed-up bench first; if that runs short (fewer signups than slots), suggest people who
+    # haven't answered yet (undecided first). Never "can't" or manually Away players.
+    reserve = [s for s in scored if s.p.name not in team_names and s.override != AWAY
+               and s.unavailable in ("Undecided (signup)", "Not signed up")]
+    sub_plan = {}
+    for s in team:
+        subs = rank_subs(s, bench)
+        if len(subs) < 3 and reserve:
+            extra = rank_subs(s, reserve, len(reserve))
+            extra.sort(key=lambda x: (x.s.unavailable != "Undecided (signup)", -x.score))
+            subs += [Sub(x.s, x.score, x.reason + " · ⚠ " + ("undecided" if x.s.unavailable.startswith("Undecided")
+                                                              else "not signed up"))
+                     for x in extra[:3 - len(subs)]]
+        sub_plan[s.p.name] = subs
     out = sorted([s for s in scored if not s.available], key=lambda s: -s.value)
     team.sort(key=lambda s: (["support", "frontline", "caster", "ranged", "diver"].index(s.role)
                              if s.role in ("support", "frontline", "caster", "ranged", "diver") else 9,

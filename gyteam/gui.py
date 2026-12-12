@@ -11,7 +11,7 @@ from PyQt6.QtCore import QDate, QObject, QSize, Qt, QThread, QTimer, QUrl, pyqtS
 from PyQt6.QtGui import (QAction, QBrush, QColor, QDesktopServices, QIcon, QImage, QKeySequence, QPainter,
                          QPixmap, QShortcut)
 from PyQt6.QtWidgets import (
-    QDialog, QAbstractItemView, QApplication, QButtonGroup, QCheckBox, QComboBox, QDateEdit, QFileDialog,
+    QDialog, QAbstractItemView, QAbstractScrollArea, QApplication, QButtonGroup, QCheckBox, QComboBox, QDateEdit, QFileDialog,
     QFrame, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMainWindow, QMenu,
     QMessageBox, QProgressBar, QPushButton, QSlider, QSpinBox, QSplitter, QStyledItemDelegate,
     QTableWidget, QTableWidgetItem, QTabWidget, QTextEdit, QVBoxLayout, QWidget)
@@ -359,6 +359,22 @@ class Updater(QObject):
             self.done.emit(data, "")
         except Exception as e:  # network / API errors keep the old cache
             self.done.emit(None, str(e))
+
+
+class TableCombo(QComboBox):
+    """Combo box inside a table: the mouse wheel scrolls the table, never changes the value."""
+
+    def __init__(self):
+        super().__init__()
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+
+    def wheelEvent(self, e):
+        p = self.parentWidget()
+        while p is not None and not isinstance(p, QAbstractScrollArea):
+            p = p.parentWidget()
+        if p is not None:
+            QApplication.sendEvent(p.verticalScrollBar(), e)
+        e.accept()
 
 
 class NoPasteEdit(QLineEdit):
@@ -1519,6 +1535,9 @@ class Main(QMainWindow):
             "Nobody from the best team is marked Away. Right-click a player in Team / Roster / the plan "
             "below → “Mark Away” and the best replacement is picked automatically." if not aways else
             f"{len(res.swaps)} starter(s) marked Away — replacements below are already in the Team tab.")
+        if not res.bench and any(res.sub_plan.values()):
+            self.swap_hint.setText(self.swap_hint.text() + "  Everyone who signed up is already in the team, "
+                                   "so backups in orange haven't signed up yet: ping them if a starter drops.")
         t.setRowCount(len(res.swaps))
         for r, (o, n, why) in enumerate(res.swaps):
             t.setItem(r, 0, item(o.p.name, player_tip(o), color="#ff8a8a", bold=True))
@@ -1539,7 +1558,9 @@ class Main(QMainWindow):
                 it = item(f"{sub.s.p.name} — {sub.s.p.class_spec}  ({sub.reason})", player_tip(sub.s),
                           icon=class_icon(sub.s.meta))
                 it.setToolTip(f"{sub.s.p.name} — {sub.s.p.class_spec} ({sub.reason})<br>" + player_tip(sub.s))
-                if "same class" in sub.reason:
+                if "⚠" in sub.reason:          # not signed up yet: ping them
+                    it.setForeground(QBrush(QColor("#ffb35c")))
+                elif "same class" in sub.reason:
                     it.setForeground(QBrush(QColor("#7fe0a0")))
                 p.setItem(r, 2 + i, it)
         p.resizeColumnsToContents()
@@ -1556,7 +1577,7 @@ class Main(QMainWindow):
         t.setRowCount(len(rows))
         for r, s in enumerate(rows):
             p = s.p
-            combo = QComboBox()
+            combo = TableCombo()
             combo.addItems(OVERRIDES)
             combo.setCurrentText(s.override)
             combo.currentTextChanged.connect(lambda v, n=p.name: self.set_override(n, v))
@@ -1624,7 +1645,7 @@ class Main(QMainWindow):
         for r, s in enumerate(rows):
             t.setItem(r, 0, item(s.p.name, player_tip(s), bold=s.p.name in team, icon=signup_icon(s.signup)))
             t.setItem(r, 1, item(s.p.class_spec, icon=class_icon(s.meta)))
-            combo = QComboBox()
+            combo = TableCombo()
             combo.addItems([su.LABELS[None]] + [su.LABELS[k] for k in su.STATUSES])
             combo.setCurrentText(su.LABELS.get(s.signup, su.LABELS[None]))
             combo.currentIndexChanged.connect(
