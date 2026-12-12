@@ -1,0 +1,6 @@
+#!/bin/sh
+# Linux launcher. Uses the system python (PyQt6 from the distro), not a venv.
+HERE="$(dirname "$(readlink -f "$0")")"
+PY=/usr/bin/python3
+[ -x "$PY" ] || PY=python3
+cd "$HERE" && exec "$PY" -m gyteam "$@"

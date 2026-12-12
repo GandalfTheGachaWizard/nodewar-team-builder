@@ -1,0 +1,8 @@
+{
+  "_comment": "Broad combat role per class, used for team summary and substitution matching. Copy this file to your config dir (shown in the app's About box) to override.",
+  "support":   ["Shai"],
+  "frontline": ["Guardian", "Warrior", "Valkyrie", "Berserker", "Striker", "Mystic", "Drakania", "Nova", "Wukong", "Seraph"],
+  "ranged":    ["Ranger", "Archer", "Deadeye"],
+  "caster":    ["Wizard", "Witch", "Sage"],
+  "diver":     ["Maegu", "Hashashin", "Ninja", "Kunoichi", "DarkKnight", "Musa", "Maehwa", "Corsair", "Dosa", "Woosa", "Lahn", "Sorceress", "Tamer", "Agent", "Scholar"]
+}

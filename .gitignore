@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+# private: never commit
+*.pem
+*.key
+keys*.txt
+license.json
+receipts.json
+install.json
+server/data/
+*.sqlite3*
+# real exports / logs
+guild-yapper-roster-*.csv
+*.ikusa.json
+!demo/*.ikusa.json
+.env

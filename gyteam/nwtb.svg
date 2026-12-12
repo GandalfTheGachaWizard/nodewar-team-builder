@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b8bf0"/><stop offset="1" stop-color="#173a7a"/></linearGradient>
+ <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3eeff"/><stop offset="1" stop-color="#6d93cf"/></linearGradient>
+ <linearGradient id="bl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#aebcd2"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd978"/><stop offset="1" stop-color="#c8902a"/></linearGradient>
+</defs>
+<g id="sword" transform="rotate(-38 256 270)">
+  <path d="M244 52 L256 22 L268 52 V372 H244 Z" fill="url(#bl)" stroke="#5c6f8c" stroke-width="3"/>
+  <line x1="256" y1="60" x2="256" y2="366" stroke="#8a9ab3" stroke-width="3"/>
+  <rect x="200" y="368" width="112" height="20" rx="10" fill="url(#gold)" stroke="#7a5418" stroke-width="3"/>
+  <rect x="246" y="386" width="20" height="74" rx="6" fill="#5a3b22" stroke="#2e1d10" stroke-width="3"/>
+  <circle cx="256" cy="470" r="16" fill="url(#gold)" stroke="#7a5418" stroke-width="3"/>
+</g>
+<use href="#sword" transform="matrix(-1 0 0 1 512 0)"/>
+<path d="M256 92 L392 142 V262 C392 356 332 414 256 446 C180 414 120 356 120 262 V142 Z"
+      fill="url(#sh)" stroke="url(#rim)" stroke-width="14" stroke-linejoin="round"/>
+<path d="M256 118 L370 160 V262 C370 340 320 390 256 418" fill="none" stroke="#ffffff" stroke-opacity=".18" stroke-width="8"/>
+<g fill="#f4f7fc">
+  <rect x="190" y="232" width="132" height="110" rx="3"/>
+  <rect x="190" y="210" width="20" height="26"/><rect x="218" y="210" width="20" height="26"/>
+  <rect x="246" y="210" width="20" height="26"/><rect x="274" y="210" width="20" height="26"/>
+  <rect x="302" y="210" width="20" height="26"/>
+</g>
+<path d="M236 342 V302 a20 20 0 0 1 40 0 V342 Z" fill="#173a7a"/>
+<rect x="206" y="262" width="16" height="22" rx="8" fill="#173a7a"/>
+<rect x="290" y="262" width="16" height="22" rx="8" fill="#173a7a"/>
+<line x1="256" y1="212" x2="256" y2="150" stroke="#f4f7fc" stroke-width="7" stroke-linecap="round"/>
+<path d="M260 152 H310 L296 168 L310 184 H260 Z" fill="url(#gold)" stroke="#7a5418" stroke-width="2"/>
+</svg>

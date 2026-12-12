@@ -1,0 +1,6290 @@
+{
+ "format": "ikusa-raw-session",
+ "version": 7,
+ "my_region": "demo",
+ "war_mode": "nodewar",
+ "saved_at": "2026-12-11T20:48:00.000Z",
+ "logs": [
+  {
+   "identifier": "000000000000",
+   "time": "21:00:03",
+   "isKill": true,
+   "names": [
+    "EirawardChar",
+    "Saltmarsh",
+    "Mireveil91Char",
+    "Eiraward",
+    "Mireveil91"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:00:10",
+   "isKill": false,
+   "names": [
+    "EirawardChar",
+    "Duskward",
+    "Wrenward47Char",
+    "Eiraward",
+    "Wrenward47"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:00:15",
+   "isKill": true,
+   "names": [
+    "EirawardChar",
+    "Duskward",
+    "QuillspireChar",
+    "Eiraward",
+    "Quillspire"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:00:21",
+   "isKill": true,
+   "names": [
+    "Ivolight36Char",
+    "Ironveil",
+    "BrambladeChar",
+    "Ivolight36",
+    "Bramblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:00:22",
+   "isKill": true,
+   "names": [
+    "DornwakeChar",
+    "Ironveil",
+    "BrambladeChar",
+    "Dornwake",
+    "Bramblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:00:31",
+   "isKill": false,
+   "names": [
+    "Ivospire52Char",
+    "Ironveil",
+    "RookbladeChar",
+    "Ivospire52",
+    "Rookblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:00:33",
+   "isKill": false,
+   "names": [
+    "Caelsong47Char",
+    "Duskward",
+    "PikebladeChar",
+    "Caelsong47",
+    "Pikeblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:00:38",
+   "isKill": false,
+   "names": [
+    "IvocrestChar",
+    "Saltmarsh",
+    "PikeflintChar",
+    "Ivocrest",
+    "Pikeflint"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:00:46",
+   "isKill": true,
+   "names": [
+    "IvocrestChar",
+    "Ironveil",
+    "BrambladeChar",
+    "Ivocrest",
+    "Bramblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:00:53",
+   "isKill": false,
+   "names": [
+    "DornwakeChar",
+    "Ironveil",
+    "BrambladeChar",
+    "Dornwake",
+    "Bramblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:00:56",
+   "isKill": false,
+   "names": [
+    "AshmarkChar",
+    "Ironveil",
+    "CaelwakeChar",
+    "Ashmark",
+    "Caelwake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:01:03",
+   "isKill": true,
+   "names": [
+    "LyrafallChar",
+    "Duskward",
+    "PikebladeChar",
+    "Lyrafall",
+    "Pikeblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:01:06",
+   "isKill": true,
+   "names": [
+    "HollowhartChar",
+    "Duskward",
+    "Orensong22Char",
+    "Hollowhart",
+    "Orensong22"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:01:15",
+   "isKill": true,
+   "names": [
+    "IvobladeChar",
+    "Duskward",
+    "Orensong22Char",
+    "Ivoblade",
+    "Orensong22"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:01:19",
+   "isKill": true,
+   "names": [
+    "IvocrestChar",
+    "Saltmarsh",
+    "Xanhart66Char",
+    "Ivocrest",
+    "Xanhart66"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:01:27",
+   "isKill": true,
+   "names": [
+    "Ivospire52Char",
+    "Ironveil",
+    "KaelsongChar",
+    "Ivospire52",
+    "Kaelsong"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:01:28",
+   "isKill": false,
+   "names": [
+    "LyrafangChar",
+    "Saltmarsh",
+    "Mireveil91Char",
+    "Lyrafang",
+    "Mireveil91"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:01:39",
+   "isKill": false,
+   "names": [
+    "IvoveilChar",
+    "Saltmarsh",
+    "Mireveil91Char",
+    "Ivoveil",
+    "Mireveil91"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:01:42",
+   "isKill": true,
+   "names": [
+    "IvocrestChar",
+    "Saltmarsh",
+    "Mireveil91Char",
+    "Ivocrest",
+    "Mireveil91"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:01:47",
+   "isKill": true,
+   "names": [
+    "LyrafangChar",
+    "Ironveil",
+    "ThornmoorChar",
+    "Lyrafang",
+    "Thornmoor"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:01:53",
+   "isKill": true,
+   "names": [
+    "DornwakeChar",
+    "Ironveil",
+    "ThornmoorChar",
+    "Dornwake",
+    "Thornmoor"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:01:58",
+   "isKill": false,
+   "names": [
+    "IvocrestChar",
+    "Ironveil",
+    "Pikeveil85Char",
+    "Ivocrest",
+    "Pikeveil85"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:02:03",
+   "isKill": true,
+   "names": [
+    "CaelmoorChar",
+    "Ironveil",
+    "EirawakeChar",
+    "Caelmoor",
+    "Eirawake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:02:12",
+   "isKill": true,
+   "names": [
+    "CaelstormChar",
+    "Duskward",
+    "XanfangChar",
+    "Caelstorm",
+    "Xanfang"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:02:15",
+   "isKill": true,
+   "names": [
+    "KaelwardChar",
+    "Duskward",
+    "QuillspireChar",
+    "Kaelward",
+    "Quillspire"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:02:23",
+   "isKill": true,
+   "names": [
+    "KaelwardChar",
+    "Duskward",
+    "Hollowwind49Char",
+    "Kaelward",
+    "Hollowwind49"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:02:25",
+   "isKill": true,
+   "names": [
+    "GalestormChar",
+    "Duskward",
+    "PikebladeChar",
+    "Galestorm",
+    "Pikeblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:02:29",
+   "isKill": true,
+   "names": [
+    "DornwakeChar",
+    "Ironveil",
+    "BrambladeChar",
+    "Dornwake",
+    "Bramblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:02:38",
+   "isKill": true,
+   "names": [
+    "GalehartChar",
+    "Duskward",
+    "XanfangChar",
+    "Galehart",
+    "Xanfang"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:02:42",
+   "isKill": true,
+   "names": [
+    "CaelmoorChar",
+    "Duskward",
+    "YarastormChar",
+    "Caelmoor",
+    "Yarastorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:02:50",
+   "isKill": true,
+   "names": [
+    "CaelmoorChar",
+    "Duskward",
+    "Hollowwind49Char",
+    "Caelmoor",
+    "Hollowwind49"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:02:56",
+   "isKill": true,
+   "names": [
+    "Dornwind97Char",
+    "Ironveil",
+    "EirawakeChar",
+    "Dornwind97",
+    "Eirawake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:02:59",
+   "isKill": false,
+   "names": [
+    "IvocrestChar",
+    "Duskward",
+    "Hollowwind49Char",
+    "Ivocrest",
+    "Hollowwind49"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:03:02",
+   "isKill": false,
+   "names": [
+    "CaelmoorChar",
+    "Ironveil",
+    "NyxstormChar",
+    "Caelmoor",
+    "Nyxstorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:03:10",
+   "isKill": true,
+   "names": [
+    "IvoveilChar",
+    "Ironveil",
+    "EirawakeChar",
+    "Ivoveil",
+    "Eirawake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:03:17",
+   "isKill": true,
+   "names": [
+    "LyrafallChar",
+    "Ironveil",
+    "WrenbladeChar",
+    "Lyrafall",
+    "Wrenblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:03:21",
+   "isKill": false,
+   "names": [
+    "CaelmoorChar",
+    "Saltmarsh",
+    "LyraspireChar",
+    "Caelmoor",
+    "Lyraspire"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:03:25",
+   "isKill": true,
+   "names": [
+    "CaelmoorChar",
+    "Ironveil",
+    "Pikeveil85Char",
+    "Caelmoor",
+    "Pikeveil85"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:03:35",
+   "isKill": false,
+   "names": [
+    "FenspireChar",
+    "Duskward",
+    "Hollowwind49Char",
+    "Fenspire",
+    "Hollowwind49"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:03:36",
+   "isKill": false,
+   "names": [
+    "Ivolight36Char",
+    "Ironveil",
+    "RookbladeChar",
+    "Ivolight36",
+    "Rookblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:03:42",
+   "isKill": false,
+   "names": [
+    "GalestormChar",
+    "Ironveil",
+    "IvostormChar",
+    "Galestorm",
+    "Ivostorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:03:49",
+   "isKill": false,
+   "names": [
+    "CaelflintChar",
+    "Saltmarsh",
+    "Ivowind69Char",
+    "Caelflint",
+    "Ivowind69"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:03:53",
+   "isKill": false,
+   "names": [
+    "GalestormChar",
+    "Ironveil",
+    "WrenbladeChar",
+    "Galestorm",
+    "Wrenblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:04:02",
+   "isKill": false,
+   "names": [
+    "LyrafangChar",
+    "Ironveil",
+    "CaelwakeChar",
+    "Lyrafang",
+    "Caelwake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:04:08",
+   "isKill": false,
+   "names": [
+    "IvobladeChar",
+    "Duskward",
+    "Hollowwind49Char",
+    "Ivoblade",
+    "Hollowwind49"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:04:09",
+   "isKill": true,
+   "names": [
+    "LyrasongChar",
+    "Ironveil",
+    "Pikeveil85Char",
+    "Lyrasong",
+    "Pikeveil85"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:04:14",
+   "isKill": true,
+   "names": [
+    "Ivospire52Char",
+    "Ironveil",
+    "NyxstormChar",
+    "Ivospire52",
+    "Nyxstorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:04:23",
+   "isKill": true,
+   "names": [
+    "HollowhartChar",
+    "Ironveil",
+    "BrambladeChar",
+    "Hollowhart",
+    "Bramblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:04:30",
+   "isKill": false,
+   "names": [
+    "GalestormChar",
+    "Ironveil",
+    "IvofallChar",
+    "Galestorm",
+    "Ivofall"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:04:31",
+   "isKill": true,
+   "names": [
+    "Ivospire52Char",
+    "Duskward",
+    "Hollowwind49Char",
+    "Ivospire52",
+    "Hollowwind49"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:04:37",
+   "isKill": true,
+   "names": [
+    "CaelflintChar",
+    "Ironveil",
+    "NyxstormChar",
+    "Caelflint",
+    "Nyxstorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:04:45",
+   "isKill": true,
+   "names": [
+    "Caelsong47Char",
+    "Ironveil",
+    "WrenbladeChar",
+    "Caelsong47",
+    "Wrenblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:04:48",
+   "isKill": true,
+   "names": [
+    "Caelsong47Char",
+    "Duskward",
+    "YarastormChar",
+    "Caelsong47",
+    "Yarastorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:04:58",
+   "isKill": false,
+   "names": [
+    "KaelveilChar",
+    "Saltmarsh",
+    "FenhartChar",
+    "Kaelveil",
+    "Fenhart"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:05:02",
+   "isKill": true,
+   "names": [
+    "Ivospire52Char",
+    "Saltmarsh",
+    "AshwindChar",
+    "Ivospire52",
+    "Ashwind"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:05:07",
+   "isKill": true,
+   "names": [
+    "KaelwardChar",
+    "Saltmarsh",
+    "AshwindChar",
+    "Kaelward",
+    "Ashwind"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:05:14",
+   "isKill": true,
+   "names": [
+    "LyrafangChar",
+    "Ironveil",
+    "AshbladeChar",
+    "Lyrafang",
+    "Ashblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:05:16",
+   "isKill": false,
+   "names": [
+    "EirawardChar",
+    "Saltmarsh",
+    "AshwindChar",
+    "Eiraward",
+    "Ashwind"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:05:22",
+   "isKill": true,
+   "names": [
+    "KaelmarkChar",
+    "Duskward",
+    "Wrenward47Char",
+    "Kaelmark",
+    "Wrenward47"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:05:26",
+   "isKill": true,
+   "names": [
+    "EirawardChar",
+    "Ironveil",
+    "EirawakeChar",
+    "Eiraward",
+    "Eirawake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:05:35",
+   "isKill": true,
+   "names": [
+    "CaelflintChar",
+    "Ironveil",
+    "BrambladeChar",
+    "Caelflint",
+    "Bramblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:05:41",
+   "isKill": false,
+   "names": [
+    "AshmarkChar",
+    "Saltmarsh",
+    "BramcrestChar",
+    "Ashmark",
+    "Bramcrest"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:05:47",
+   "isKill": true,
+   "names": [
+    "KaelwardChar",
+    "Ironveil",
+    "AshbladeChar",
+    "Kaelward",
+    "Ashblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:05:49",
+   "isKill": false,
+   "names": [
+    "DornwakeChar",
+    "Ironveil",
+    "CaelwakeChar",
+    "Dornwake",
+    "Caelwake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:05:58",
+   "isKill": false,
+   "names": [
+    "HollowhartChar",
+    "Ironveil",
+    "EirawakeChar",
+    "Hollowhart",
+    "Eirawake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:06:03",
+   "isKill": false,
+   "names": [
+    "MireshadeChar",
+    "Duskward",
+    "Orensong22Char",
+    "Mireshade",
+    "Orensong22"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:06:07",
+   "isKill": true,
+   "names": [
+    "EirawardChar",
+    "Duskward",
+    "Wrenward47Char",
+    "Eiraward",
+    "Wrenward47"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:06:12",
+   "isKill": false,
+   "names": [
+    "CaelstormChar",
+    "Ironveil",
+    "ThornmoorChar",
+    "Caelstorm",
+    "Thornmoor"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:06:16",
+   "isKill": false,
+   "names": [
+    "KaelwardChar",
+    "Ironveil",
+    "KaelsongChar",
+    "Kaelward",
+    "Kaelsong"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:06:22",
+   "isKill": true,
+   "names": [
+    "DornwakeChar",
+    "Duskward",
+    "YarastormChar",
+    "Dornwake",
+    "Yarastorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:06:31",
+   "isKill": true,
+   "names": [
+    "Ivolight36Char",
+    "Ironveil",
+    "NyxstormChar",
+    "Ivolight36",
+    "Nyxstorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:06:38",
+   "isKill": true,
+   "names": [
+    "GalestormChar",
+    "Duskward",
+    "XanfangChar",
+    "Galestorm",
+    "Xanfang"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:06:41",
+   "isKill": true,
+   "names": [
+    "DornwakeChar",
+    "Duskward",
+    "XanfangChar",
+    "Dornwake",
+    "Xanfang"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:06:47",
+   "isKill": true,
+   "names": [
+    "IvocrestChar",
+    "Duskward",
+    "LyrastormChar",
+    "Ivocrest",
+    "Lyrastorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:06:51",
+   "isKill": true,
+   "names": [
+    "IvobladeChar",
+    "Duskward",
+    "YarastormChar",
+    "Ivoblade",
+    "Yarastorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:06:56",
+   "isKill": true,
+   "names": [
+    "HollowhartChar",
+    "Duskward",
+    "Wrenward47Char",
+    "Hollowhart",
+    "Wrenward47"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:07:00",
+   "isKill": false,
+   "names": [
+    "HollowhartChar",
+    "Duskward",
+    "Orensong22Char",
+    "Hollowhart",
+    "Orensong22"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:07:06",
+   "isKill": true,
+   "names": [
+    "LyrafallChar",
+    "Ironveil",
+    "EiraflintChar",
+    "Lyrafall",
+    "Eiraflint"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:07:17",
+   "isKill": true,
+   "names": [
+    "HollowhartChar",
+    "Duskward",
+    "XanbladeChar",
+    "Hollowhart",
+    "Xanblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:07:19",
+   "isKill": false,
+   "names": [
+    "HollowhartChar",
+    "Ironveil",
+    "CaelwakeChar",
+    "Hollowhart",
+    "Caelwake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:07:25",
+   "isKill": true,
+   "names": [
+    "LyrafallChar",
+    "Saltmarsh",
+    "Mireveil91Char",
+    "Lyrafall",
+    "Mireveil91"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:07:33",
+   "isKill": false,
+   "names": [
+    "IvoveilChar",
+    "Saltmarsh",
+    "LyraspireChar",
+    "Ivoveil",
+    "Lyraspire"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:07:38",
+   "isKill": true,
+   "names": [
+    "Caelsong47Char",
+    "Ironveil",
+    "WrenbladeChar",
+    "Caelsong47",
+    "Wrenblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:07:40",
+   "isKill": true,
+   "names": [
+    "Caelsong47Char",
+    "Duskward",
+    "Wrenward47Char",
+    "Caelsong47",
+    "Wrenward47"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:07:45",
+   "isKill": true,
+   "names": [
+    "IvowakeChar",
+    "Ironveil",
+    "CaelwakeChar",
+    "Ivowake",
+    "Caelwake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:07:53",
+   "isKill": false,
+   "names": [
+    "GalestormChar",
+    "Saltmarsh",
+    "Mireveil91Char",
+    "Galestorm",
+    "Mireveil91"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:08:01",
+   "isKill": false,
+   "names": [
+    "GalestormChar",
+    "Ironveil",
+    "BrambladeChar",
+    "Galestorm",
+    "Bramblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:08:03",
+   "isKill": false,
+   "names": [
+    "LyrafallChar",
+    "Duskward",
+    "Hollowwind49Char",
+    "Lyrafall",
+    "Hollowwind49"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:08:09",
+   "isKill": true,
+   "names": [
+    "LyrafangChar",
+    "Ironveil",
+    "ThornmoorChar",
+    "Lyrafang",
+    "Thornmoor"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:08:14",
+   "isKill": true,
+   "names": [
+    "LyrafallChar",
+    "Ironveil",
+    "WrenbladeChar",
+    "Lyrafall",
+    "Wrenblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:08:18",
+   "isKill": false,
+   "names": [
+    "KaelwardChar",
+    "Ironveil",
+    "EiraflintChar",
+    "Kaelward",
+    "Eiraflint"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:08:26",
+   "isKill": false,
+   "names": [
+    "GalestormChar",
+    "Ironveil",
+    "EiraflintChar",
+    "Galestorm",
+    "Eiraflint"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:08:29",
+   "isKill": false,
+   "names": [
+    "MireshadeChar",
+    "Ironveil",
+    "RookbladeChar",
+    "Mireshade",
+    "Rookblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:08:38",
+   "isKill": true,
+   "names": [
+    "CaelstormChar",
+    "Ironveil",
+    "HollowveilChar",
+    "Caelstorm",
+    "Hollowveil"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:08:45",
+   "isKill": false,
+   "names": [
+    "EirawardChar",
+    "Saltmarsh",
+    "Mireveil91Char",
+    "Eiraward",
+    "Mireveil91"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:08:46",
+   "isKill": true,
+   "names": [
+    "KaelwardChar",
+    "Duskward",
+    "YarastormChar",
+    "Kaelward",
+    "Yarastorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:08:51",
+   "isKill": true,
+   "names": [
+    "CaelstormChar",
+    "Saltmarsh",
+    "Ivowind69Char",
+    "Caelstorm",
+    "Ivowind69"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:09:00",
+   "isKill": false,
+   "names": [
+    "GalestormChar",
+    "Ironveil",
+    "EirawakeChar",
+    "Galestorm",
+    "Eirawake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:09:06",
+   "isKill": false,
+   "names": [
+    "FenhartChar",
+    "Ironveil",
+    "IvostormChar",
+    "Fenhart",
+    "Ivostorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:09:08",
+   "isKill": true,
+   "names": [
+    "LyrafallChar",
+    "Duskward",
+    "XanfangChar",
+    "Lyrafall",
+    "Xanfang"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:09:15",
+   "isKill": true,
+   "names": [
+    "HollowhartChar",
+    "Ironveil",
+    "Pikeveil85Char",
+    "Hollowhart",
+    "Pikeveil85"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:09:20",
+   "isKill": false,
+   "names": [
+    "KaelwardChar",
+    "Ironveil",
+    "ThornmoorChar",
+    "Kaelward",
+    "Thornmoor"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:09:24",
+   "isKill": true,
+   "names": [
+    "DornwakeChar",
+    "Duskward",
+    "QuillspireChar",
+    "Dornwake",
+    "Quillspire"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:09:30",
+   "isKill": false,
+   "names": [
+    "KaelmarkChar",
+    "Saltmarsh",
+    "AshwindChar",
+    "Kaelmark",
+    "Ashwind"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:09:41",
+   "isKill": true,
+   "names": [
+    "DornwakeChar",
+    "Saltmarsh",
+    "Ivowind69Char",
+    "Dornwake",
+    "Ivowind69"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:09:43",
+   "isKill": false,
+   "names": [
+    "CaelflintChar",
+    "Saltmarsh",
+    "Xanhart66Char",
+    "Caelflint",
+    "Xanhart66"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:09:51",
+   "isKill": true,
+   "names": [
+    "KaelwardChar",
+    "Ironveil",
+    "BrambladeChar",
+    "Kaelward",
+    "Bramblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:09:57",
+   "isKill": false,
+   "names": [
+    "IvobladeChar",
+    "Saltmarsh",
+    "AshwindChar",
+    "Ivoblade",
+    "Ashwind"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:10:00",
+   "isKill": false,
+   "names": [
+    "Ivospire52Char",
+    "Ironveil",
+    "Pikeveil85Char",
+    "Ivospire52",
+    "Pikeveil85"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:10:08",
+   "isKill": true,
+   "names": [
+    "LyrafallChar",
+    "Duskward",
+    "Hollowwind49Char",
+    "Lyrafall",
+    "Hollowwind49"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:10:13",
+   "isKill": false,
+   "names": [
+    "MireshadeChar",
+    "Ironveil",
+    "WrenbladeChar",
+    "Mireshade",
+    "Wrenblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:10:18",
+   "isKill": false,
+   "names": [
+    "LyrafallChar",
+    "Ironveil",
+    "IvostormChar",
+    "Lyrafall",
+    "Ivostorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:10:21",
+   "isKill": false,
+   "names": [
+    "IvobladeChar",
+    "Ironveil",
+    "NyxstormChar",
+    "Ivoblade",
+    "Nyxstorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:10:26",
+   "isKill": true,
+   "names": [
+    "Ivolight36Char",
+    "Ironveil",
+    "ThornmoorChar",
+    "Ivolight36",
+    "Thornmoor"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:10:35",
+   "isKill": false,
+   "names": [
+    "LyrafallChar",
+    "Ironveil",
+    "RookbladeChar",
+    "Lyrafall",
+    "Rookblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:10:38",
+   "isKill": false,
+   "names": [
+    "EirawardChar",
+    "Ironveil",
+    "EirawakeChar",
+    "Eiraward",
+    "Eirawake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:10:46",
+   "isKill": false,
+   "names": [
+    "LyrafallChar",
+    "Duskward",
+    "Orensong22Char",
+    "Lyrafall",
+    "Orensong22"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:10:50",
+   "isKill": true,
+   "names": [
+    "DornwakeChar",
+    "Saltmarsh",
+    "LyraspireChar",
+    "Dornwake",
+    "Lyraspire"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:10:55",
+   "isKill": true,
+   "names": [
+    "CaelflintChar",
+    "Ironveil",
+    "NyxstormChar",
+    "Caelflint",
+    "Nyxstorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:11:03",
+   "isKill": false,
+   "names": [
+    "FenspireChar",
+    "Duskward",
+    "Orensong22Char",
+    "Fenspire",
+    "Orensong22"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:11:08",
+   "isKill": false,
+   "names": [
+    "Ivospire52Char",
+    "Ironveil",
+    "EiraflintChar",
+    "Ivospire52",
+    "Eiraflint"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:11:15",
+   "isKill": false,
+   "names": [
+    "LyrafangChar",
+    "Ironveil",
+    "NyxstormChar",
+    "Lyrafang",
+    "Nyxstorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:11:16",
+   "isKill": false,
+   "names": [
+    "DornwakeChar",
+    "Ironveil",
+    "ThornmoorChar",
+    "Dornwake",
+    "Thornmoor"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:11:24",
+   "isKill": false,
+   "names": [
+    "KaelwardChar",
+    "Saltmarsh",
+    "Ivowind69Char",
+    "Kaelward",
+    "Ivowind69"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:11:26",
+   "isKill": true,
+   "names": [
+    "LyrafangChar",
+    "Ironveil",
+    "IvostormChar",
+    "Lyrafang",
+    "Ivostorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:11:37",
+   "isKill": true,
+   "names": [
+    "Caelsong47Char",
+    "Saltmarsh",
+    "PikeflintChar",
+    "Caelsong47",
+    "Pikeflint"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:11:38",
+   "isKill": true,
+   "names": [
+    "IvoveilChar",
+    "Saltmarsh",
+    "LyraspireChar",
+    "Ivoveil",
+    "Lyraspire"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:11:48",
+   "isKill": true,
+   "names": [
+    "Dornwind97Char",
+    "Saltmarsh",
+    "AshwindChar",
+    "Dornwind97",
+    "Ashwind"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:11:52",
+   "isKill": false,
+   "names": [
+    "IvowakeChar",
+    "Duskward",
+    "YarastormChar",
+    "Ivowake",
+    "Yarastorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:11:59",
+   "isKill": false,
+   "names": [
+    "FenhartChar",
+    "Ironveil",
+    "AshbladeChar",
+    "Fenhart",
+    "Ashblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:12:04",
+   "isKill": true,
+   "names": [
+    "CaelstormChar",
+    "Duskward",
+    "XanfangChar",
+    "Caelstorm",
+    "Xanfang"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:12:05",
+   "isKill": true,
+   "names": [
+    "LyrafangChar",
+    "Ironveil",
+    "Pikeveil85Char",
+    "Lyrafang",
+    "Pikeveil85"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:12:13",
+   "isKill": true,
+   "names": [
+    "LyrasongChar",
+    "Duskward",
+    "PikebladeChar",
+    "Lyrasong",
+    "Pikeblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:12:16",
+   "isKill": true,
+   "names": [
+    "AshmarkChar",
+    "Ironveil",
+    "CaelwakeChar",
+    "Ashmark",
+    "Caelwake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:12:23",
+   "isKill": false,
+   "names": [
+    "DornwakeChar",
+    "Ironveil",
+    "AshbladeChar",
+    "Dornwake",
+    "Ashblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:12:29",
+   "isKill": true,
+   "names": [
+    "EirawardChar",
+    "Duskward",
+    "XanfangChar",
+    "Eiraward",
+    "Xanfang"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:12:33",
+   "isKill": true,
+   "names": [
+    "LyrafangChar",
+    "Saltmarsh",
+    "Ivowind69Char",
+    "Lyrafang",
+    "Ivowind69"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:12:41",
+   "isKill": true,
+   "names": [
+    "LyrasongChar",
+    "Ironveil",
+    "ThornmoorChar",
+    "Lyrasong",
+    "Thornmoor"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:12:46",
+   "isKill": true,
+   "names": [
+    "GalehartChar",
+    "Ironveil",
+    "Pikeveil85Char",
+    "Galehart",
+    "Pikeveil85"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:12:54",
+   "isKill": false,
+   "names": [
+    "FenhartChar",
+    "Ironveil",
+    "RookbladeChar",
+    "Fenhart",
+    "Rookblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:12:55",
+   "isKill": true,
+   "names": [
+    "LyrafangChar",
+    "Saltmarsh",
+    "FenhartChar",
+    "Lyrafang",
+    "Fenhart"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:13:04",
+   "isKill": false,
+   "names": [
+    "LyrafangChar",
+    "Ironveil",
+    "CaelwakeChar",
+    "Lyrafang",
+    "Caelwake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:13:08",
+   "isKill": true,
+   "names": [
+    "CaelmoorChar",
+    "Ironveil",
+    "ThornmoorChar",
+    "Caelmoor",
+    "Thornmoor"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:13:13",
+   "isKill": false,
+   "names": [
+    "CaelstormChar",
+    "Duskward",
+    "YarastormChar",
+    "Caelstorm",
+    "Yarastorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:13:19",
+   "isKill": false,
+   "names": [
+    "LyrasongChar",
+    "Duskward",
+    "PikebladeChar",
+    "Lyrasong",
+    "Pikeblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:13:26",
+   "isKill": false,
+   "names": [
+    "IvoveilChar",
+    "Ironveil",
+    "ThornmoorChar",
+    "Ivoveil",
+    "Thornmoor"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:13:31",
+   "isKill": true,
+   "names": [
+    "LyrasongChar",
+    "Saltmarsh",
+    "Xanhart66Char",
+    "Lyrasong",
+    "Xanhart66"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:13:37",
+   "isKill": false,
+   "names": [
+    "MireshadeChar",
+    "Ironveil",
+    "KaelsongChar",
+    "Mireshade",
+    "Kaelsong"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:13:39",
+   "isKill": false,
+   "names": [
+    "AshmarkChar",
+    "Ironveil",
+    "IvofallChar",
+    "Ashmark",
+    "Ivofall"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:13:45",
+   "isKill": false,
+   "names": [
+    "FenhartChar",
+    "Saltmarsh",
+    "BramcrestChar",
+    "Fenhart",
+    "Bramcrest"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:13:54",
+   "isKill": false,
+   "names": [
+    "IvowakeChar",
+    "Saltmarsh",
+    "FenhartChar",
+    "Ivowake",
+    "Fenhart"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:13:58",
+   "isKill": true,
+   "names": [
+    "LyrafallChar",
+    "Duskward",
+    "Orensong22Char",
+    "Lyrafall",
+    "Orensong22"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:14:03",
+   "isKill": true,
+   "names": [
+    "CaelstormChar",
+    "Ironveil",
+    "KaelsongChar",
+    "Caelstorm",
+    "Kaelsong"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:14:08",
+   "isKill": false,
+   "names": [
+    "KaelwardChar",
+    "Ironveil",
+    "CaelwakeChar",
+    "Kaelward",
+    "Caelwake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:14:14",
+   "isKill": true,
+   "names": [
+    "Ivospire52Char",
+    "Ironveil",
+    "BrambladeChar",
+    "Ivospire52",
+    "Bramblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:14:19",
+   "isKill": false,
+   "names": [
+    "FenhartChar",
+    "Duskward",
+    "LyrastormChar",
+    "Fenhart",
+    "Lyrastorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:14:28",
+   "isKill": false,
+   "names": [
+    "KaelwardChar",
+    "Ironveil",
+    "CaelwakeChar",
+    "Kaelward",
+    "Caelwake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:14:31",
+   "isKill": true,
+   "names": [
+    "IvobladeChar",
+    "Ironveil",
+    "NyxstormChar",
+    "Ivoblade",
+    "Nyxstorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:14:38",
+   "isKill": false,
+   "names": [
+    "FenhartChar",
+    "Ironveil",
+    "WrenbladeChar",
+    "Fenhart",
+    "Wrenblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:14:41",
+   "isKill": false,
+   "names": [
+    "HollowhartChar",
+    "Duskward",
+    "Hollowwind49Char",
+    "Hollowhart",
+    "Hollowwind49"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:14:50",
+   "isKill": true,
+   "names": [
+    "GalehartChar",
+    "Saltmarsh",
+    "Ivowind69Char",
+    "Galehart",
+    "Ivowind69"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:14:52",
+   "isKill": true,
+   "names": [
+    "IvocrestChar",
+    "Ironveil",
+    "ThornmoorChar",
+    "Ivocrest",
+    "Thornmoor"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:15:02",
+   "isKill": false,
+   "names": [
+    "KaelveilChar",
+    "Ironveil",
+    "EiraflintChar",
+    "Kaelveil",
+    "Eiraflint"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:15:06",
+   "isKill": true,
+   "names": [
+    "IvocrestChar",
+    "Ironveil",
+    "Pikeveil85Char",
+    "Ivocrest",
+    "Pikeveil85"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:15:13",
+   "isKill": false,
+   "names": [
+    "CaelstormChar",
+    "Duskward",
+    "RookwakeChar",
+    "Caelstorm",
+    "Rookwake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:15:17",
+   "isKill": true,
+   "names": [
+    "FenhartChar",
+    "Ironveil",
+    "RookbladeChar",
+    "Fenhart",
+    "Rookblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:15:24",
+   "isKill": false,
+   "names": [
+    "LyrasongChar",
+    "Ironveil",
+    "ThornmoorChar",
+    "Lyrasong",
+    "Thornmoor"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:15:25",
+   "isKill": true,
+   "names": [
+    "DornwakeChar",
+    "Ironveil",
+    "Pikeveil85Char",
+    "Dornwake",
+    "Pikeveil85"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:15:32",
+   "isKill": false,
+   "names": [
+    "CaelmoorChar",
+    "Saltmarsh",
+    "Xanhart66Char",
+    "Caelmoor",
+    "Xanhart66"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:15:41",
+   "isKill": true,
+   "names": [
+    "CaelflintChar",
+    "Ironveil",
+    "BrambladeChar",
+    "Caelflint",
+    "Bramblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:15:41",
+   "isKill": true,
+   "names": [
+    "HollowhartChar",
+    "Saltmarsh",
+    "Ivowind69Char",
+    "Hollowhart",
+    "Ivowind69"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:15:49",
+   "isKill": true,
+   "names": [
+    "LyrafangChar",
+    "Ironveil",
+    "IvofallChar",
+    "Lyrafang",
+    "Ivofall"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:15:53",
+   "isKill": false,
+   "names": [
+    "HollowhartChar",
+    "Ironveil",
+    "WrenbladeChar",
+    "Hollowhart",
+    "Wrenblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:16:02",
+   "isKill": false,
+   "names": [
+    "IvobladeChar",
+    "Duskward",
+    "PikebladeChar",
+    "Ivoblade",
+    "Pikeblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:16:04",
+   "isKill": false,
+   "names": [
+    "CaelflintChar",
+    "Ironveil",
+    "EiraflintChar",
+    "Caelflint",
+    "Eiraflint"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:16:13",
+   "isKill": true,
+   "names": [
+    "LyrafangChar",
+    "Duskward",
+    "Wrenward47Char",
+    "Lyrafang",
+    "Wrenward47"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:16:14",
+   "isKill": false,
+   "names": [
+    "IvobladeChar",
+    "Saltmarsh",
+    "PikeflintChar",
+    "Ivoblade",
+    "Pikeflint"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:16:21",
+   "isKill": true,
+   "names": [
+    "CaelstormChar",
+    "Ironveil",
+    "BrambladeChar",
+    "Caelstorm",
+    "Bramblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:16:29",
+   "isKill": false,
+   "names": [
+    "LyrafangChar",
+    "Ironveil",
+    "AshbladeChar",
+    "Lyrafang",
+    "Ashblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:16:35",
+   "isKill": true,
+   "names": [
+    "Ivolight36Char",
+    "Saltmarsh",
+    "PikeflintChar",
+    "Ivolight36",
+    "Pikeflint"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:16:39",
+   "isKill": false,
+   "names": [
+    "GalestormChar",
+    "Ironveil",
+    "EiraflintChar",
+    "Galestorm",
+    "Eiraflint"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:16:47",
+   "isKill": false,
+   "names": [
+    "CaelflintChar",
+    "Duskward",
+    "Wrenward47Char",
+    "Caelflint",
+    "Wrenward47"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:16:48",
+   "isKill": false,
+   "names": [
+    "Caelsong47Char",
+    "Saltmarsh",
+    "Xanhart66Char",
+    "Caelsong47",
+    "Xanhart66"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:16:58",
+   "isKill": true,
+   "names": [
+    "CaelflintChar",
+    "Saltmarsh",
+    "Ivowind69Char",
+    "Caelflint",
+    "Ivowind69"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:17:00",
+   "isKill": false,
+   "names": [
+    "GalestormChar",
+    "Ironveil",
+    "WrenbladeChar",
+    "Galestorm",
+    "Wrenblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:17:06",
+   "isKill": true,
+   "names": [
+    "DornwakeChar",
+    "Ironveil",
+    "IvofallChar",
+    "Dornwake",
+    "Ivofall"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:17:13",
+   "isKill": false,
+   "names": [
+    "IvocrestChar",
+    "Ironveil",
+    "RookbladeChar",
+    "Ivocrest",
+    "Rookblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:17:18",
+   "isKill": false,
+   "names": [
+    "LyrafallChar",
+    "Ironveil",
+    "Pikeveil85Char",
+    "Lyrafall",
+    "Pikeveil85"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:17:23",
+   "isKill": true,
+   "names": [
+    "EirawardChar",
+    "Saltmarsh",
+    "Xanhart66Char",
+    "Eiraward",
+    "Xanhart66"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:17:27",
+   "isKill": false,
+   "names": [
+    "IvowakeChar",
+    "Duskward",
+    "Hollowwind49Char",
+    "Ivowake",
+    "Hollowwind49"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:17:32",
+   "isKill": true,
+   "names": [
+    "LyrasongChar",
+    "Saltmarsh",
+    "FenhartChar",
+    "Lyrasong",
+    "Fenhart"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:17:37",
+   "isKill": true,
+   "names": [
+    "LyrafangChar",
+    "Saltmarsh",
+    "Xanhart66Char",
+    "Lyrafang",
+    "Xanhart66"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:17:43",
+   "isKill": true,
+   "names": [
+    "IvocrestChar",
+    "Duskward",
+    "Orensong22Char",
+    "Ivocrest",
+    "Orensong22"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:17:51",
+   "isKill": true,
+   "names": [
+    "EirawardChar",
+    "Duskward",
+    "QuillspireChar",
+    "Eiraward",
+    "Quillspire"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:17:57",
+   "isKill": true,
+   "names": [
+    "CaelstormChar",
+    "Ironveil",
+    "CaelwakeChar",
+    "Caelstorm",
+    "Caelwake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:18:02",
+   "isKill": true,
+   "names": [
+    "CaelflintChar",
+    "Ironveil",
+    "EiraflintChar",
+    "Caelflint",
+    "Eiraflint"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:18:09",
+   "isKill": true,
+   "names": [
+    "Caelsong47Char",
+    "Duskward",
+    "PikebladeChar",
+    "Caelsong47",
+    "Pikeblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:18:12",
+   "isKill": true,
+   "names": [
+    "LyrafangChar",
+    "Ironveil",
+    "WrenbladeChar",
+    "Lyrafang",
+    "Wrenblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:18:18",
+   "isKill": true,
+   "names": [
+    "DornwakeChar",
+    "Duskward",
+    "Orensong22Char",
+    "Dornwake",
+    "Orensong22"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:18:27",
+   "isKill": true,
+   "names": [
+    "FenhartChar",
+    "Ironveil",
+    "ThornmoorChar",
+    "Fenhart",
+    "Thornmoor"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:18:31",
+   "isKill": true,
+   "names": [
+    "CaelmoorChar",
+    "Duskward",
+    "RookwakeChar",
+    "Caelmoor",
+    "Rookwake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:18:35",
+   "isKill": true,
+   "names": [
+    "CaelstormChar",
+    "Ironveil",
+    "Pikeveil85Char",
+    "Caelstorm",
+    "Pikeveil85"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:18:41",
+   "isKill": true,
+   "names": [
+    "Ivolight36Char",
+    "Ironveil",
+    "ThornmoorChar",
+    "Ivolight36",
+    "Thornmoor"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:18:49",
+   "isKill": false,
+   "names": [
+    "MireshadeChar",
+    "Ironveil",
+    "NyxstormChar",
+    "Mireshade",
+    "Nyxstorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:18:51",
+   "isKill": false,
+   "names": [
+    "FenhartChar",
+    "Saltmarsh",
+    "Xanhart66Char",
+    "Fenhart",
+    "Xanhart66"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:19:00",
+   "isKill": false,
+   "names": [
+    "LyrafangChar",
+    "Ironveil",
+    "IvofallChar",
+    "Lyrafang",
+    "Ivofall"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:19:03",
+   "isKill": false,
+   "names": [
+    "IvocrestChar",
+    "Ironveil",
+    "AshbladeChar",
+    "Ivocrest",
+    "Ashblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:19:07",
+   "isKill": false,
+   "names": [
+    "EirawardChar",
+    "Ironveil",
+    "CaelwakeChar",
+    "Eiraward",
+    "Caelwake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:19:17",
+   "isKill": true,
+   "names": [
+    "KaelwardChar",
+    "Ironveil",
+    "CaelwakeChar",
+    "Kaelward",
+    "Caelwake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:19:17",
+   "isKill": false,
+   "names": [
+    "AshmarkChar",
+    "Ironveil",
+    "EirawakeChar",
+    "Ashmark",
+    "Eirawake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:19:23",
+   "isKill": true,
+   "names": [
+    "LyrasongChar",
+    "Duskward",
+    "XanfangChar",
+    "Lyrasong",
+    "Xanfang"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:19:31",
+   "isKill": false,
+   "names": [
+    "KaelmarkChar",
+    "Ironveil",
+    "ThornmoorChar",
+    "Kaelmark",
+    "Thornmoor"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:19:38",
+   "isKill": false,
+   "names": [
+    "IvoveilChar",
+    "Ironveil",
+    "IvofallChar",
+    "Ivoveil",
+    "Ivofall"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:19:44",
+   "isKill": false,
+   "names": [
+    "LyrasongChar",
+    "Duskward",
+    "XanfangChar",
+    "Lyrasong",
+    "Xanfang"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:19:47",
+   "isKill": true,
+   "names": [
+    "KaelwardChar",
+    "Ironveil",
+    "EirawakeChar",
+    "Kaelward",
+    "Eirawake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:19:53",
+   "isKill": true,
+   "names": [
+    "CaelflintChar",
+    "Ironveil",
+    "IvostormChar",
+    "Caelflint",
+    "Ivostorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:19:56",
+   "isKill": true,
+   "names": [
+    "IvocrestChar",
+    "Ironveil",
+    "RookbladeChar",
+    "Ivocrest",
+    "Rookblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:20:02",
+   "isKill": true,
+   "names": [
+    "CaelmoorChar",
+    "Ironveil",
+    "EiraflintChar",
+    "Caelmoor",
+    "Eiraflint"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:20:10",
+   "isKill": true,
+   "names": [
+    "DornwakeChar",
+    "Ironveil",
+    "Pikeveil85Char",
+    "Dornwake",
+    "Pikeveil85"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:20:14",
+   "isKill": true,
+   "names": [
+    "FenspireChar",
+    "Saltmarsh",
+    "PikeflintChar",
+    "Fenspire",
+    "Pikeflint"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:20:22",
+   "isKill": true,
+   "names": [
+    "CaelflintChar",
+    "Saltmarsh",
+    "Ivowind69Char",
+    "Caelflint",
+    "Ivowind69"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:20:25",
+   "isKill": false,
+   "names": [
+    "IvoveilChar",
+    "Ironveil",
+    "ThornmoorChar",
+    "Ivoveil",
+    "Thornmoor"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:20:33",
+   "isKill": false,
+   "names": [
+    "GalehartChar",
+    "Duskward",
+    "QuillspireChar",
+    "Galehart",
+    "Quillspire"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:20:38",
+   "isKill": true,
+   "names": [
+    "IvocrestChar",
+    "Ironveil",
+    "ThornmoorChar",
+    "Ivocrest",
+    "Thornmoor"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:20:42",
+   "isKill": false,
+   "names": [
+    "GalehartChar",
+    "Ironveil",
+    "WrenbladeChar",
+    "Galehart",
+    "Wrenblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:20:51",
+   "isKill": false,
+   "names": [
+    "GalestormChar",
+    "Ironveil",
+    "BrambladeChar",
+    "Galestorm",
+    "Bramblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:20:53",
+   "isKill": false,
+   "names": [
+    "KaelmarkChar",
+    "Duskward",
+    "QuillspireChar",
+    "Kaelmark",
+    "Quillspire"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:21:01",
+   "isKill": false,
+   "names": [
+    "KaelmarkChar",
+    "Duskward",
+    "Wrenward47Char",
+    "Kaelmark",
+    "Wrenward47"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:21:05",
+   "isKill": true,
+   "names": [
+    "GalehartChar",
+    "Ironveil",
+    "AshbladeChar",
+    "Galehart",
+    "Ashblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:21:09",
+   "isKill": false,
+   "names": [
+    "LyrafallChar",
+    "Ironveil",
+    "Pikeveil85Char",
+    "Lyrafall",
+    "Pikeveil85"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:21:15",
+   "isKill": false,
+   "names": [
+    "Ivolight36Char",
+    "Saltmarsh",
+    "BramcrestChar",
+    "Ivolight36",
+    "Bramcrest"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:21:22",
+   "isKill": true,
+   "names": [
+    "GalestormChar",
+    "Saltmarsh",
+    "PikeflintChar",
+    "Galestorm",
+    "Pikeflint"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:21:25",
+   "isKill": true,
+   "names": [
+    "CaelmoorChar",
+    "Duskward",
+    "Wrenward47Char",
+    "Caelmoor",
+    "Wrenward47"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:21:35",
+   "isKill": true,
+   "names": [
+    "KaelwardChar",
+    "Saltmarsh",
+    "Ivowind69Char",
+    "Kaelward",
+    "Ivowind69"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:21:38",
+   "isKill": true,
+   "names": [
+    "CaelstormChar",
+    "Saltmarsh",
+    "PikeflintChar",
+    "Caelstorm",
+    "Pikeflint"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:21:42",
+   "isKill": true,
+   "names": [
+    "Ivolight36Char",
+    "Ironveil",
+    "BrambladeChar",
+    "Ivolight36",
+    "Bramblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:21:51",
+   "isKill": false,
+   "names": [
+    "CaelstormChar",
+    "Saltmarsh",
+    "AshwindChar",
+    "Caelstorm",
+    "Ashwind"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:21:52",
+   "isKill": true,
+   "names": [
+    "EirawardChar",
+    "Ironveil",
+    "NyxstormChar",
+    "Eiraward",
+    "Nyxstorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:22:01",
+   "isKill": false,
+   "names": [
+    "KaelwardChar",
+    "Ironveil",
+    "RookbladeChar",
+    "Kaelward",
+    "Rookblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:22:07",
+   "isKill": true,
+   "names": [
+    "EirawardChar",
+    "Duskward",
+    "Hollowwind49Char",
+    "Eiraward",
+    "Hollowwind49"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:22:14",
+   "isKill": true,
+   "names": [
+    "Caelsong47Char",
+    "Ironveil",
+    "CaelwakeChar",
+    "Caelsong47",
+    "Caelwake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:22:17",
+   "isKill": true,
+   "names": [
+    "EirawardChar",
+    "Ironveil",
+    "BrambladeChar",
+    "Eiraward",
+    "Bramblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:22:23",
+   "isKill": false,
+   "names": [
+    "LyrasongChar",
+    "Ironveil",
+    "IvofallChar",
+    "Lyrasong",
+    "Ivofall"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:22:29",
+   "isKill": false,
+   "names": [
+    "CaelflintChar",
+    "Ironveil",
+    "ThornmoorChar",
+    "Caelflint",
+    "Thornmoor"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:22:32",
+   "isKill": false,
+   "names": [
+    "LyrafangChar",
+    "Ironveil",
+    "NyxstormChar",
+    "Lyrafang",
+    "Nyxstorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:22:38",
+   "isKill": true,
+   "names": [
+    "HollowhartChar",
+    "Saltmarsh",
+    "Mireveil91Char",
+    "Hollowhart",
+    "Mireveil91"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:22:46",
+   "isKill": true,
+   "names": [
+    "LyrafallChar",
+    "Saltmarsh",
+    "AshwindChar",
+    "Lyrafall",
+    "Ashwind"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:22:48",
+   "isKill": false,
+   "names": [
+    "AshmarkChar",
+    "Ironveil",
+    "AshbladeChar",
+    "Ashmark",
+    "Ashblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:22:58",
+   "isKill": false,
+   "names": [
+    "CaelstormChar",
+    "Ironveil",
+    "KaelsongChar",
+    "Caelstorm",
+    "Kaelsong"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:23:02",
+   "isKill": false,
+   "names": [
+    "CaelstormChar",
+    "Duskward",
+    "Wrenward47Char",
+    "Caelstorm",
+    "Wrenward47"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:23:09",
+   "isKill": false,
+   "names": [
+    "IvowakeChar",
+    "Ironveil",
+    "BrambladeChar",
+    "Ivowake",
+    "Bramblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:23:11",
+   "isKill": false,
+   "names": [
+    "KaelwardChar",
+    "Ironveil",
+    "IvofallChar",
+    "Kaelward",
+    "Ivofall"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:23:16",
+   "isKill": true,
+   "names": [
+    "IvocrestChar",
+    "Duskward",
+    "Wrenward47Char",
+    "Ivocrest",
+    "Wrenward47"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:23:21",
+   "isKill": true,
+   "names": [
+    "Caelsong47Char",
+    "Ironveil",
+    "BrambladeChar",
+    "Caelsong47",
+    "Bramblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:23:30",
+   "isKill": false,
+   "names": [
+    "IvobladeChar",
+    "Duskward",
+    "XanbladeChar",
+    "Ivoblade",
+    "Xanblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:23:37",
+   "isKill": true,
+   "names": [
+    "LyrafallChar",
+    "Ironveil",
+    "CaelwakeChar",
+    "Lyrafall",
+    "Caelwake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:23:40",
+   "isKill": true,
+   "names": [
+    "HollowhartChar",
+    "Saltmarsh",
+    "LyraspireChar",
+    "Hollowhart",
+    "Lyraspire"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:23:46",
+   "isKill": true,
+   "names": [
+    "DornwakeChar",
+    "Duskward",
+    "Wrenward47Char",
+    "Dornwake",
+    "Wrenward47"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:23:48",
+   "isKill": true,
+   "names": [
+    "KaelmarkChar",
+    "Duskward",
+    "PikebladeChar",
+    "Kaelmark",
+    "Pikeblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:23:59",
+   "isKill": false,
+   "names": [
+    "EirawardChar",
+    "Duskward",
+    "QuillspireChar",
+    "Eiraward",
+    "Quillspire"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:24:00",
+   "isKill": false,
+   "names": [
+    "Dornwind97Char",
+    "Ironveil",
+    "KaelsongChar",
+    "Dornwind97",
+    "Kaelsong"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:24:05",
+   "isKill": true,
+   "names": [
+    "CaelstormChar",
+    "Ironveil",
+    "WrenbladeChar",
+    "Caelstorm",
+    "Wrenblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:24:13",
+   "isKill": true,
+   "names": [
+    "CaelmoorChar",
+    "Duskward",
+    "Orensong22Char",
+    "Caelmoor",
+    "Orensong22"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:24:17",
+   "isKill": true,
+   "names": [
+    "LyrafangChar",
+    "Ironveil",
+    "BrambladeChar",
+    "Lyrafang",
+    "Bramblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:24:24",
+   "isKill": true,
+   "names": [
+    "Ivolight36Char",
+    "Saltmarsh",
+    "BramcrestChar",
+    "Ivolight36",
+    "Bramcrest"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:24:30",
+   "isKill": true,
+   "names": [
+    "KaelwardChar",
+    "Ironveil",
+    "IvofallChar",
+    "Kaelward",
+    "Ivofall"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:24:35",
+   "isKill": false,
+   "names": [
+    "LyrasongChar",
+    "Ironveil",
+    "AshbladeChar",
+    "Lyrasong",
+    "Ashblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:24:38",
+   "isKill": true,
+   "names": [
+    "HollowhartChar",
+    "Ironveil",
+    "EirawakeChar",
+    "Hollowhart",
+    "Eirawake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:24:47",
+   "isKill": true,
+   "names": [
+    "Caelsong47Char",
+    "Ironveil",
+    "IvostormChar",
+    "Caelsong47",
+    "Ivostorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:24:50",
+   "isKill": true,
+   "names": [
+    "KaelwardChar",
+    "Saltmarsh",
+    "AshwindChar",
+    "Kaelward",
+    "Ashwind"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:24:58",
+   "isKill": false,
+   "names": [
+    "CaelmoorChar",
+    "Ironveil",
+    "HollowveilChar",
+    "Caelmoor",
+    "Hollowveil"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:25:05",
+   "isKill": true,
+   "names": [
+    "LyrafallChar",
+    "Duskward",
+    "RookwakeChar",
+    "Lyrafall",
+    "Rookwake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:25:10",
+   "isKill": true,
+   "names": [
+    "Dornwind97Char",
+    "Duskward",
+    "Hollowwind49Char",
+    "Dornwind97",
+    "Hollowwind49"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:25:14",
+   "isKill": false,
+   "names": [
+    "LyrasongChar",
+    "Duskward",
+    "RookwakeChar",
+    "Lyrasong",
+    "Rookwake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:25:17",
+   "isKill": false,
+   "names": [
+    "FenspireChar",
+    "Ironveil",
+    "CaelwakeChar",
+    "Fenspire",
+    "Caelwake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:25:25",
+   "isKill": true,
+   "names": [
+    "IvocrestChar",
+    "Duskward",
+    "LyrastormChar",
+    "Ivocrest",
+    "Lyrastorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:25:31",
+   "isKill": true,
+   "names": [
+    "CaelstormChar",
+    "Duskward",
+    "YarastormChar",
+    "Caelstorm",
+    "Yarastorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:25:38",
+   "isKill": false,
+   "names": [
+    "IvocrestChar",
+    "Duskward",
+    "LyrastormChar",
+    "Ivocrest",
+    "Lyrastorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:25:44",
+   "isKill": false,
+   "names": [
+    "FenhartChar",
+    "Duskward",
+    "XanbladeChar",
+    "Fenhart",
+    "Xanblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:25:45",
+   "isKill": false,
+   "names": [
+    "IvoveilChar",
+    "Ironveil",
+    "NyxstormChar",
+    "Ivoveil",
+    "Nyxstorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:25:54",
+   "isKill": false,
+   "names": [
+    "HollowhartChar",
+    "Ironveil",
+    "CaelwakeChar",
+    "Hollowhart",
+    "Caelwake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:25:57",
+   "isKill": true,
+   "names": [
+    "CaelmoorChar",
+    "Duskward",
+    "Orensong22Char",
+    "Caelmoor",
+    "Orensong22"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:26:02",
+   "isKill": true,
+   "names": [
+    "LyrafangChar",
+    "Saltmarsh",
+    "AshwindChar",
+    "Lyrafang",
+    "Ashwind"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:26:08",
+   "isKill": true,
+   "names": [
+    "LyrafallChar",
+    "Ironveil",
+    "ThornmoorChar",
+    "Lyrafall",
+    "Thornmoor"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:26:16",
+   "isKill": false,
+   "names": [
+    "Dornwind97Char",
+    "Duskward",
+    "XanbladeChar",
+    "Dornwind97",
+    "Xanblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:26:18",
+   "isKill": false,
+   "names": [
+    "Ivolight36Char",
+    "Duskward",
+    "YarastormChar",
+    "Ivolight36",
+    "Yarastorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:26:27",
+   "isKill": false,
+   "names": [
+    "LyrafallChar",
+    "Ironveil",
+    "ThornmoorChar",
+    "Lyrafall",
+    "Thornmoor"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:26:33",
+   "isKill": true,
+   "names": [
+    "IvowakeChar",
+    "Duskward",
+    "XanbladeChar",
+    "Ivowake",
+    "Xanblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:26:39",
+   "isKill": false,
+   "names": [
+    "KaelmarkChar",
+    "Ironveil",
+    "IvostormChar",
+    "Kaelmark",
+    "Ivostorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:26:42",
+   "isKill": true,
+   "names": [
+    "CaelstormChar",
+    "Ironveil",
+    "CaelwakeChar",
+    "Caelstorm",
+    "Caelwake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:26:50",
+   "isKill": false,
+   "names": [
+    "Caelsong47Char",
+    "Ironveil",
+    "KaelsongChar",
+    "Caelsong47",
+    "Kaelsong"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:26:54",
+   "isKill": true,
+   "names": [
+    "IvoveilChar",
+    "Ironveil",
+    "IvostormChar",
+    "Ivoveil",
+    "Ivostorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:27:01",
+   "isKill": true,
+   "names": [
+    "FenhartChar",
+    "Saltmarsh",
+    "LyraspireChar",
+    "Fenhart",
+    "Lyraspire"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:27:04",
+   "isKill": true,
+   "names": [
+    "Dornwind97Char",
+    "Duskward",
+    "XanbladeChar",
+    "Dornwind97",
+    "Xanblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:27:11",
+   "isKill": false,
+   "names": [
+    "DornwakeChar",
+    "Ironveil",
+    "IvofallChar",
+    "Dornwake",
+    "Ivofall"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:27:16",
+   "isKill": true,
+   "names": [
+    "CaelstormChar",
+    "Ironveil",
+    "Pikeveil85Char",
+    "Caelstorm",
+    "Pikeveil85"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:27:20",
+   "isKill": false,
+   "names": [
+    "GalestormChar",
+    "Saltmarsh",
+    "Ivowind69Char",
+    "Galestorm",
+    "Ivowind69"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:27:29",
+   "isKill": true,
+   "names": [
+    "LyrafallChar",
+    "Ironveil",
+    "Pikeveil85Char",
+    "Lyrafall",
+    "Pikeveil85"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:27:35",
+   "isKill": false,
+   "names": [
+    "IvoveilChar",
+    "Ironveil",
+    "KaelsongChar",
+    "Ivoveil",
+    "Kaelsong"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:27:36",
+   "isKill": false,
+   "names": [
+    "FenspireChar",
+    "Saltmarsh",
+    "LyraspireChar",
+    "Fenspire",
+    "Lyraspire"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:27:44",
+   "isKill": false,
+   "names": [
+    "LyrafangChar",
+    "Ironveil",
+    "EiraflintChar",
+    "Lyrafang",
+    "Eiraflint"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:27:50",
+   "isKill": true,
+   "names": [
+    "CaelstormChar",
+    "Ironveil",
+    "BrambladeChar",
+    "Caelstorm",
+    "Bramblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:27:57",
+   "isKill": false,
+   "names": [
+    "IvocrestChar",
+    "Saltmarsh",
+    "LyraspireChar",
+    "Ivocrest",
+    "Lyraspire"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:27:59",
+   "isKill": true,
+   "names": [
+    "CaelstormChar",
+    "Saltmarsh",
+    "BramcrestChar",
+    "Caelstorm",
+    "Bramcrest"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:28:07",
+   "isKill": true,
+   "names": [
+    "LyrafangChar",
+    "Duskward",
+    "Orensong22Char",
+    "Lyrafang",
+    "Orensong22"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:28:09",
+   "isKill": false,
+   "names": [
+    "Dornwind97Char",
+    "Saltmarsh",
+    "FenhartChar",
+    "Dornwind97",
+    "Fenhart"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:28:16",
+   "isKill": true,
+   "names": [
+    "IvoveilChar",
+    "Ironveil",
+    "EirawakeChar",
+    "Ivoveil",
+    "Eirawake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:28:22",
+   "isKill": false,
+   "names": [
+    "CaelstormChar",
+    "Ironveil",
+    "Pikeveil85Char",
+    "Caelstorm",
+    "Pikeveil85"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:28:28",
+   "isKill": false,
+   "names": [
+    "KaelwardChar",
+    "Saltmarsh",
+    "Mireveil91Char",
+    "Kaelward",
+    "Mireveil91"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:28:36",
+   "isKill": false,
+   "names": [
+    "LyrafallChar",
+    "Duskward",
+    "RookwakeChar",
+    "Lyrafall",
+    "Rookwake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:28:40",
+   "isKill": false,
+   "names": [
+    "IvowakeChar",
+    "Ironveil",
+    "EirawakeChar",
+    "Ivowake",
+    "Eirawake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:28:44",
+   "isKill": true,
+   "names": [
+    "MireshadeChar",
+    "Ironveil",
+    "AshbladeChar",
+    "Mireshade",
+    "Ashblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:28:51",
+   "isKill": false,
+   "names": [
+    "MireshadeChar",
+    "Duskward",
+    "QuillspireChar",
+    "Mireshade",
+    "Quillspire"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:28:58",
+   "isKill": true,
+   "names": [
+    "EirawardChar",
+    "Duskward",
+    "XanbladeChar",
+    "Eiraward",
+    "Xanblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:29:04",
+   "isKill": false,
+   "names": [
+    "KaelwardChar",
+    "Ironveil",
+    "WrenbladeChar",
+    "Kaelward",
+    "Wrenblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:29:06",
+   "isKill": true,
+   "names": [
+    "LyrafangChar",
+    "Ironveil",
+    "BrambladeChar",
+    "Lyrafang",
+    "Bramblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:29:15",
+   "isKill": true,
+   "names": [
+    "DornwakeChar",
+    "Ironveil",
+    "EiraflintChar",
+    "Dornwake",
+    "Eiraflint"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:29:16",
+   "isKill": true,
+   "names": [
+    "LyrafallChar",
+    "Saltmarsh",
+    "Xanhart66Char",
+    "Lyrafall",
+    "Xanhart66"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:29:25",
+   "isKill": true,
+   "names": [
+    "FenhartChar",
+    "Ironveil",
+    "BrambladeChar",
+    "Fenhart",
+    "Bramblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:29:31",
+   "isKill": false,
+   "names": [
+    "LyrafallChar",
+    "Saltmarsh",
+    "LyraspireChar",
+    "Lyrafall",
+    "Lyraspire"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:29:32",
+   "isKill": true,
+   "names": [
+    "LyrafangChar",
+    "Duskward",
+    "QuillspireChar",
+    "Lyrafang",
+    "Quillspire"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:29:38",
+   "isKill": false,
+   "names": [
+    "CaelstormChar",
+    "Ironveil",
+    "IvostormChar",
+    "Caelstorm",
+    "Ivostorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:29:43",
+   "isKill": false,
+   "names": [
+    "Caelsong47Char",
+    "Ironveil",
+    "HollowveilChar",
+    "Caelsong47",
+    "Hollowveil"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:29:53",
+   "isKill": false,
+   "names": [
+    "KaelwardChar",
+    "Ironveil",
+    "IvostormChar",
+    "Kaelward",
+    "Ivostorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:29:56",
+   "isKill": false,
+   "names": [
+    "CaelstormChar",
+    "Saltmarsh",
+    "LyraspireChar",
+    "Caelstorm",
+    "Lyraspire"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:30:04",
+   "isKill": false,
+   "names": [
+    "CaelflintChar",
+    "Ironveil",
+    "ThornmoorChar",
+    "Caelflint",
+    "Thornmoor"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:30:08",
+   "isKill": true,
+   "names": [
+    "CaelstormChar",
+    "Ironveil",
+    "HollowveilChar",
+    "Caelstorm",
+    "Hollowveil"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:30:12",
+   "isKill": false,
+   "names": [
+    "Ivolight36Char",
+    "Duskward",
+    "PikebladeChar",
+    "Ivolight36",
+    "Pikeblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:30:19",
+   "isKill": true,
+   "names": [
+    "CaelstormChar",
+    "Duskward",
+    "XanbladeChar",
+    "Caelstorm",
+    "Xanblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:30:24",
+   "isKill": false,
+   "names": [
+    "CaelmoorChar",
+    "Duskward",
+    "RookwakeChar",
+    "Caelmoor",
+    "Rookwake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:30:27",
+   "isKill": false,
+   "names": [
+    "KaelwardChar",
+    "Ironveil",
+    "HollowveilChar",
+    "Kaelward",
+    "Hollowveil"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:30:33",
+   "isKill": true,
+   "names": [
+    "EirawardChar",
+    "Ironveil",
+    "ThornmoorChar",
+    "Eiraward",
+    "Thornmoor"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:30:41",
+   "isKill": true,
+   "names": [
+    "CaelmoorChar",
+    "Saltmarsh",
+    "Ivowind69Char",
+    "Caelmoor",
+    "Ivowind69"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:30:44",
+   "isKill": true,
+   "names": [
+    "Dornwind97Char",
+    "Duskward",
+    "RookwakeChar",
+    "Dornwind97",
+    "Rookwake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:30:53",
+   "isKill": false,
+   "names": [
+    "CaelmoorChar",
+    "Saltmarsh",
+    "Ivowind69Char",
+    "Caelmoor",
+    "Ivowind69"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:30:56",
+   "isKill": false,
+   "names": [
+    "CaelstormChar",
+    "Saltmarsh",
+    "AshwindChar",
+    "Caelstorm",
+    "Ashwind"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:31:02",
+   "isKill": false,
+   "names": [
+    "EirawardChar",
+    "Ironveil",
+    "RookbladeChar",
+    "Eiraward",
+    "Rookblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:31:11",
+   "isKill": true,
+   "names": [
+    "EirawardChar",
+    "Ironveil",
+    "HollowveilChar",
+    "Eiraward",
+    "Hollowveil"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:31:16",
+   "isKill": false,
+   "names": [
+    "LyrasongChar",
+    "Ironveil",
+    "ThornmoorChar",
+    "Lyrasong",
+    "Thornmoor"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:31:17",
+   "isKill": true,
+   "names": [
+    "CaelstormChar",
+    "Ironveil",
+    "CaelwakeChar",
+    "Caelstorm",
+    "Caelwake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:31:27",
+   "isKill": false,
+   "names": [
+    "LyrafallChar",
+    "Duskward",
+    "Orensong22Char",
+    "Lyrafall",
+    "Orensong22"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:31:28",
+   "isKill": false,
+   "names": [
+    "IvocrestChar",
+    "Duskward",
+    "Wrenward47Char",
+    "Ivocrest",
+    "Wrenward47"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:31:34",
+   "isKill": true,
+   "names": [
+    "CaelstormChar",
+    "Ironveil",
+    "BrambladeChar",
+    "Caelstorm",
+    "Bramblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:31:44",
+   "isKill": true,
+   "names": [
+    "HollowhartChar",
+    "Duskward",
+    "Hollowwind49Char",
+    "Hollowhart",
+    "Hollowwind49"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:31:45",
+   "isKill": true,
+   "names": [
+    "IvowakeChar",
+    "Ironveil",
+    "RookbladeChar",
+    "Ivowake",
+    "Rookblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:31:55",
+   "isKill": false,
+   "names": [
+    "LyrafangChar",
+    "Duskward",
+    "XanfangChar",
+    "Lyrafang",
+    "Xanfang"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:32:01",
+   "isKill": true,
+   "names": [
+    "IvocrestChar",
+    "Duskward",
+    "LyrastormChar",
+    "Ivocrest",
+    "Lyrastorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:32:04",
+   "isKill": false,
+   "names": [
+    "KaelwardChar",
+    "Ironveil",
+    "IvofallChar",
+    "Kaelward",
+    "Ivofall"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:32:12",
+   "isKill": true,
+   "names": [
+    "IvoveilChar",
+    "Duskward",
+    "XanbladeChar",
+    "Ivoveil",
+    "Xanblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:32:12",
+   "isKill": true,
+   "names": [
+    "EirawardChar",
+    "Ironveil",
+    "KaelsongChar",
+    "Eiraward",
+    "Kaelsong"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:32:23",
+   "isKill": false,
+   "names": [
+    "Dornwind97Char",
+    "Saltmarsh",
+    "Mireveil91Char",
+    "Dornwind97",
+    "Mireveil91"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:32:27",
+   "isKill": true,
+   "names": [
+    "Dornwind97Char",
+    "Ironveil",
+    "IvostormChar",
+    "Dornwind97",
+    "Ivostorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:32:33",
+   "isKill": false,
+   "names": [
+    "CaelmoorChar",
+    "Duskward",
+    "Wrenward47Char",
+    "Caelmoor",
+    "Wrenward47"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:32:36",
+   "isKill": false,
+   "names": [
+    "Dornwind97Char",
+    "Duskward",
+    "Wrenward47Char",
+    "Dornwind97",
+    "Wrenward47"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:32:42",
+   "isKill": true,
+   "names": [
+    "MireshadeChar",
+    "Duskward",
+    "Orensong22Char",
+    "Mireshade",
+    "Orensong22"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:32:50",
+   "isKill": false,
+   "names": [
+    "KaelwardChar",
+    "Saltmarsh",
+    "BramcrestChar",
+    "Kaelward",
+    "Bramcrest"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:32:56",
+   "isKill": false,
+   "names": [
+    "Ivospire52Char",
+    "Saltmarsh",
+    "FenhartChar",
+    "Ivospire52",
+    "Fenhart"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:32:57",
+   "isKill": false,
+   "names": [
+    "IvowakeChar",
+    "Ironveil",
+    "IvostormChar",
+    "Ivowake",
+    "Ivostorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:33:04",
+   "isKill": true,
+   "names": [
+    "Caelsong47Char",
+    "Saltmarsh",
+    "LyraspireChar",
+    "Caelsong47",
+    "Lyraspire"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:33:09",
+   "isKill": false,
+   "names": [
+    "Ivolight36Char",
+    "Ironveil",
+    "IvofallChar",
+    "Ivolight36",
+    "Ivofall"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:33:17",
+   "isKill": false,
+   "names": [
+    "EirawardChar",
+    "Duskward",
+    "QuillspireChar",
+    "Eiraward",
+    "Quillspire"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:33:21",
+   "isKill": false,
+   "names": [
+    "GalestormChar",
+    "Duskward",
+    "Wrenward47Char",
+    "Galestorm",
+    "Wrenward47"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:33:24",
+   "isKill": true,
+   "names": [
+    "LyrafallChar",
+    "Ironveil",
+    "AshbladeChar",
+    "Lyrafall",
+    "Ashblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:33:31",
+   "isKill": true,
+   "names": [
+    "Ivolight36Char",
+    "Saltmarsh",
+    "BramcrestChar",
+    "Ivolight36",
+    "Bramcrest"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:33:40",
+   "isKill": false,
+   "names": [
+    "HollowhartChar",
+    "Ironveil",
+    "BrambladeChar",
+    "Hollowhart",
+    "Bramblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:33:42",
+   "isKill": false,
+   "names": [
+    "Dornwind97Char",
+    "Ironveil",
+    "IvofallChar",
+    "Dornwind97",
+    "Ivofall"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:33:52",
+   "isKill": false,
+   "names": [
+    "EirawardChar",
+    "Ironveil",
+    "AshbladeChar",
+    "Eiraward",
+    "Ashblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:33:53",
+   "isKill": false,
+   "names": [
+    "KaelveilChar",
+    "Ironveil",
+    "AshbladeChar",
+    "Kaelveil",
+    "Ashblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:34:00",
+   "isKill": false,
+   "names": [
+    "FenhartChar",
+    "Duskward",
+    "RookwakeChar",
+    "Fenhart",
+    "Rookwake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:34:06",
+   "isKill": false,
+   "names": [
+    "LyrafangChar",
+    "Ironveil",
+    "KaelsongChar",
+    "Lyrafang",
+    "Kaelsong"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:34:12",
+   "isKill": false,
+   "names": [
+    "Dornwind97Char",
+    "Saltmarsh",
+    "BramcrestChar",
+    "Dornwind97",
+    "Bramcrest"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:34:14",
+   "isKill": true,
+   "names": [
+    "LyrafallChar",
+    "Ironveil",
+    "HollowveilChar",
+    "Lyrafall",
+    "Hollowveil"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:34:22",
+   "isKill": false,
+   "names": [
+    "EirawardChar",
+    "Saltmarsh",
+    "Mireveil91Char",
+    "Eiraward",
+    "Mireveil91"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:34:25",
+   "isKill": false,
+   "names": [
+    "EirawardChar",
+    "Ironveil",
+    "HollowveilChar",
+    "Eiraward",
+    "Hollowveil"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:34:33",
+   "isKill": false,
+   "names": [
+    "DornwakeChar",
+    "Ironveil",
+    "HollowveilChar",
+    "Dornwake",
+    "Hollowveil"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:34:40",
+   "isKill": true,
+   "names": [
+    "HollowhartChar",
+    "Ironveil",
+    "AshbladeChar",
+    "Hollowhart",
+    "Ashblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:34:45",
+   "isKill": false,
+   "names": [
+    "CaelmoorChar",
+    "Saltmarsh",
+    "AshwindChar",
+    "Caelmoor",
+    "Ashwind"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:34:49",
+   "isKill": true,
+   "names": [
+    "KaelveilChar",
+    "Saltmarsh",
+    "LyraspireChar",
+    "Kaelveil",
+    "Lyraspire"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:34:57",
+   "isKill": true,
+   "names": [
+    "KaelwardChar",
+    "Ironveil",
+    "NyxstormChar",
+    "Kaelward",
+    "Nyxstorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:35:03",
+   "isKill": true,
+   "names": [
+    "IvocrestChar",
+    "Duskward",
+    "YarastormChar",
+    "Ivocrest",
+    "Yarastorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:35:08",
+   "isKill": true,
+   "names": [
+    "LyrafallChar",
+    "Ironveil",
+    "EiraflintChar",
+    "Lyrafall",
+    "Eiraflint"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:35:14",
+   "isKill": true,
+   "names": [
+    "HollowhartChar",
+    "Ironveil",
+    "NyxstormChar",
+    "Hollowhart",
+    "Nyxstorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:35:18",
+   "isKill": false,
+   "names": [
+    "LyrafangChar",
+    "Ironveil",
+    "IvofallChar",
+    "Lyrafang",
+    "Ivofall"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:35:25",
+   "isKill": false,
+   "names": [
+    "GalehartChar",
+    "Duskward",
+    "Orensong22Char",
+    "Galehart",
+    "Orensong22"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:35:27",
+   "isKill": false,
+   "names": [
+    "Ivospire52Char",
+    "Saltmarsh",
+    "LyraspireChar",
+    "Ivospire52",
+    "Lyraspire"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:35:35",
+   "isKill": false,
+   "names": [
+    "FenhartChar",
+    "Ironveil",
+    "WrenbladeChar",
+    "Fenhart",
+    "Wrenblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:35:39",
+   "isKill": false,
+   "names": [
+    "CaelmoorChar",
+    "Ironveil",
+    "EirawakeChar",
+    "Caelmoor",
+    "Eirawake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:35:43",
+   "isKill": false,
+   "names": [
+    "IvoveilChar",
+    "Duskward",
+    "Wrenward47Char",
+    "Ivoveil",
+    "Wrenward47"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:35:48",
+   "isKill": false,
+   "names": [
+    "Ivolight36Char",
+    "Duskward",
+    "LyrastormChar",
+    "Ivolight36",
+    "Lyrastorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:35:57",
+   "isKill": false,
+   "names": [
+    "EirawardChar",
+    "Duskward",
+    "Orensong22Char",
+    "Eiraward",
+    "Orensong22"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:36:02",
+   "isKill": false,
+   "names": [
+    "KaelwardChar",
+    "Saltmarsh",
+    "Xanhart66Char",
+    "Kaelward",
+    "Xanhart66"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:36:08",
+   "isKill": true,
+   "names": [
+    "Dornwind97Char",
+    "Ironveil",
+    "Pikeveil85Char",
+    "Dornwind97",
+    "Pikeveil85"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:36:15",
+   "isKill": false,
+   "names": [
+    "CaelflintChar",
+    "Ironveil",
+    "IvofallChar",
+    "Caelflint",
+    "Ivofall"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:36:17",
+   "isKill": true,
+   "names": [
+    "LyrafallChar",
+    "Saltmarsh",
+    "LyraspireChar",
+    "Lyrafall",
+    "Lyraspire"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:36:23",
+   "isKill": false,
+   "names": [
+    "CaelstormChar",
+    "Saltmarsh",
+    "BramcrestChar",
+    "Caelstorm",
+    "Bramcrest"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:36:27",
+   "isKill": false,
+   "names": [
+    "Ivospire52Char",
+    "Ironveil",
+    "WrenbladeChar",
+    "Ivospire52",
+    "Wrenblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:36:33",
+   "isKill": true,
+   "names": [
+    "Dornwind97Char",
+    "Ironveil",
+    "ThornmoorChar",
+    "Dornwind97",
+    "Thornmoor"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:36:39",
+   "isKill": false,
+   "names": [
+    "IvoveilChar",
+    "Duskward",
+    "Hollowwind49Char",
+    "Ivoveil",
+    "Hollowwind49"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:36:49",
+   "isKill": true,
+   "names": [
+    "LyrafallChar",
+    "Ironveil",
+    "CaelwakeChar",
+    "Lyrafall",
+    "Caelwake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:36:51",
+   "isKill": true,
+   "names": [
+    "IvocrestChar",
+    "Duskward",
+    "PikebladeChar",
+    "Ivocrest",
+    "Pikeblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:36:55",
+   "isKill": true,
+   "names": [
+    "IvoveilChar",
+    "Saltmarsh",
+    "PikeflintChar",
+    "Ivoveil",
+    "Pikeflint"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:37:01",
+   "isKill": false,
+   "names": [
+    "CaelmoorChar",
+    "Duskward",
+    "XanfangChar",
+    "Caelmoor",
+    "Xanfang"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:37:09",
+   "isKill": true,
+   "names": [
+    "IvocrestChar",
+    "Ironveil",
+    "EiraflintChar",
+    "Ivocrest",
+    "Eiraflint"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:37:13",
+   "isKill": false,
+   "names": [
+    "AshmarkChar",
+    "Ironveil",
+    "AshbladeChar",
+    "Ashmark",
+    "Ashblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:37:21",
+   "isKill": true,
+   "names": [
+    "IvocrestChar",
+    "Saltmarsh",
+    "Mireveil91Char",
+    "Ivocrest",
+    "Mireveil91"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:37:24",
+   "isKill": true,
+   "names": [
+    "KaelmarkChar",
+    "Saltmarsh",
+    "FenhartChar",
+    "Kaelmark",
+    "Fenhart"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:37:30",
+   "isKill": true,
+   "names": [
+    "IvocrestChar",
+    "Saltmarsh",
+    "Mireveil91Char",
+    "Ivocrest",
+    "Mireveil91"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:37:37",
+   "isKill": false,
+   "names": [
+    "CaelstormChar",
+    "Duskward",
+    "RookwakeChar",
+    "Caelstorm",
+    "Rookwake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:37:41",
+   "isKill": true,
+   "names": [
+    "Ivolight36Char",
+    "Saltmarsh",
+    "Xanhart66Char",
+    "Ivolight36",
+    "Xanhart66"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:37:50",
+   "isKill": true,
+   "names": [
+    "HollowhartChar",
+    "Duskward",
+    "XanfangChar",
+    "Hollowhart",
+    "Xanfang"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:37:55",
+   "isKill": true,
+   "names": [
+    "HollowhartChar",
+    "Duskward",
+    "LyrastormChar",
+    "Hollowhart",
+    "Lyrastorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:37:57",
+   "isKill": false,
+   "names": [
+    "CaelflintChar",
+    "Ironveil",
+    "Pikeveil85Char",
+    "Caelflint",
+    "Pikeveil85"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:38:01",
+   "isKill": true,
+   "names": [
+    "Dornwind97Char",
+    "Duskward",
+    "Wrenward47Char",
+    "Dornwind97",
+    "Wrenward47"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:38:10",
+   "isKill": false,
+   "names": [
+    "CaelstormChar",
+    "Ironveil",
+    "IvostormChar",
+    "Caelstorm",
+    "Ivostorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:38:17",
+   "isKill": true,
+   "names": [
+    "IvocrestChar",
+    "Saltmarsh",
+    "AshwindChar",
+    "Ivocrest",
+    "Ashwind"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:38:18",
+   "isKill": false,
+   "names": [
+    "Ivolight36Char",
+    "Duskward",
+    "Orensong22Char",
+    "Ivolight36",
+    "Orensong22"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:38:27",
+   "isKill": false,
+   "names": [
+    "GalestormChar",
+    "Duskward",
+    "Orensong22Char",
+    "Galestorm",
+    "Orensong22"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:38:30",
+   "isKill": true,
+   "names": [
+    "DornwakeChar",
+    "Saltmarsh",
+    "BramcrestChar",
+    "Dornwake",
+    "Bramcrest"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:38:40",
+   "isKill": false,
+   "names": [
+    "KaelmarkChar",
+    "Duskward",
+    "PikebladeChar",
+    "Kaelmark",
+    "Pikeblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:38:44",
+   "isKill": true,
+   "names": [
+    "Ivolight36Char",
+    "Ironveil",
+    "EiraflintChar",
+    "Ivolight36",
+    "Eiraflint"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:38:47",
+   "isKill": false,
+   "names": [
+    "MireshadeChar",
+    "Duskward",
+    "XanfangChar",
+    "Mireshade",
+    "Xanfang"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:38:51",
+   "isKill": true,
+   "names": [
+    "MireshadeChar",
+    "Duskward",
+    "XanbladeChar",
+    "Mireshade",
+    "Xanblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:39:02",
+   "isKill": false,
+   "names": [
+    "FenspireChar",
+    "Ironveil",
+    "IvofallChar",
+    "Fenspire",
+    "Ivofall"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:39:04",
+   "isKill": false,
+   "names": [
+    "LyrasongChar",
+    "Ironveil",
+    "EirawakeChar",
+    "Lyrasong",
+    "Eirawake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:39:08",
+   "isKill": true,
+   "names": [
+    "LyrafangChar",
+    "Saltmarsh",
+    "BramcrestChar",
+    "Lyrafang",
+    "Bramcrest"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:39:16",
+   "isKill": false,
+   "names": [
+    "CaelmoorChar",
+    "Ironveil",
+    "IvofallChar",
+    "Caelmoor",
+    "Ivofall"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:39:20",
+   "isKill": true,
+   "names": [
+    "EirawardChar",
+    "Saltmarsh",
+    "Mireveil91Char",
+    "Eiraward",
+    "Mireveil91"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:39:27",
+   "isKill": false,
+   "names": [
+    "KaelwardChar",
+    "Ironveil",
+    "HollowveilChar",
+    "Kaelward",
+    "Hollowveil"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:39:34",
+   "isKill": false,
+   "names": [
+    "GalehartChar",
+    "Duskward",
+    "QuillspireChar",
+    "Galehart",
+    "Quillspire"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:39:36",
+   "isKill": true,
+   "names": [
+    "GalestormChar",
+    "Duskward",
+    "Orensong22Char",
+    "Galestorm",
+    "Orensong22"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:39:42",
+   "isKill": false,
+   "names": [
+    "Ivolight36Char",
+    "Duskward",
+    "QuillspireChar",
+    "Ivolight36",
+    "Quillspire"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:39:50",
+   "isKill": false,
+   "names": [
+    "AshmarkChar",
+    "Ironveil",
+    "CaelwakeChar",
+    "Ashmark",
+    "Caelwake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:39:53",
+   "isKill": false,
+   "names": [
+    "GalehartChar",
+    "Ironveil",
+    "AshbladeChar",
+    "Galehart",
+    "Ashblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:40:02",
+   "isKill": true,
+   "names": [
+    "CaelmoorChar",
+    "Ironveil",
+    "IvofallChar",
+    "Caelmoor",
+    "Ivofall"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:40:04",
+   "isKill": true,
+   "names": [
+    "IvoveilChar",
+    "Saltmarsh",
+    "Ivowind69Char",
+    "Ivoveil",
+    "Ivowind69"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:40:14",
+   "isKill": true,
+   "names": [
+    "GalehartChar",
+    "Saltmarsh",
+    "AshwindChar",
+    "Galehart",
+    "Ashwind"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:40:17",
+   "isKill": true,
+   "names": [
+    "LyrasongChar",
+    "Ironveil",
+    "ThornmoorChar",
+    "Lyrasong",
+    "Thornmoor"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:40:22",
+   "isKill": true,
+   "names": [
+    "DornwakeChar",
+    "Ironveil",
+    "KaelsongChar",
+    "Dornwake",
+    "Kaelsong"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:40:26",
+   "isKill": true,
+   "names": [
+    "IvobladeChar",
+    "Saltmarsh",
+    "Ivowind69Char",
+    "Ivoblade",
+    "Ivowind69"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:40:32",
+   "isKill": true,
+   "names": [
+    "CaelflintChar",
+    "Duskward",
+    "Hollowwind49Char",
+    "Caelflint",
+    "Hollowwind49"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:40:40",
+   "isKill": true,
+   "names": [
+    "CaelflintChar",
+    "Duskward",
+    "XanbladeChar",
+    "Caelflint",
+    "Xanblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:40:47",
+   "isKill": false,
+   "names": [
+    "CaelmoorChar",
+    "Ironveil",
+    "HollowveilChar",
+    "Caelmoor",
+    "Hollowveil"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:40:50",
+   "isKill": false,
+   "names": [
+    "IvowakeChar",
+    "Ironveil",
+    "KaelsongChar",
+    "Ivowake",
+    "Kaelsong"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:40:58",
+   "isKill": false,
+   "names": [
+    "EirawardChar",
+    "Duskward",
+    "Wrenward47Char",
+    "Eiraward",
+    "Wrenward47"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:41:04",
+   "isKill": true,
+   "names": [
+    "KaelwardChar",
+    "Saltmarsh",
+    "Xanhart66Char",
+    "Kaelward",
+    "Xanhart66"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:41:07",
+   "isKill": false,
+   "names": [
+    "IvobladeChar",
+    "Ironveil",
+    "EiraflintChar",
+    "Ivoblade",
+    "Eiraflint"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:41:13",
+   "isKill": false,
+   "names": [
+    "CaelstormChar",
+    "Ironveil",
+    "KaelsongChar",
+    "Caelstorm",
+    "Kaelsong"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:41:17",
+   "isKill": false,
+   "names": [
+    "DornwakeChar",
+    "Ironveil",
+    "CaelwakeChar",
+    "Dornwake",
+    "Caelwake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:41:21",
+   "isKill": false,
+   "names": [
+    "IvoveilChar",
+    "Ironveil",
+    "RookbladeChar",
+    "Ivoveil",
+    "Rookblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:41:26",
+   "isKill": false,
+   "names": [
+    "KaelmarkChar",
+    "Ironveil",
+    "RookbladeChar",
+    "Kaelmark",
+    "Rookblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:41:32",
+   "isKill": true,
+   "names": [
+    "LyrafangChar",
+    "Ironveil",
+    "EirawakeChar",
+    "Lyrafang",
+    "Eirawake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:41:38",
+   "isKill": true,
+   "names": [
+    "Dornwind97Char",
+    "Saltmarsh",
+    "Mireveil91Char",
+    "Dornwind97",
+    "Mireveil91"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:41:43",
+   "isKill": true,
+   "names": [
+    "IvocrestChar",
+    "Ironveil",
+    "Pikeveil85Char",
+    "Ivocrest",
+    "Pikeveil85"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:41:51",
+   "isKill": true,
+   "names": [
+    "Ivospire52Char",
+    "Saltmarsh",
+    "PikeflintChar",
+    "Ivospire52",
+    "Pikeflint"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:41:57",
+   "isKill": true,
+   "names": [
+    "Dornwind97Char",
+    "Duskward",
+    "Wrenward47Char",
+    "Dornwind97",
+    "Wrenward47"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:42:01",
+   "isKill": true,
+   "names": [
+    "KaelwardChar",
+    "Saltmarsh",
+    "AshwindChar",
+    "Kaelward",
+    "Ashwind"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:42:05",
+   "isKill": true,
+   "names": [
+    "IvoveilChar",
+    "Ironveil",
+    "ThornmoorChar",
+    "Ivoveil",
+    "Thornmoor"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:42:14",
+   "isKill": false,
+   "names": [
+    "FenspireChar",
+    "Duskward",
+    "Hollowwind49Char",
+    "Fenspire",
+    "Hollowwind49"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:42:20",
+   "isKill": true,
+   "names": [
+    "HollowhartChar",
+    "Saltmarsh",
+    "PikeflintChar",
+    "Hollowhart",
+    "Pikeflint"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:42:23",
+   "isKill": true,
+   "names": [
+    "EirawardChar",
+    "Ironveil",
+    "WrenbladeChar",
+    "Eiraward",
+    "Wrenblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:42:32",
+   "isKill": true,
+   "names": [
+    "DornwakeChar",
+    "Duskward",
+    "PikebladeChar",
+    "Dornwake",
+    "Pikeblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:42:37",
+   "isKill": true,
+   "names": [
+    "CaelflintChar",
+    "Ironveil",
+    "HollowveilChar",
+    "Caelflint",
+    "Hollowveil"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:42:40",
+   "isKill": false,
+   "names": [
+    "LyrasongChar",
+    "Duskward",
+    "Orensong22Char",
+    "Lyrasong",
+    "Orensong22"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:42:44",
+   "isKill": true,
+   "names": [
+    "KaelmarkChar",
+    "Ironveil",
+    "Pikeveil85Char",
+    "Kaelmark",
+    "Pikeveil85"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:42:54",
+   "isKill": false,
+   "names": [
+    "Dornwind97Char",
+    "Saltmarsh",
+    "Mireveil91Char",
+    "Dornwind97",
+    "Mireveil91"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:42:55",
+   "isKill": false,
+   "names": [
+    "IvoveilChar",
+    "Duskward",
+    "LyrastormChar",
+    "Ivoveil",
+    "Lyrastorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:43:05",
+   "isKill": true,
+   "names": [
+    "EirawardChar",
+    "Duskward",
+    "Orensong22Char",
+    "Eiraward",
+    "Orensong22"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:43:07",
+   "isKill": false,
+   "names": [
+    "FenspireChar",
+    "Ironveil",
+    "AshbladeChar",
+    "Fenspire",
+    "Ashblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:43:13",
+   "isKill": true,
+   "names": [
+    "GalehartChar",
+    "Duskward",
+    "YarastormChar",
+    "Galehart",
+    "Yarastorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:43:17",
+   "isKill": false,
+   "names": [
+    "Ivospire52Char",
+    "Saltmarsh",
+    "AshwindChar",
+    "Ivospire52",
+    "Ashwind"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:43:24",
+   "isKill": true,
+   "names": [
+    "HollowhartChar",
+    "Ironveil",
+    "HollowveilChar",
+    "Hollowhart",
+    "Hollowveil"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:43:33",
+   "isKill": true,
+   "names": [
+    "EirawardChar",
+    "Ironveil",
+    "HollowveilChar",
+    "Eiraward",
+    "Hollowveil"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:43:38",
+   "isKill": false,
+   "names": [
+    "EirawardChar",
+    "Saltmarsh",
+    "BramcrestChar",
+    "Eiraward",
+    "Bramcrest"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:43:41",
+   "isKill": true,
+   "names": [
+    "Ivolight36Char",
+    "Duskward",
+    "Hollowwind49Char",
+    "Ivolight36",
+    "Hollowwind49"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:43:49",
+   "isKill": true,
+   "names": [
+    "IvocrestChar",
+    "Duskward",
+    "LyrastormChar",
+    "Ivocrest",
+    "Lyrastorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:43:51",
+   "isKill": false,
+   "names": [
+    "MireshadeChar",
+    "Saltmarsh",
+    "LyraspireChar",
+    "Mireshade",
+    "Lyraspire"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:43:56",
+   "isKill": false,
+   "names": [
+    "LyrafangChar",
+    "Saltmarsh",
+    "AshwindChar",
+    "Lyrafang",
+    "Ashwind"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:44:02",
+   "isKill": true,
+   "names": [
+    "LyrasongChar",
+    "Saltmarsh",
+    "Ivowind69Char",
+    "Lyrasong",
+    "Ivowind69"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:44:12",
+   "isKill": false,
+   "names": [
+    "MireshadeChar",
+    "Saltmarsh",
+    "Mireveil91Char",
+    "Mireshade",
+    "Mireveil91"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:44:12",
+   "isKill": true,
+   "names": [
+    "KaelwardChar",
+    "Saltmarsh",
+    "Xanhart66Char",
+    "Kaelward",
+    "Xanhart66"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:44:21",
+   "isKill": false,
+   "names": [
+    "EirawardChar",
+    "Saltmarsh",
+    "Xanhart66Char",
+    "Eiraward",
+    "Xanhart66"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:44:25",
+   "isKill": false,
+   "names": [
+    "IvoveilChar",
+    "Saltmarsh",
+    "Ivowind69Char",
+    "Ivoveil",
+    "Ivowind69"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:44:32",
+   "isKill": true,
+   "names": [
+    "LyrafallChar",
+    "Ironveil",
+    "BrambladeChar",
+    "Lyrafall",
+    "Bramblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:44:38",
+   "isKill": true,
+   "names": [
+    "KaelwardChar",
+    "Duskward",
+    "XanbladeChar",
+    "Kaelward",
+    "Xanblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:44:41",
+   "isKill": false,
+   "names": [
+    "CaelflintChar",
+    "Duskward",
+    "XanfangChar",
+    "Caelflint",
+    "Xanfang"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:44:47",
+   "isKill": false,
+   "names": [
+    "FenspireChar",
+    "Duskward",
+    "XanfangChar",
+    "Fenspire",
+    "Xanfang"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:44:54",
+   "isKill": true,
+   "names": [
+    "DornwakeChar",
+    "Ironveil",
+    "EiraflintChar",
+    "Dornwake",
+    "Eiraflint"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:45:02",
+   "isKill": true,
+   "names": [
+    "LyrasongChar",
+    "Ironveil",
+    "EiraflintChar",
+    "Lyrasong",
+    "Eiraflint"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:45:05",
+   "isKill": true,
+   "names": [
+    "IvowakeChar",
+    "Ironveil",
+    "IvostormChar",
+    "Ivowake",
+    "Ivostorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:45:12",
+   "isKill": false,
+   "names": [
+    "FenspireChar",
+    "Duskward",
+    "XanfangChar",
+    "Fenspire",
+    "Xanfang"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:45:13",
+   "isKill": true,
+   "names": [
+    "LyrafallChar",
+    "Saltmarsh",
+    "Xanhart66Char",
+    "Lyrafall",
+    "Xanhart66"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:45:24",
+   "isKill": false,
+   "names": [
+    "CaelflintChar",
+    "Duskward",
+    "XanbladeChar",
+    "Caelflint",
+    "Xanblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:45:26",
+   "isKill": true,
+   "names": [
+    "AshmarkChar",
+    "Ironveil",
+    "EiraflintChar",
+    "Ashmark",
+    "Eiraflint"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:45:35",
+   "isKill": false,
+   "names": [
+    "CaelstormChar",
+    "Duskward",
+    "Hollowwind49Char",
+    "Caelstorm",
+    "Hollowwind49"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:45:40",
+   "isKill": true,
+   "names": [
+    "LyrafallChar",
+    "Ironveil",
+    "IvofallChar",
+    "Lyrafall",
+    "Ivofall"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:45:43",
+   "isKill": true,
+   "names": [
+    "CaelmoorChar",
+    "Ironveil",
+    "EiraflintChar",
+    "Caelmoor",
+    "Eiraflint"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:45:52",
+   "isKill": true,
+   "names": [
+    "CaelmoorChar",
+    "Ironveil",
+    "NyxstormChar",
+    "Caelmoor",
+    "Nyxstorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:45:54",
+   "isKill": false,
+   "names": [
+    "AshmarkChar",
+    "Ironveil",
+    "CaelwakeChar",
+    "Ashmark",
+    "Caelwake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:46:02",
+   "isKill": true,
+   "names": [
+    "CaelflintChar",
+    "Ironveil",
+    "EirawakeChar",
+    "Caelflint",
+    "Eirawake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:46:06",
+   "isKill": false,
+   "names": [
+    "CaelstormChar",
+    "Ironveil",
+    "WrenbladeChar",
+    "Caelstorm",
+    "Wrenblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:46:11",
+   "isKill": false,
+   "names": [
+    "Caelsong47Char",
+    "Ironveil",
+    "KaelsongChar",
+    "Caelsong47",
+    "Kaelsong"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:46:16",
+   "isKill": true,
+   "names": [
+    "IvowakeChar",
+    "Duskward",
+    "LyrastormChar",
+    "Ivowake",
+    "Lyrastorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:46:24",
+   "isKill": false,
+   "names": [
+    "HollowhartChar",
+    "Ironveil",
+    "EirawakeChar",
+    "Hollowhart",
+    "Eirawake"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:46:30",
+   "isKill": true,
+   "names": [
+    "IvowakeChar",
+    "Duskward",
+    "Orensong22Char",
+    "Ivowake",
+    "Orensong22"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:46:36",
+   "isKill": true,
+   "names": [
+    "FenhartChar",
+    "Ironveil",
+    "HollowveilChar",
+    "Fenhart",
+    "Hollowveil"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:46:40",
+   "isKill": true,
+   "names": [
+    "EirawardChar",
+    "Duskward",
+    "Hollowwind49Char",
+    "Eiraward",
+    "Hollowwind49"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:46:47",
+   "isKill": false,
+   "names": [
+    "CaelmoorChar",
+    "Ironveil",
+    "RookbladeChar",
+    "Caelmoor",
+    "Rookblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:46:51",
+   "isKill": true,
+   "names": [
+    "EirawardChar",
+    "Duskward",
+    "XanbladeChar",
+    "Eiraward",
+    "Xanblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:46:58",
+   "isKill": true,
+   "names": [
+    "Ivospire52Char",
+    "Saltmarsh",
+    "BramcrestChar",
+    "Ivospire52",
+    "Bramcrest"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:47:01",
+   "isKill": true,
+   "names": [
+    "Caelsong47Char",
+    "Ironveil",
+    "Pikeveil85Char",
+    "Caelsong47",
+    "Pikeveil85"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:47:08",
+   "isKill": true,
+   "names": [
+    "CaelmoorChar",
+    "Saltmarsh",
+    "LyraspireChar",
+    "Caelmoor",
+    "Lyraspire"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:47:15",
+   "isKill": true,
+   "names": [
+    "HollowhartChar",
+    "Ironveil",
+    "HollowveilChar",
+    "Hollowhart",
+    "Hollowveil"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:47:19",
+   "isKill": true,
+   "names": [
+    "EirawardChar",
+    "Ironveil",
+    "BrambladeChar",
+    "Eiraward",
+    "Bramblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:47:21",
+   "isKill": true,
+   "names": [
+    "CaelmoorChar",
+    "Ironveil",
+    "IvostormChar",
+    "Caelmoor",
+    "Ivostorm"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:47:26",
+   "isKill": false,
+   "names": [
+    "AshmarkChar",
+    "Ironveil",
+    "Pikeveil85Char",
+    "Ashmark",
+    "Pikeveil85"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:47:34",
+   "isKill": true,
+   "names": [
+    "DornwakeChar",
+    "Duskward",
+    "XanfangChar",
+    "Dornwake",
+    "Xanfang"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:47:42",
+   "isKill": false,
+   "names": [
+    "Dornwind97Char",
+    "Ironveil",
+    "WrenbladeChar",
+    "Dornwind97",
+    "Wrenblade"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:47:45",
+   "isKill": true,
+   "names": [
+    "IvoveilChar",
+    "Saltmarsh",
+    "AshwindChar",
+    "Ivoveil",
+    "Ashwind"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:47:48",
+   "isKill": false,
+   "names": [
+    "AshmarkChar",
+    "Ironveil",
+    "Pikeveil85Char",
+    "Ashmark",
+    "Pikeveil85"
+   ]
+  },
+  {
+   "identifier": "000000000000",
+   "time": "21:47:56",
+   "isKill": true,
+   "names": [
+    "Caelsong47Char",
+    "Ironveil",
+    "KaelsongChar",
+    "Caelsong47",
+    "Kaelsong"
+   ]
+  }
+ ],
+ "viewer_state": {
+  "player_one_index": 3,
+  "player_two_index": 4,
+  "guild_index": 1,
+  "kill_index": 0
+ },
+ "structure_events": [
+  {
+   "time": "21:00:40",
+   "event": "installed",
+   "family_name": "Ashmark"
+  },
+  {
+   "time": "21:00:40",
+   "event": "installed",
+   "family_name": "Caelflint"
+  },
+  {
+   "time": "21:00:40",
+   "event": "installed",
+   "family_name": "Caelmoor"
+  },
+  {
+   "time": "21:00:40",
+   "event": "installed",
+   "family_name": "Caelsong47"
+  },
+  {
+   "time": "21:00:40",
+   "event": "installed",
+   "family_name": "Caelstorm"
+  },
+  {
+   "time": "21:00:40",
+   "event": "installed",
+   "family_name": "Dornwake"
+  }
+ ],
+ "session_origin": {
+  "alliance_label": "Cotton"
+ }
+}

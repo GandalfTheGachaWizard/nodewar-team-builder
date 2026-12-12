@@ -1,0 +1,1874 @@
+"""PyQt6 GUI."""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from datetime import date, datetime
+from pathlib import Path
+
+from PyQt6.QtCore import QDate, QObject, QSize, Qt, QThread, QTimer, QUrl, pyqtSignal
+from PyQt6.QtGui import (QAction, QBrush, QColor, QDesktopServices, QIcon, QImage, QKeySequence, QPainter,
+                         QPixmap, QShortcut)
+from PyQt6.QtWidgets import (
+    QDialog, QAbstractItemView, QApplication, QButtonGroup, QCheckBox, QComboBox, QDateEdit, QFileDialog,
+    QFrame, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMainWindow, QMenu,
+    QMessageBox, QProgressBar, QPushButton, QSlider, QSpinBox, QSplitter, QStyledItemDelegate,
+    QTableWidget, QTableWidgetItem, QTabWidget, QTextEdit, QVBoxLayout, QWidget)
+
+from . import __version__
+from . import guildyapper as gy
+from . import guildcheck
+from . import license as lic
+from . import ikusa
+from . import signups as su
+from .builder import (AUTO, AWAY, FORCE, MUST, OVERRIDES, Result, Scored, Settings, build, discord_text,
+                      recommend_classes, recommend_invites, split_parties)
+from .paths import cache_dir, config_dir
+from .roster import Player, export_date, latest_roster_csv, load_csv
+
+ROLE_COLORS = {"support": "#e0b84a", "frontline": "#d0634f", "caster": "#9a7cf0",
+               "ranged": "#4fb3d0", "diver": "#5fcf86"}
+TIER_COLORS = {"S+": "#ff5c7a", "S": "#ff9a4d", "A": "#f2d24b", "B": "#77d17a", "C": "#62b6e8",
+               "D": "#9b9bb0"}
+SETTINGS_FILE = config_dir() / "settings.json"
+DEFAULT_SIZE = {1: 30, 2: 50}
+
+QSS = """
+* { font-size: 10pt; }
+QMainWindow, QWidget { background: #120e10; color: #f2eded; }
+QTabWidget::pane { border: 1px solid #3a2329; border-radius: 6px; top: -1px; }
+QTabBar::tab { background: #1c1517; padding: 8px 18px; border: 1px solid #3a2329; border-bottom: none;
+               border-top-left-radius: 6px; border-top-right-radius: 6px; margin-right: 2px; color: #b5a5a9; }
+QTabBar::tab:selected { background: #2a1a1f; color: #fff; }
+QTableWidget { background: #191315; alternate-background-color: #1f171a; gridline-color: #3a2329;
+               border: 1px solid #3a2329; border-radius: 6px; selection-background-color: #5c1a2b; }
+QHeaderView::section { background: #241a1d; color: #d6c4c8; padding: 5px; border: none;
+                       border-right: 1px solid #3a2329; font-weight: 600; }
+QPushButton { background: #2b1d21; border: 1px solid #4a2a32; border-radius: 6px; padding: 6px 12px; }
+QPushButton:hover { background: #3a2229; }
+QPushButton:checked { background: #8a0020; border-color: #c21a3f; color: white; font-weight: 700; }
+QPushButton#accent { background: #8a0020; border-color: #b0122f; color: white; font-weight: 600; }
+QPushButton#accent:hover { background: #a3102e; }
+QComboBox, QSpinBox, QDateEdit, QLineEdit { background: #1d1517; border: 1px solid #4a2a32;
+               border-radius: 5px; padding: 4px 6px; }
+QLabel#muted { color: #a8979b; }
+QLabel#title { font-size: 15pt; font-weight: 700; }
+QFrame#card { background: #1c1517; border: 1px solid #3a2329; border-radius: 8px; }
+QTextEdit { background: #191315; border: 1px solid #3a2329; border-radius: 6px; }
+QProgressBar { background: #241a1d; border: none; border-radius: 4px; height: 8px; text-align: center; }
+QSlider::groove:horizontal { height: 6px; background: #3a2329; border-radius: 3px; }
+QSlider::handle:horizontal { width: 14px; margin: -5px 0; background: #b0122f; border-radius: 7px; }
+QSlider::sub-page:horizontal { background: #8a0020; border-radius: 3px; }
+QTabBar::tab:selected { border-top: 2px solid #c21a3f; }
+QTabBar::tab:hover { color: #fff; }
+QPushButton#accent { border-width: 1px; }
+QPushButton:pressed { background: #5c1a2b; }
+QHeaderView::section:horizontal { border-bottom: 2px solid #8a0020; }
+QScrollBar:vertical { background: #191315; width: 11px; margin: 0; }
+QScrollBar:horizontal { background: #191315; height: 11px; margin: 0; }
+QScrollBar::handle { background: #4a2a32; border-radius: 5px; min-height: 24px; min-width: 24px; }
+QScrollBar::handle:hover { background: #8a0020; }
+QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
+QScrollBar::add-page, QScrollBar::sub-page { background: none; }
+QToolTip { background: #1c1517; color: #f2eded; border: 1px solid #8a0020; padding: 4px; }
+QCheckBox::indicator:checked { background: #8a0020; border: 1px solid #c21a3f; border-radius: 3px; }
+QCheckBox::indicator:unchecked { background: #1d1517; border: 1px solid #4a2a32; border-radius: 3px; }
+QSplitter::handle { background: #2a1a1f; }
+QMenu { background: #1c1517; border: 1px solid #4a2a32; }
+QMenu::item:selected { background: #5c1a2b; }
+QComboBox QAbstractItemView { background: #1c1517; selection-background-color: #5c1a2b; }
+QPushButton#key { background: #f2eded; color: #8a0020; border: 2px solid #c21a3f; font-weight: 900;
+                  letter-spacing: 2px; padding: 6px 16px; }
+QPushButton#key:hover { background: #ffffff; }
+QLabel#brand { color: #c21a3f; font-size: 15pt; font-weight: 800; letter-spacing: 1px; }
+QStatusBar { background: #191315; border-top: 1px solid #3a2329; }
+QLabel#sign { color: #f2eded; background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #5c0016,
+              stop:0.5 #8a0020, stop:1 #5c0016); border: 1px solid #c21a3f; border-radius: 6px;
+              padding: 4px 14px; font-weight: 800; font-style: italic; letter-spacing: 1px; }
+"""
+
+# licensed (unbranded) theme: same layout, steel-blue palette
+_PLAIN = {"#120e10": "#14171d", "#191315": "#1a1e25", "#1f171a": "#1f242c", "#1c1517": "#1c2028",
+          "#1d1517": "#1e232b", "#241a1d": "#232934", "#2a1a1f": "#26303d", "#3a2329": "#2c3340",
+          "#2b1d21": "#29303c", "#3a2229": "#333c4b", "#4a2a32": "#3d4759", "#5c1a2b": "#2d4a78",
+          "#a8979b": "#8d95a5", "#b5a5a9": "#a9b0bd", "#d6c4c8": "#c2c8d4", "#f2eded": "#e8ebf0",
+          "#8a0020": "#2f6fd0", "#b0122f": "#4b8bf0", "#a3102e": "#3f7fe4", "#c21a3f": "#5a9bff",
+          "#5c0016": "#1f4a8f"}
+QSS_PLAIN = re.sub(r"#[0-9a-fA-F]{6}", lambda m: _PLAIN.get(m.group(0).lower(), m.group(0)), QSS)
+
+BRAND = {"cotton": True}            # False once a valid license key is active
+_logo_cache: dict = {}
+_logo_labels: list = []             # (QLabel, size, opacity) to swap when the branding changes
+
+
+def branded() -> bool:
+    return BRAND["cotton"]
+
+
+def cotton_logo(size: int, opacity: float = 1.0) -> QPixmap:
+    """The app logo at `size` px (Cotton's, or the neutral one when licensed); cached."""
+    fname = "cotton.png" if branded() else "nwtb.png"
+    key = (fname, size, opacity)
+    if key not in _logo_cache:
+        src = QPixmap(str(Path(__file__).with_name(fname)))
+        if src.isNull():
+            _logo_cache[key] = QPixmap()
+        else:
+            pm = src.scaled(size, size, Qt.AspectRatioMode.KeepAspectRatio,
+                            Qt.TransformationMode.SmoothTransformation)
+            if opacity < 1:
+                out = QPixmap(pm.size())
+                out.fill(Qt.GlobalColor.transparent)
+                p = QPainter(out)
+                p.setOpacity(opacity)
+                p.drawPixmap(0, 0, pm)
+                p.end()
+                pm = out
+            _logo_cache[key] = pm
+    return _logo_cache[key]
+
+
+def logo_label(size: int, opacity: float = 1.0) -> QLabel:
+    lab = QLabel()
+    lab.setPixmap(cotton_logo(size, opacity))
+    lab.setStyleSheet("background: transparent;")
+    _logo_labels.append((lab, size, opacity))
+    return lab
+
+
+def refresh_logos():
+    alive = []
+    for lab, size, op in _logo_labels:
+        try:
+            lab.setPixmap(cotton_logo(size, op))
+            alive.append((lab, size, op))
+        except RuntimeError:            # widget already deleted
+            pass
+    _logo_labels[:] = alive
+
+
+def kofi_html(color: str = "#5a9bff") -> str:
+    return (f"Pay <b>{lic.PRICE}</b> at <a style='color:{color}' href='{lic.KOFI_URL}'>"
+            f"{lic.KOFI_URL.split('//')[1]}</a> for a key: it removes the THANK YOU COTTON! captcha and "
+            f"the Cotton branding for your guild.")
+
+
+# --------------------------------------------------------------------------- helpers
+
+class ScoreDelegate(QStyledItemDelegate):
+    """Draws a 0..1 float (UserRole) as a small bar with the number."""
+
+    def paint(self, painter: QPainter, option, index):
+        v = index.data(Qt.ItemDataRole.UserRole)
+        if not isinstance(v, float):
+            return super().paint(painter, option, index)
+        self.initStyleOption(option, index)
+        option.widget.style().drawPrimitive(option.widget.style().PrimitiveElement.PE_PanelItemViewItem,
+                                            option, painter, option.widget)
+        r = option.rect.adjusted(6, 7, -38, -7)
+        painter.save()
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor("#2e2125"))
+        painter.drawRoundedRect(r, 3, 3)
+        hue = int(max(0.0, min(1.0, v)) * 120)
+        painter.setBrush(QColor.fromHsv(hue, 170, 210))
+        rr = r.adjusted(0, 0, -int(r.width() * (1 - max(0.0, min(1.0, v)))), 0)
+        painter.drawRoundedRect(rr, 3, 3)
+        painter.setPen(QColor("#efe6e8"))
+        painter.drawText(option.rect.adjusted(0, 0, -4, 0),
+                         Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, f"{v * 100:.0f}")
+        painter.restore()
+
+
+class NumItem(QTableWidgetItem):
+    """Sorts by UserRole+1 numeric key."""
+
+    def __init__(self, text: str, key: float):
+        super().__init__(text)
+        self.setData(Qt.ItemDataRole.UserRole + 1, key)
+
+    def __lt__(self, other):
+        a, b = self.data(Qt.ItemDataRole.UserRole + 1), other.data(Qt.ItemDataRole.UserRole + 1)
+        if a is None or b is None:
+            return super().__lt__(other)
+        return a < b
+
+
+_icon_cache: dict[int, QIcon] = {}
+
+
+def class_icon(meta) -> QIcon:
+    if not meta:
+        return QIcon()
+    if meta.class_id not in _icon_cache:
+        p = gy.icon_path(meta.class_id)
+        _icon_cache[meta.class_id] = QIcon(str(p)) if p.exists() else QIcon()
+    return _icon_cache[meta.class_id]
+
+
+SIGNUP_GLYPH = {su.SIGNED: ("✔", "#5fdc8a"), su.TENTATIVE: ("~", "#e0b84a"),
+                su.UNDECIDED: ("?", "#a8979b"), su.CANT: ("✖", "#ff6b6b")}
+_signup_icons: dict = {}
+
+
+def signup_icon(status: str | None) -> QIcon:
+    """Green check = signed up, red cross = can't, grey ? = undecided, nothing = not listed."""
+    if status not in SIGNUP_GLYPH:
+        return QIcon()
+    if status not in _signup_icons:
+        glyph, col = SIGNUP_GLYPH[status]
+        pm = QPixmap(18, 18)
+        pm.fill(Qt.GlobalColor.transparent)
+        p = QPainter(pm)
+        f = p.font()
+        f.setPixelSize(15)
+        f.setBold(True)
+        p.setFont(f)
+        p.setPen(QColor(col))
+        p.drawText(pm.rect(), Qt.AlignmentFlag.AlignCenter, glyph)
+        p.end()
+        _signup_icons[status] = QIcon(pm)
+    return _signup_icons[status]
+
+
+class DropArea(QLabel):
+    """Shows the pasted signup screenshot; accepts dropped images, image files and text."""
+    image_dropped = pyqtSignal(QImage)
+    text_dropped = pyqtSignal(str)
+
+    def __init__(self):
+        super().__init__("Paste a signup screenshot here\n\nCtrl+V · drag & drop · Open image…")
+        self.setAcceptDrops(True)
+        self.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.setMinimumSize(260, 200)
+        self.setStyleSheet("QLabel{border:2px dashed #4a2a32;border-radius:8px;color:#a8979b;}")
+
+    def show_image(self, img: QImage):
+        self.setPixmap(QPixmap.fromImage(img).scaled(
+            self.width() - 8, max(200, self.height() - 8), Qt.AspectRatioMode.KeepAspectRatio,
+            Qt.TransformationMode.SmoothTransformation))
+
+    def dragEnterEvent(self, e):
+        if e.mimeData().hasImage() or e.mimeData().hasUrls() or e.mimeData().hasText():
+            e.acceptProposedAction()
+
+    def dropEvent(self, e):
+        md = e.mimeData()
+        if md.hasImage():
+            self.image_dropped.emit(QImage(md.imageData()))
+        elif md.hasUrls() and md.urls()[0].isLocalFile():
+            img = QImage(md.urls()[0].toLocalFile())
+            if not img.isNull():
+                self.image_dropped.emit(img)
+        elif md.hasText():
+            self.text_dropped.emit(md.text())
+        e.acceptProposedAction()
+
+
+def make_table(headers: list[str]) -> QTableWidget:
+    t = QTableWidget(0, len(headers))
+    t.setHorizontalHeaderLabels(headers)
+    t.setAlternatingRowColors(True)
+    t.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+    t.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+    t.verticalHeader().setVisible(False)
+    t.verticalHeader().setDefaultSectionSize(30)
+    t.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
+    t.horizontalHeader().setStretchLastSection(True)
+    t.setIconSize(QSize(22, 22))
+    t.horizontalHeader().setSortIndicator(-1, Qt.SortOrder.AscendingOrder)
+    return t
+
+
+def item(text, tip: str | None = None, color: str | None = None, bold=False, icon: QIcon | None = None):
+    it = QTableWidgetItem(str(text))
+    if tip:
+        it.setToolTip(tip)
+    if color:
+        it.setForeground(QBrush(QColor(color)))
+    if bold:
+        f = it.font()
+        f.setBold(True)
+        it.setFont(f)
+    if icon:
+        it.setIcon(icon)
+    return it
+
+
+def score_item(v: float) -> QTableWidgetItem:
+    it = NumItem("", v)
+    it.setData(Qt.ItemDataRole.UserRole, float(v))
+    return it
+
+
+def num(text, key, color=None):
+    it = NumItem(text, key)
+    it.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+    if color:
+        it.setForeground(QBrush(QColor(color)))
+    return it
+
+
+def tier_item(meta) -> QTableWidgetItem:
+    lab = meta.tier_label if meta else "–"
+    it = NumItem(lab, meta.tier_idx if meta and meta.tier_idx is not None else 9)
+    it.setForeground(QBrush(QColor(TIER_COLORS.get(lab, "#888"))))
+    it.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+    f = it.font()
+    f.setBold(True)
+    it.setFont(f)
+    if meta and meta.tier_note:
+        it.setToolTip(meta.tier_note)
+    return it
+
+
+def player_tip(s: Scored) -> str:
+    p = s.p
+    lines = [f"<b>{p.name}</b> — {p.class_spec} ({s.role})",
+             f"Value {s.value*100:.0f} = player {s.player_score*100:.0f} ⊕ class meta "
+             f"{(s.meta.score if s.meta else 0)*100:.0f}",
+             f"Combat stats {s.perf*100:.0f} (damage 60% · CC 25% · K/D 15%; Shai: ally heal first)",
+             f"Avg DMG/war {p.dmg:,.0f} · CC/war {p.ccs:.0f}" if p.dmg is not None and p.ccs is not None
+             else "No war stats yet",
+             f"Wars {p.wars} · Att {p.attendance:.0f}% · K/D {p.kd if p.kd is not None else '–'} · GS {p.gearscore}"]
+    if p.tags:
+        lines.append("Tags: " + "; ".join(p.tags))
+    if p.availability:
+        lines.append("NW days: " + ", ".join(p.availability))
+    if p.note:
+        lines.append("Officer note: " + p.note)
+    if s.signup:
+        lines.append("Signup: " + su.LABELS.get(s.signup, s.signup))
+    if s.unavailable:
+        lines.append(f"<span style='color:#ff7b7b'>Unavailable: {s.unavailable}</span>")
+    return "<br>".join(lines)
+
+
+class Updater(QObject):
+    progress = pyqtSignal(str)
+    done = pyqtSignal(object, str)
+
+    def __init__(self, region, rng):
+        super().__init__()
+        self.region, self.rng = region, rng
+
+    def run(self):
+        try:
+            data = gy.update(self.region, self.rng, progress=self.progress.emit)
+            self.done.emit(data, "")
+        except Exception as e:  # network / API errors keep the old cache
+            self.done.emit(None, str(e))
+
+
+class NoPasteEdit(QLineEdit):
+    """It has to be typed, not pasted."""
+
+    def __init__(self):
+        super().__init__()
+        self.setContextMenuPolicy(Qt.ContextMenuPolicy.NoContextMenu)
+        self.setAcceptDrops(False)
+
+    def keyPressEvent(self, e):
+        if e.matches(QKeySequence.StandardKey.Paste) or (
+                e.key() == Qt.Key.Key_Insert and e.modifiers() & Qt.KeyboardModifier.ShiftModifier):
+            return
+        super().keyPressEvent(e)
+
+    def mouseReleaseEvent(self, e):    # no X11/Wayland middle-click paste either
+        if e.button() == Qt.MouseButton.MiddleButton:
+            return
+        super().mouseReleaseEvent(e)
+
+
+class CottonGate(QDialog):
+    """Locks the whole app until the user types THANK YOU COTTON! exactly."""
+
+    def __init__(self, parent, source: str, guild: str):
+        super().__init__(parent)
+        self.setWindowTitle("Not Cotton data")
+        self.setWindowModality(Qt.WindowModality.ApplicationModal)
+        self.setWindowFlag(Qt.WindowType.WindowCloseButtonHint, False)
+        h = QHBoxLayout(self)
+        h.addWidget(logo_label(220))
+        v = QVBoxLayout()
+        t = QLabel("Hold on!")
+        t.setObjectName("title")
+        v.addWidget(t)
+        msg = QLabel(f"This {source} is from <b>{guild}</b>, not <b>{guildcheck.HOME}</b>.<br><br>"
+                     f"To use it, type exactly:<br><span style='font-size:16pt;font-weight:800;"
+                     f"color:#e0505f'>{guildcheck.PHRASE}</span>")
+        msg.setTextFormat(Qt.TextFormat.RichText)
+        msg.setWordWrap(True)
+        v.addWidget(msg)
+        pay = QLabel(kofi_html("#ff8a9a"))
+        pay.setObjectName("muted")
+        pay.setWordWrap(True)
+        pay.setOpenExternalLinks(True)
+        v.addWidget(pay)
+        self.edit = NoPasteEdit()
+        self.edit.setPlaceholderText("type it, no pasting")
+        self.edit.textChanged.connect(self._check)
+        self.edit.returnPressed.connect(self._try)
+        v.addWidget(self.edit)
+        self.hint = QLabel(" ")
+        self.hint.setObjectName("muted")
+        v.addWidget(self.hint)
+        self.ok = QPushButton("Unlock")
+        self.ok.setObjectName("accent")
+        self.ok.setEnabled(False)
+        self.ok.clicked.connect(self._try)
+        v.addWidget(self.ok)
+        v.addStretch(1)
+        h.addLayout(v, 1)
+        self.resize(660, 320)
+
+    def _check(self, text):
+        good = text.strip() == guildcheck.PHRASE
+        self.ok.setEnabled(good)
+        self.hint.setText("✔" if good else ("Exact spelling and capitals, with the !" if text else " "))
+
+    def _try(self):
+        if self.edit.text().strip() == guildcheck.PHRASE:
+            self.accept()
+
+    def reject(self):          # Esc / window close: stay locked
+        self.hint.setText("Nope. Type it.")
+
+    def closeEvent(self, e):
+        if self.result() != QDialog.DialogCode.Accepted:
+            e.ignore()
+            self.hint.setText("Nope. Type it.")
+        else:
+            super().closeEvent(e)
+
+
+class KeyDialog(QDialog):
+    """Enter / show / release the license key."""
+
+    def __init__(self, win: "Main"):
+        super().__init__(win)
+        self.win = win
+        self.setWindowTitle("License key")
+        h = QHBoxLayout(self)
+        h.addWidget(logo_label(150), 0, Qt.AlignmentFlag.AlignTop)
+        v = QVBoxLayout()
+        h.addLayout(v, 1)
+        cur = lic.current()
+        if cur:
+            t = QLabel("Licensed ✔")
+            t.setObjectName("title")
+            v.addWidget(t)
+            info = QLabel(f"Key <b>{cur.short_key}</b> is registered to guild <b>{cur.guild}</b>."
+                          f"<br>No Cotton branding, no captcha. Data from any other guild is blocked. "
+                          f"Other PCs of {cur.guild} can use the same key. To move the key to another "
+                          f"guild, message us on <a href='{lic.KOFI_URL}'>Ko-fi</a>.")
+            info.setOpenExternalLinks(True)
+            info.setWordWrap(True)
+            v.addWidget(info)
+            b = QPushButton("Remove key from this PC (back to Cotton mode)")
+            b.setToolTip("The key stays registered to your guild; you can enter it again later")
+            b.clicked.connect(self._release)
+            v.addWidget(b)
+        else:
+            t = QLabel("Remove the Cotton branding")
+            t.setObjectName("title")
+            v.addWidget(t)
+            pay = QLabel(kofi_html() + "<br><br>One key works for <b>one guild</b> (any number of its members' "
+                         "PCs): the first activation registers it to the guild of the roster CSV loaded now"
+                         + (f" (<b>{guildcheck.csv_guild(win.players)}</b>)" if win.players and
+                            guildcheck.csv_guild(win.players) else "") + ". Activation needs internet once.")
+            pay.setWordWrap(True)
+            pay.setOpenExternalLinks(True)
+            v.addWidget(pay)
+            self.edit = QLineEdit()
+            self.edit.setPlaceholderText("NWTB-XXXXX-XXXXX-XXXXX-XXXXX")
+            self.edit.returnPressed.connect(self._activate)
+            v.addWidget(self.edit)
+            self.msg = QLabel(" ")
+            self.msg.setWordWrap(True)
+            v.addWidget(self.msg)
+            row = QHBoxLayout()
+            b = QPushButton("Open Ko-fi")
+            b.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(lic.KOFI_URL)))
+            row.addWidget(b)
+            row.addStretch(1)
+            b = QPushButton("Activate")
+            b.setObjectName("accent")
+            b.clicked.connect(self._activate)
+            row.addWidget(b)
+            v.addLayout(row)
+        v.addStretch(1)
+        self.resize(640, 300)
+
+    def _activate(self):
+        guild = guildcheck.csv_guild(self.win.players) if self.win.players else None
+        self.msg.setText("Activating…")
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        QApplication.processEvents()
+        try:
+            cur = lic.activate(self.edit.text(), guild or "")
+        except ValueError as e:
+            QApplication.restoreOverrideCursor()
+            self.msg.setText(f"<span style='color:#ff8a8a'>{e}</span>")
+            return
+        QApplication.restoreOverrideCursor()
+        self.win.apply_branding()
+        QMessageBox.information(self, "Activated", f"Key registered to <b>{cur.guild}</b>. Enjoy!")
+        self.accept()
+
+    def _release(self):
+        if QMessageBox.question(self, "Remove key", "Remove the key from this PC? The app goes back to "
+                                "Cotton branding and the captcha. The key stays registered to your guild "
+                                "and can be entered again.") == QMessageBox.StandardButton.Yes:
+            lic.release()
+            self.win.apply_branding()
+            self.accept()
+
+
+class RecommendDialog(QDialog):
+    """Read-only: left = who to invite, right = best class/spec for the composition."""
+
+    def __init__(self, parent, recs, classes, open_slots: int):
+        super().__init__(parent)
+        self.setWindowTitle("Recommended invites")
+        self.resize(1200, 620)
+        self.recs = recs
+        v = QVBoxLayout(self)
+        head = QLabel(f"<b>{open_slots} open slot(s).</b> Nothing is changed: ask them, then paste the new "
+                      "signup screenshot. Hover a row for details.")
+        head.setWordWrap(True)
+        hh = QHBoxLayout()
+        hh.addWidget(logo_label(40))
+        hh.addWidget(head, 1)
+        v.addLayout(hh)
+        sp = QSplitter()
+
+        left = QWidget()
+        lv = QVBoxLayout(left)
+        lv.setContentsMargins(0, 0, 0, 0)
+        lab = QLabel("Players to invite")
+        lab.setStyleSheet("font-size:12pt;font-weight:700")
+        lv.addWidget(lab)
+        sub = QLabel("Whole roster, availability and signups ignored")
+        sub.setObjectName("muted")
+        lv.addWidget(sub)
+        t = make_table(["#", "Player", "Class", "Rating"])
+        hh = t.horizontalHeader()
+        hh.setStretchLastSection(False)
+        for i, mode in enumerate([QHeaderView.ResizeMode.ResizeToContents, QHeaderView.ResizeMode.Stretch,
+                                  QHeaderView.ResizeMode.Stretch, QHeaderView.ResizeMode.ResizeToContents]):
+            hh.setSectionResizeMode(i, mode)
+        t.setRowCount(len(recs))
+        for r, rc in enumerate(recs):
+            s, p = rc.s, rc.s.p
+            dim = None if rc.pick else "#a8979b"
+            avail = p.unavailable_reason(parent.settings().war_date)
+            tip = (player_tip(s) + f"<br><br><b>Why:</b> {rc.why} (team +{rc.gain*100:.0f})"
+                   f"<br>Signup: {su.LABELS[s.signup] if s.signup else 'not listed'}"
+                   + (f"<br>Availability: {avail}" if avail else ""))
+            t.setItem(r, 0, num(str(r + 1) if rc.pick else "alt", r))
+            t.setItem(r, 1, item(p.name, tip, bold=rc.pick, color=dim, icon=signup_icon(s.signup)))
+            t.setItem(r, 2, item(p.class_spec, tip, icon=class_icon(s.meta), color=dim))
+            t.setItem(r, 3, tier_item(s.meta))
+        lv.addWidget(t, 1)
+        b = QPushButton("Copy names to invite")
+        b.setObjectName("accent")
+        b.clicked.connect(self.copy)
+        lv.addWidget(b)
+        sp.addWidget(left)
+
+        right = QWidget()
+        rv = QVBoxLayout(right)
+        rv.setContentsMargins(0, 0, 0, 0)
+        lab = QLabel("Best classes for this composition")
+        lab.setStyleSheet("font-size:12pt;font-weight:700")
+        rv.addWidget(lab)
+        sub = QLabel("Ignoring who exists: class rating + role gaps + duplicate specs. "
+                     "Numbered = one per open slot, alt = other good options")
+        sub.setObjectName("muted")
+        rv.addWidget(sub)
+        c = make_table(["#", "Class", "Role", "Rating", "Team +", "Why"])
+        for i, wd in enumerate([40, 210, 80, 56, 60]):
+            c.setColumnWidth(i, wd)
+        c.setRowCount(len(classes))
+        for r, rc in enumerate(classes):
+            m = rc.s.meta
+            dim = None if rc.pick else "#a8979b"
+            pw = m.per_war
+            tip = (f"<b>{rc.s.p.name}</b><br>{m.tier_note.replace(chr(10), '<br>')}<br>"
+                   f"Avg per war: dmg {pw.get('damage') or 0:,.0f} · CC {pw.get('ccs') or 0:.0f} · "
+                   f"K/D {pw.get('kd') or 0:.2f} · picks {m.picks}")
+            c.setItem(r, 0, num(str(r + 1) if rc.pick else "alt", r))
+            c.setItem(r, 1, item(rc.s.p.name, tip, bold=rc.pick, color=dim, icon=class_icon(m)))
+            c.setItem(r, 2, item(rc.s.role, color=ROLE_COLORS.get(rc.s.role)))
+            c.setItem(r, 3, tier_item(m))
+            c.setItem(r, 4, num(f"{rc.gain*100:+.0f}", rc.gain, "#7fe0a0" if rc.gain > 0 else "#ff8a8a"))
+            c.setItem(r, 5, item(rc.why.split(", ")[0], rc.why))
+        if not classes:
+            c.setRowCount(1)
+            c.setItem(0, 1, item("No GuildYapper class data: press Update", color="#ffb35c"))
+        rv.addWidget(c, 1)
+        sp.addWidget(right)
+        sp.setSizes([480, 720])
+        v.addWidget(sp, 1)
+        h = QHBoxLayout()
+        h.addStretch(1)
+        b = QPushButton("Close")
+        b.clicked.connect(self.close)
+        h.addWidget(b)
+        v.addLayout(h)
+
+    def copy(self):
+        picks = [rc for rc in self.recs if rc.pick]
+        alts = [rc for rc in self.recs if not rc.pick]
+        txt = "Need more for node war, can you join? " + ", ".join(
+            f"{rc.s.p.name} ({rc.s.p.cls})" for rc in picks)
+        if alts:
+            txt += "\nBackups: " + ", ".join(rc.s.p.name for rc in alts)
+        QApplication.clipboard().setText(txt)
+        self.parent().status.showMessage("Invite list copied to clipboard", 4000)
+
+
+# --------------------------------------------------------------------------- main window
+
+class Main(QMainWindow):
+    def __init__(self, csv_path: str | None = None):
+        super().__init__()
+        self.setWindowTitle("Cotton · Node War Team Builder")
+        self.resize(1440, 880)
+        self.cfg = self._load_cfg()
+        self.players: list[Player] = []
+        self.csv_path: Path | None = None
+        self.data: dict | None = None
+        self.res: Result | None = None
+        self._thread = None
+        self._building = False
+
+        root = QWidget()
+        lay = QVBoxLayout(root)
+        lay.setContentsMargins(12, 10, 12, 8)
+        lay.addLayout(self._header())
+        lay.addLayout(self._controls())
+        self.warn = QLabel()
+        self.warn.setStyleSheet("color:#ffb35c;")
+        self.warn.setWordWrap(True)
+        lay.addWidget(self.warn)
+        self.tabs = QTabWidget()
+        self.tabs.addTab(self._team_tab(), "Team")
+        self.tabs.addTab(self._signups_tab(), "Signups")
+        self.tabs.addTab(self._subs_tab(), "Substitutions")
+        self.tabs.addTab(self._roster_tab(), "Roster")
+        self.tabs.addTab(self._meta_tab(), "Class meta")
+        self.tabs.addTab(self._ikusa_tab(), "War log (Ikusa)")
+        lay.addWidget(self.tabs, 1)
+        self.setCentralWidget(root)
+        self.status = self.statusBar()
+        self.prog = QProgressBar()
+        self.prog.setRange(0, 0)
+        self.prog.setMaximumWidth(140)
+        self.prog.hide()
+        self.status.addPermanentWidget(self.prog)
+        self.status.addPermanentWidget(logo_label(18))
+        self.brand_status = QLabel("Cotton ")
+        self.brand_status.setStyleSheet("color:#c21a3f;font-weight:700;background:transparent;")
+        self.status.addPermanentWidget(self.brand_status)
+        sc = QShortcut(QKeySequence.StandardKey.Paste, self)
+        sc.activated.connect(self.paste_signups)
+        self.apply_branding()
+
+        self._load_meta_cache()
+        path = csv_path or self.cfg.get("csv")
+        if not path or not Path(path).exists():
+            latest = latest_roster_csv()
+            path = str(latest) if latest else None
+        if path:
+            self.open_csv(path)
+        else:
+            self.rebuild()
+        if gy.cache_age_s(self.data) > gy.MAX_AGE_S:
+            QTimer.singleShot(300, self.update_data)
+        if self._startup_ikusa:
+            QTimer.singleShot(0, lambda: self.open_ikusa(self._startup_ikusa, switch=False))
+
+    # ---------------------------------------------------------------- config
+    def _load_cfg(self) -> dict:
+        try:
+            return json.loads(SETTINGS_FILE.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {}
+
+    def _save_cfg(self):
+        c = self.cfg
+        c.update(tier=self.tier(), region=self.region.currentText(), range=self.range.currentText(),
+                 meta_weight=self.weight.value(), shai_per=self.shai.value(),
+                 max_same=self.maxsame.value(), flex_size=self.flex.value(),
+                 comp_weight=self.comp.value(),
+                 csv=str(self.csv_path) if self.csv_path else c.get("csv"))
+        c.setdefault("size", {})[str(self.tier())] = self.size.value()
+        try:
+            SETTINGS_FILE.write_text(json.dumps(c, indent=1), encoding="utf-8")
+        except OSError:
+            pass
+
+    # ---------------------------------------------------------------- layout
+    def _header(self):
+        h = QHBoxLayout()
+        h.addWidget(logo_label(46))
+        self.brand_lbl = QLabel("COTTON")
+        self.brand_lbl.setObjectName("brand")
+        h.addWidget(self.brand_lbl)
+        t = QLabel("Node War Team Builder")
+        t.setObjectName("title")
+        h.addWidget(t)
+        self.sign_lbl = QLabel("✝ made by the lord and savior COTTON ✝")
+        self.sign_lbl.setObjectName("sign")
+        self.sign_lbl.setToolTip("Praise be.")
+        h.addSpacing(10)
+        h.addWidget(self.sign_lbl)
+        self.file_lbl = QLabel("No roster loaded")
+        self.file_lbl.setObjectName("muted")
+        h.addWidget(self.file_lbl, 1)
+        b = QPushButton("Open roster CSV…")
+        b.clicked.connect(self.pick_csv)
+        h.addWidget(b)
+        b = QPushButton("Latest from Downloads")
+        b.setToolTip("Load the newest guild-yapper-roster-*.csv from your Downloads folder")
+        b.clicked.connect(self.load_latest)
+        h.addWidget(b)
+        self.upd_btn = QPushButton("⟳ Update GuildYapper data")
+        self.upd_btn.setObjectName("accent")
+        self.upd_btn.clicked.connect(self.update_data)
+        h.addWidget(self.upd_btn)
+        self.kofi_lbl = QLabel(f"<a style='color:#ff8a9a' href='{lic.KOFI_URL}'>Remove branding: {lic.PRICE}</a>")
+        self.kofi_lbl.setOpenExternalLinks(True)
+        self.kofi_lbl.setToolTip(kofi_html())
+        h.addSpacing(6)
+        h.addWidget(self.kofi_lbl)
+        self.key_btn = QPushButton("KEY")
+        self.key_btn.setObjectName("key")
+        self.key_btn.setToolTip(kofi_html())
+        self.key_btn.clicked.connect(lambda: KeyDialog(self).exec())
+        h.addWidget(self.key_btn)
+        return h
+
+    def _controls(self):
+        g = QHBoxLayout()
+        g.setSpacing(10)
+        self.tier_group = QButtonGroup(self)
+        for t in (1, 2):
+            b = QPushButton(f"Tier {t}")
+            b.setCheckable(True)
+            b.setMinimumWidth(80)
+            self.tier_group.addButton(b, t)
+            g.addWidget(b)
+        tier = int(self.cfg.get("tier", 1))
+        self.tier_group.button(tier).setChecked(True)
+        self.tier_group.idClicked.connect(self._tier_changed)
+
+        g.addWidget(QLabel("Team size"))
+        self.size = QSpinBox()
+        self.size.setRange(5, 100)
+        self.size.setValue(int(self.cfg.get("size", {}).get(str(tier), DEFAULT_SIZE[tier])))
+        self.size.setToolTip("Tier 1 nodes cap at 25/30, Tier 2 at 40/50 depending on the day")
+        g.addWidget(self.size)
+
+        g.addWidget(QLabel("War date"))
+        self.date = QDateEdit(QDate.currentDate())
+        self.date.setCalendarPopup(True)
+        self.date.setDisplayFormat("ddd dd MMM yyyy")
+        self.date.setToolTip("Used for 'Away until …', 'Skips <day>' tags and NW availability days")
+        g.addWidget(self.date)
+
+        g.addWidget(QLabel("Region"))
+        self.region = QComboBox()
+        self.region.addItems(gy.REGIONS)
+        self.region.setCurrentText(self.cfg.get("region", "EU"))
+        g.addWidget(self.region)
+        g.addWidget(QLabel("Stats window"))
+        self.range = QComboBox()
+        self.range.addItems(gy.RANGES)
+        self.range.setCurrentText(self.cfg.get("range", "30d"))
+        g.addWidget(self.range)
+
+        g.addWidget(QLabel("Player stats"))
+        self.weight = QSlider(Qt.Orientation.Horizontal)
+        self.weight.setRange(0, 100)
+        self.weight.setValue(int(self.cfg.get("meta_weight", 50)))
+        self.weight.setFixedWidth(120)
+        self.weight.setToolTip("Balance between the player's own combat stats (damage first; attendance "
+                               "and gearscore are ignored) and "
+                               "how strong/popular their class+spec is in this tier")
+        g.addWidget(self.weight)
+        self.weight_lbl = QLabel()
+        g.addWidget(self.weight_lbl)
+        g.addWidget(QLabel("Class meta"))
+
+        g.addWidget(QLabel("  1 Shai per"))
+        self.shai = QSpinBox()
+        self.shai.setRange(0, 30)
+        self.shai.setValue(int(self.cfg.get("shai_per", 10)))
+        self.shai.setToolTip("Reserve one support (Shai) slot per N players; 0 disables the rule")
+        g.addWidget(self.shai)
+        g.addWidget(QLabel("Max/class"))
+        self.maxsame = QSpinBox()
+        self.maxsame.setRange(1, 30)
+        self.maxsame.setValue(int(self.cfg.get("max_same", 4)))
+        g.addWidget(self.maxsame)
+        g.addWidget(QLabel("Flex"))
+        self.flex = QSpinBox()
+        self.flex.setRange(0, 20)
+        self.flex.setValue(int(self.cfg.get("flex_size", 5)))
+        self.flex.setToolTip("Flex party size: filled with the best rat divers (Kunoichi, Hashashin, "
+                             "Scholar…). Edit the list with a \"_flex\" block in the config roles.json.")
+        g.addWidget(self.flex)
+        g.addWidget(QLabel("Comp balance"))
+        self.comp = QSlider(Qt.Orientation.Horizontal)
+        self.comp.setRange(0, 100)
+        self.comp.setValue(int(self.cfg.get("comp_weight", 60)))
+        self.comp.setFixedWidth(90)
+        self.comp.setToolTip("How hard the builder enforces the role mix (Shai / frontline / caster / "
+                             "ranged / diver targets). 0 = pure best players, 100 = strict balance.\n"
+                             "Targets can be changed with a \"_composition\" block in the config roles.json.")
+        g.addWidget(self.comp)
+        g.addStretch(1)
+
+        for w, sig in ((self.size, "valueChanged"), (self.date, "dateChanged"), (self.weight, "valueChanged"),
+                       (self.shai, "valueChanged"), (self.maxsame, "valueChanged"),
+                       (self.comp, "valueChanged"), (self.flex, "valueChanged")):
+            getattr(w, sig).connect(self.rebuild)
+        self.region.currentTextChanged.connect(self._source_changed)
+        self.range.currentTextChanged.connect(self._source_changed)
+
+        outer = QVBoxLayout()
+        outer.addLayout(g)
+        self.data_lbl = QLabel()
+        self.data_lbl.setObjectName("muted")
+        outer.addWidget(self.data_lbl)
+        return outer
+
+    def _team_tab(self):
+        w = QWidget()
+        h = QHBoxLayout(w)
+        sp = QSplitter()
+        self.team_tbl = make_table(["#", "Player", "Class", "Role", "Value", "Player", "Class meta",
+                                    "Tier", "Avg DMG", "CC/war", "Avg Heal", "Ally Heal", "K/D", "GS",
+                                    "Notes"])
+        self.team_tbl.setItemDelegateForColumn(4, ScoreDelegate(self))
+        self.team_tbl.setItemDelegateForColumn(5, ScoreDelegate(self))
+        self.team_tbl.setItemDelegateForColumn(6, ScoreDelegate(self))
+        self.team_tbl.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.team_tbl.customContextMenuRequested.connect(lambda pos: self._ctx(self.team_tbl, pos))
+        for i, wd in enumerate([34, 150, 190, 80, 100, 100, 100, 44, 86, 60, 86, 86, 50, 48]):
+            self.team_tbl.setColumnWidth(i, wd)
+        sp.addWidget(self.team_tbl)
+
+        side = QFrame()
+        side.setObjectName("card")
+        sv = QVBoxLayout(side)
+        self.team_head = QLabel()
+        self.team_head.setObjectName("title")
+        sv.addWidget(self.team_head)
+        self.comp_lbl = QLabel()
+        self.comp_lbl.setTextFormat(Qt.TextFormat.RichText)
+        sv.addWidget(self.comp_lbl)
+        sv.addSpacing(6)
+        lab = QLabel("Classes in team")
+        lab.setStyleSheet("font-weight:600")
+        sv.addWidget(lab)
+        self.cls_lbl = QLabel()
+        self.cls_lbl.setWordWrap(True)
+        self.cls_lbl.setTextFormat(Qt.TextFormat.RichText)
+        sv.addWidget(self.cls_lbl)
+        sv.addSpacing(6)
+        lab = QLabel("Bench (best first)")
+        lab.setStyleSheet("font-weight:600")
+        sv.addWidget(lab)
+        self.bench_lbl = QLabel()
+        self.bench_lbl.setWordWrap(True)
+        self.bench_lbl.setTextFormat(Qt.TextFormat.RichText)
+        sv.addWidget(self.bench_lbl)
+        sv.addStretch(1)
+        wm = logo_label(150, 0.16)
+        wm.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        sv.addWidget(wm)
+        hint = QLabel("Right-click a player to mark them Away — the Substitutions tab then shows who "
+                      "to swap in. Hover anything for details.")
+        hint.setObjectName("muted")
+        hint.setWordWrap(True)
+        sv.addWidget(hint)
+        b = QPushButton("⚡ Auto-fill perfect team")
+        b.setObjectName("accent")
+        b.setToolTip("Best balanced team from the signed-up players only, Away marks cleared")
+        b.clicked.connect(self.autofill)
+        sv.addWidget(b)
+        self.rec_btn = QPushButton("➕ Recommend invites")
+        self.rec_btn.setToolTip("Fewer signed up than the team size: show who from the whole roster would "
+                                "best fill the open slots (ignores availability, changes nothing)")
+        self.rec_btn.clicked.connect(self.show_recommendations)
+        self.rec_btn.hide()
+        sv.addWidget(self.rec_btn)
+        b = QPushButton("Copy team for Discord")
+        b.setToolTip("Main platoon (by role) / Flex (best rat divers) / Defense (only players placed in "
+                     "Defense) / swaps / players to invite if short / bench")
+        b.setObjectName("accent")
+        b.clicked.connect(self.copy_discord)
+        sv.addWidget(b)
+        side.setMinimumWidth(300)
+        sp.addWidget(side)
+        sp.setStretchFactor(0, 4)
+        sp.setStretchFactor(1, 1)
+        h.addWidget(sp)
+        return w
+
+    def _signups_tab(self):
+        w = QWidget()
+        v = QVBoxLayout(w)
+        top = QHBoxLayout()
+        top.addWidget(logo_label(30))
+        lab = QLabel("Node war signups")
+        lab.setStyleSheet("font-size:12pt;font-weight:700")
+        top.addWidget(lab)
+        self.signup_info = QLabel()
+        self.signup_info.setObjectName("muted")
+        top.addWidget(self.signup_info, 1)
+        for text, fn in (("Paste screenshot  (Ctrl+V)", self.paste_signups),
+                         ("Open image…", self.open_signup_image), ("Clear signups", self.clear_signups)):
+            b = QPushButton(text)
+            b.clicked.connect(fn)
+            top.addWidget(b)
+        b = QPushButton("⚡ Auto-fill perfect team")
+        b.setObjectName("accent")
+        b.clicked.connect(self.autofill)
+        top.addWidget(b)
+        v.addLayout(top)
+
+        sp = QSplitter()
+        left = QWidget()
+        lv = QVBoxLayout(left)
+        lv.setContentsMargins(0, 0, 0, 0)
+        self.drop = DropArea()
+        self.drop.image_dropped.connect(self.import_signup_image)
+        self.drop.text_dropped.connect(self.import_signup_text)
+        lv.addWidget(self.drop, 3)
+        lab = QLabel("Read text (fix OCR mistakes here, or paste the signup list as text):")
+        lab.setObjectName("muted")
+        lab.setWordWrap(True)
+        lv.addWidget(lab)
+        self.ocr_text = QTextEdit()
+        self.ocr_text.setAcceptRichText(False)
+        self.ocr_text.setPlainText(self.cfg.get("signups", {}).get("text", ""))
+        lv.addWidget(self.ocr_text, 2)
+        b = QPushButton("Re-read names from text")
+        b.clicked.connect(lambda: self.import_signup_text(self.ocr_text.toPlainText()))
+        lv.addWidget(b)
+        self.unmatched_lbl = QLabel()
+        self.unmatched_lbl.setWordWrap(True)
+        self.unmatched_lbl.setStyleSheet("color:#ffb35c;")
+        lv.addWidget(self.unmatched_lbl)
+        sp.addWidget(left)
+
+        self.signup_tbl = make_table(["Player", "Class", "Signup", "In team", "Value", "Availability"])
+        self.signup_tbl.setItemDelegateForColumn(4, ScoreDelegate(self))
+        for i, wd in enumerate([160, 190, 130, 60, 100]):
+            self.signup_tbl.setColumnWidth(i, wd)
+        self.signup_tbl.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.signup_tbl.customContextMenuRequested.connect(lambda pos: self._ctx(self.signup_tbl, pos))
+        sp.addWidget(self.signup_tbl)
+        sp.setStretchFactor(0, 2)
+        sp.setStretchFactor(1, 3)
+        v.addWidget(sp, 1)
+        return w
+
+    def _subs_tab(self):
+        w = QWidget()
+        v = QVBoxLayout(w)
+        top = QHBoxLayout()
+        lab = QLabel("Swaps for this war")
+        lab.setStyleSheet("font-size:12pt;font-weight:700")
+        top.addWidget(lab)
+        top.addStretch(1)
+        b = QPushButton("Clear all Away marks")
+        b.clicked.connect(self.clear_away)
+        top.addWidget(b)
+        v.addLayout(top)
+        self.swap_hint = QLabel()
+        self.swap_hint.setObjectName("muted")
+        v.addWidget(self.swap_hint)
+        self.swap_tbl = make_table(["Out (away)", "Class", "", "In (substitute)", "Class", "Why", "Value Δ"])
+        self.swap_tbl.setMaximumHeight(240)
+        for i, wd in enumerate([160, 190, 30, 160, 190, 220]):
+            self.swap_tbl.setColumnWidth(i, wd)
+        v.addWidget(self.swap_tbl)
+        lab = QLabel("Substitution plan — if a starter drops, swap in:")
+        lab.setStyleSheet("font-size:12pt;font-weight:700")
+        v.addWidget(lab)
+        self.plan_tbl = make_table(["Starter", "Class", "1st choice", "2nd choice", "3rd choice"])
+        self.plan_tbl.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.plan_tbl.customContextMenuRequested.connect(lambda pos: self._ctx(self.plan_tbl, pos))
+        for i, wd in enumerate([150, 190, 300, 300]):
+            self.plan_tbl.setColumnWidth(i, wd)
+        v.addWidget(self.plan_tbl, 1)
+        return w
+
+    def _roster_tab(self):
+        w = QWidget()
+        v = QVBoxLayout(w)
+        h = QHBoxLayout()
+        self.filter = QLineEdit()
+        self.filter.setPlaceholderText("Filter by name, class, tag…")
+        self.filter.textChanged.connect(self._apply_filter)
+        h.addWidget(self.filter, 1)
+        self.roster_info = QLabel()
+        self.roster_info.setObjectName("muted")
+        h.addWidget(self.roster_info)
+        v.addLayout(h)
+        self.roster_tbl = make_table(["Status", "Player", "Class", "Role", "In team", "Availability",
+                                      "Value", "Player", "Class meta", "Tier", "Avg DMG", "CC/war",
+                                      "Avg Heal", "Ally Heal", "K/D", "Wars", "Att %", "GS", "Party", "Tags"])
+        for c in (6, 7, 8):
+            self.roster_tbl.setItemDelegateForColumn(c, ScoreDelegate(self))
+        for i, wd in enumerate([130, 140, 180, 75, 60, 150, 95, 95, 95, 40, 82, 58, 78, 78, 46, 48, 52,
+                                44, 64]):
+            self.roster_tbl.setColumnWidth(i, wd)
+        self.roster_tbl.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.roster_tbl.customContextMenuRequested.connect(lambda pos: self._ctx(self.roster_tbl, pos))
+        v.addWidget(self.roster_tbl, 1)
+        return w
+
+    def _meta_tab(self):
+        w = QWidget()
+        v = QVBoxLayout(w)
+        self.meta_info = QLabel()
+        self.meta_info.setObjectName("muted")
+        self.meta_info.setWordWrap(True)
+        v.addWidget(self.meta_info)
+        self.meta_tbl = make_table(["Class", "Spec", "Rating", "Tier list", "Picks", "Pick rate", "K/D",
+                                    "Popularity", "Performance", "Meta score", "In roster",
+                                    "Avg dmg/war", "Avg CC/war"])
+        for c in (7, 8, 9):
+            self.meta_tbl.setItemDelegateForColumn(c, ScoreDelegate(self))
+        for i, wd in enumerate([150, 95, 70, 60, 75, 55, 100, 100, 100, 100, 70, 100]):
+            self.meta_tbl.setColumnWidth(i, wd)
+        v.addWidget(self.meta_tbl, 1)
+        return w
+
+    def _ikusa_tab(self):
+        w = QWidget()
+        v = QVBoxLayout(w)
+        top = QHBoxLayout()
+        top.addWidget(logo_label(30))
+        lab = QLabel("Node war review")
+        lab.setStyleSheet("font-size:12pt;font-weight:700")
+        top.addWidget(lab)
+        self.ik_info = QLabel("No Ikusa log loaded.")
+        self.ik_info.setObjectName("muted")
+        self.ik_info.setWordWrap(True)
+        top.addWidget(self.ik_info, 1)
+        b = QPushButton("Open Ikusa log…")
+        b.clicked.connect(self.pick_ikusa)
+        top.addWidget(b)
+        b = QPushButton("Latest from Downloads")
+        b.setToolTip("Load the newest *.ikusa.json from Downloads")
+        b.clicked.connect(lambda: self.open_ikusa(ikusa.latest_log()))
+        top.addWidget(b)
+        v.addLayout(top)
+
+        sp = QSplitter()
+        left = QWidget()
+        lv = QVBoxLayout(left)
+        lv.setContentsMargins(0, 0, 0, 0)
+        hint = QLabel("Score 100 = exactly their class average: 60 % this war's K/D vs the GuildYapper "
+                      "class/spec average (adjusted for how hard the war was) + 40 % their GuildYapper "
+                      "stats vs class (damage first). ≥120 above average, ≤80 underperformed.")
+        hint.setObjectName("muted")
+        hint.setWordWrap(True)
+        lv.addWidget(hint)
+        self.ik_tbl = make_table(["Player", "Class", "Role", "Kills", "Deaths", "War K/D", "Class K/D",
+                                  "GY stats", "Score", "Verdict", "Details"])
+        for i, wd in enumerate([140, 190, 75, 50, 55, 62, 70, 64, 56, 135]):
+            self.ik_tbl.setColumnWidth(i, wd)
+        lv.addWidget(self.ik_tbl, 1)
+        sp.addWidget(left)
+
+        right = QTabWidget()
+        comp = QWidget()
+        cv = QVBoxLayout(comp)
+        self.ik_notes = QLabel()
+        self.ik_notes.setWordWrap(True)
+        self.ik_notes.setTextFormat(Qt.TextFormat.RichText)
+        cv.addWidget(self.ik_notes)
+        self.ik_roles = make_table(["Role", "Present", "Wanted", "Kills", "Deaths", "K/D"])
+        self.ik_roles.setMaximumHeight(185)
+        cv.addWidget(self.ik_roles)
+        lab = QLabel("Recruit these classes")
+        lab.setStyleSheet("font-weight:700")
+        cv.addWidget(lab)
+        self.ik_recruit = make_table(["#", "Class", "Role", "Rating", "Why"])
+        for i, wd in enumerate([36, 190, 75, 50]):
+            self.ik_recruit.setColumnWidth(i, wd)
+        cv.addWidget(self.ik_recruit, 1)
+        right.addTab(comp, "Composition")
+        self.ik_classes = make_table(["Class", "Players", "Kills", "Deaths", "K/D"])
+        self.ik_classes.setColumnWidth(0, 200)
+        right.addTab(self.ik_classes, "Classes this war")
+        self.ik_guilds = make_table(["Enemy guild", "Our kills", "Our deaths", "K/D"])
+        self.ik_guilds.setColumnWidth(0, 160)
+        right.addTab(self.ik_guilds, "Enemies")
+        sp.addWidget(right)
+        sp.setSizes([900, 600])
+        v.addWidget(sp, 1)
+        self.ik_page = w
+        self.war = None
+        p = self.cfg.get("ikusa")
+        self._startup_ikusa = Path(p) if p and Path(p).exists() else ikusa.latest_log()
+        return w
+
+    def apply_branding(self):
+        """Cotton branding + theme, or the neutral look when a valid key is active."""
+        cur = lic.current()
+        BRAND["cotton"] = cur is None
+        app = QApplication.instance()
+        app.setStyleSheet(QSS if branded() else QSS_PLAIN)
+        app.setWindowIcon(QIcon(str(Path(__file__).with_name("icon.png" if branded() else "nwtb.png"))))
+        refresh_logos()
+        for w in (self.brand_lbl, self.sign_lbl, self.brand_status, self.kofi_lbl):
+            w.setVisible(branded())
+        self.key_btn.setText("KEY" if branded() else f"🔑 {cur.guild}")
+        self.key_btn.setToolTip(kofi_html() if branded() else f"Licensed to {cur.guild}")
+        self.setWindowTitle(("Cotton · " if branded() else "") + f"Node War Team Builder {__version__}")
+
+    def _cotton_gate(self, source: str, guild: str) -> bool:
+        """Lock the app until THANK YOU COTTON! is typed (data from another guild)."""
+        self.show()
+        return CottonGate(self, source, guild).exec() == QDialog.DialogCode.Accepted
+
+    def _guild_allowed(self, source: str, check, *args) -> bool:
+        """Cotton mode: other guilds need the captcha. Licensed: other guilds are blocked."""
+        cur = lic.current()
+        if cur:
+            g = check(*args, home=cur.guild)
+            if g:
+                self.show()
+                QMessageBox.critical(self, "Blocked: different guild",
+                                     f"This key is registered to <b>{cur.guild}</b>.<br>This {source} is "
+                                     f"from <b>{g}</b>, so it can't be used with this key.")
+                return False
+            return True
+        g = check(*args)
+        return not g or self._cotton_gate(source, g)
+
+    def pick_ikusa(self):
+        start = str(self.war.path.parent if self.war else Path.home() / "Downloads")
+        path, _ = QFileDialog.getOpenFileName(self, "Open Ikusa node war log", start,
+                                              "Ikusa logs (*.ikusa.json *.json);;All files (*)")
+        if path:
+            self.open_ikusa(path)
+
+    def open_ikusa(self, path, switch: bool = True):
+        if not path:
+            if switch:
+                QMessageBox.information(self, "No Ikusa log", "No *.ikusa.json in your Downloads folder.")
+            return
+        try:
+            war = ikusa.load(path)
+        except Exception as e:
+            if switch:
+                QMessageBox.critical(self, "Could not read Ikusa log", f"{path}\n\n{e}")
+            return
+        if not self._guild_allowed("Ikusa war log", guildcheck.ikusa_foreign, war,
+                                   [p.name for p in self.players]):
+            return
+        self.war = war
+        self.cfg["ikusa"] = str(path)
+        if switch:
+            self.tabs.setCurrentWidget(self.ik_page)
+        self.rebuild()
+
+    def _render_ikusa(self, meta: gy.MetaModel):
+        for t in (self.ik_tbl, self.ik_roles, self.ik_recruit, self.ik_classes, self.ik_guilds):
+            t.setSortingEnabled(False)
+            t.setRowCount(0)
+        war = self.war
+        if not war:
+            self.ik_info.setText("No Ikusa log loaded: Open Ikusa log… (*.ikusa.json)")
+            self.ik_notes.setText("")
+            return
+        st = self.settings()
+        scored = self.res.scored if self.res else []
+        a = ikusa.analyse(war, scored, meta, st)
+        kd = war.kills / max(1, war.deaths)
+        self.ik_info.setText(
+            f"  {war.path.name} · {war.day:%a %d %b %Y} {war.start}–{war.end} ({war.minutes:.0f} min) · "
+            f"{war.alliance or '?'} · {len(war.players)} players · {war.kills} kills / {war.deaths} deaths "
+            f"(K/D {kd:.2f}) · judged with Tier {st.tier} class data")
+
+        vcol = {ikusa.ABOVE: "#7fe0a0", ikusa.AVERAGE: "#f2eded", ikusa.BELOW: "#ff8a8a"}
+        t = self.ik_tbl
+        t.setRowCount(len(a.players))
+        for r, v in enumerate(a.players):
+            s, pw = v.s, v.pw
+            t.setItem(r, 0, item(pw.family, player_tip(s) if s else "Not in the roster CSV", bold=True))
+            t.setItem(r, 1, item(s.p.class_spec if s else "?", icon=class_icon(s.meta) if s else None))
+            t.setItem(r, 2, item(s.role if s else "", color=ROLE_COLORS.get(s.role) if s else None))
+            t.setItem(r, 3, num(str(pw.kills), pw.kills))
+            t.setItem(r, 4, num(str(pw.deaths), pw.deaths))
+            t.setItem(r, 5, num(f"{pw.kd:.2f}", pw.kd))
+            ckd = s.meta.per_war.get("kd") if s and s.meta else None
+            t.setItem(r, 6, num(f"{ckd:.2f}" if ckd else "–", ckd or 0))
+            gs = s.perf * 100 if s and s.p.wars > 0 else None
+            t.setItem(r, 7, num(f"{gs:.0f}" if gs is not None else "–", gs or 0))
+            t.setItem(r, 8, num(f"{v.score * 100:.0f}", v.score, vcol[v.verdict]))
+            t.setItem(r, 9, item(v.verdict, v.why, color=vcol[v.verdict], bold=v.verdict != ikusa.AVERAGE))
+            t.setItem(r, 10, item(v.why, v.why))
+        t.setSortingEnabled(True)
+
+        n_above = sum(v.verdict == ikusa.ABOVE for v in a.players)
+        n_below = sum(v.verdict == ikusa.BELOW for v in a.players)
+        self.ik_notes.setText(
+            f"<b><span style='color:#7fe0a0'>{n_above} above average</span> · "
+            f"<span style='color:#ff8a8a'>{n_below} underperformed</span></b><br>"
+            + "<br>".join("• " + n for n in a.notes))
+
+        t = self.ik_roles
+        t.setRowCount(len(a.roles))
+        for r, rs in enumerate(a.roles):
+            t.setItem(r, 0, item(rs.role.capitalize(), color=ROLE_COLORS.get(rs.role), bold=True))
+            short = rs.target and rs.present < rs.target * 0.6
+            over = rs.target and rs.present > rs.target * 1.5
+            t.setItem(r, 1, num(str(rs.present), rs.present, "#ff8a8a" if short else "#ffd27f" if over else None))
+            t.setItem(r, 2, num(str(rs.target), rs.target))
+            t.setItem(r, 3, num(str(rs.kills), rs.kills))
+            t.setItem(r, 4, num(str(rs.deaths), rs.deaths))
+            t.setItem(r, 5, num(f"{rs.kd:.2f}" if rs.present else "–", rs.kd))
+
+        t = self.ik_recruit
+        t.setRowCount(len(a.recruit))
+        for r, rc in enumerate(a.recruit):
+            m = rc.s.meta
+            dim = None if rc.pick else "#a8979b"
+            t.setItem(r, 0, num(str(r + 1) if rc.pick else "alt", r))
+            t.setItem(r, 1, item(rc.s.p.name, m.tier_note, bold=rc.pick, color=dim, icon=class_icon(m)))
+            t.setItem(r, 2, item(rc.s.role, color=ROLE_COLORS.get(rc.s.role)))
+            t.setItem(r, 3, tier_item(m))
+            t.setItem(r, 4, item(rc.why.split(", ")[0], rc.why))
+
+        t = self.ik_classes
+        t.setRowCount(len(a.classes))
+        for r, (cs, n, k, d) in enumerate(a.classes):
+            t.setItem(r, 0, item(cs))
+            t.setItem(r, 1, num(str(n), n))
+            t.setItem(r, 2, num(str(k), k))
+            t.setItem(r, 3, num(str(d), d))
+            t.setItem(r, 4, num(f"{k / d if d else k:.2f}", k / d if d else k))
+        t.setSortingEnabled(True)
+
+        t = self.ik_guilds
+        gl = sorted(war.guilds.items(), key=lambda kv: -(kv[1][0] + kv[1][1]))
+        t.setRowCount(len(gl))
+        for r, (g, (k, d)) in enumerate(gl):
+            t.setItem(r, 0, item(g, bold=True))
+            t.setItem(r, 1, num(str(k), k))
+            t.setItem(r, 2, num(str(d), d))
+            t.setItem(r, 3, num(f"{k / d if d else k:.2f}", k / d if d else k,
+                                "#7fe0a0" if k >= d else "#ff8a8a"))
+        t.setSortingEnabled(True)
+
+    # ---------------------------------------------------------------- data
+    def tier(self) -> int:
+        return self.tier_group.checkedId()
+
+    def _tier_changed(self, t):
+        self.size.blockSignals(True)
+        self.size.setValue(int(self.cfg.get("size", {}).get(str(t), DEFAULT_SIZE[t])))
+        self.size.blockSignals(False)
+        self.rebuild()
+
+    def _source_changed(self):
+        self._load_meta_cache()
+        self.rebuild()
+        if gy.cache_age_s(self.data) > gy.MAX_AGE_S:
+            self.update_data()
+
+    def _load_meta_cache(self):
+        self.data = gy.load_cached(self.region.currentText(), self.range.currentText())
+        _icon_cache.clear()
+
+    def pick_csv(self):
+        start = str(self.csv_path.parent if self.csv_path else Path.home() / "Downloads")
+        path, _ = QFileDialog.getOpenFileName(self, "Open GuildYapper roster export", start,
+                                              "CSV files (*.csv);;All files (*)")
+        if path:
+            self.open_csv(path)
+
+    def load_latest(self):
+        p = latest_roster_csv()
+        if not p:
+            QMessageBox.information(self, "No roster found",
+                                    "No guild-yapper-roster-*.csv in your Downloads folder.\n"
+                                    "Export it from guildyapper.com → Roster → Export CSV.")
+            return
+        self.open_csv(str(p))
+
+    def open_csv(self, path: str):
+        try:
+            players = load_csv(path)
+        except Exception as e:
+            QMessageBox.critical(self, "Could not read roster", f"{path}\n\n{e}")
+            return
+        if not self._guild_allowed("roster CSV", guildcheck.csv_foreign, players):
+            return
+        self.players = players
+        self.csv_path = Path(path)
+        try:
+            exp = export_date(path).strftime("%d %b %Y")
+        except Exception:
+            exp = "?"
+        self.file_lbl.setText(f"  {self.csv_path.name}  ·  {len(self.players)} members  ·  exported {exp}")
+        self.rebuild()
+
+    def update_data(self):
+        if self._thread:
+            return
+        self.upd_btn.setEnabled(False)
+        self.prog.show()
+        self._thread = QThread(self)
+        self._worker = Updater(self.region.currentText(), self.range.currentText())
+        self._worker.moveToThread(self._thread)
+        self._thread.started.connect(self._worker.run)
+        self._worker.progress.connect(lambda m: self.status.showMessage("GuildYapper: " + m))
+        self._worker.done.connect(self._update_done)
+        self._thread.start()
+
+    def _update_done(self, data, err):
+        self._thread.quit()
+        self._thread.wait()
+        self._thread = None
+        self.prog.hide()
+        self.upd_btn.setEnabled(True)
+        if err:
+            self.status.showMessage(f"Update failed: {err} — using cached data", 10000)
+            if not self.data:
+                QMessageBox.warning(self, "GuildYapper update failed", err)
+        else:
+            self.data = data
+            _icon_cache.clear()
+            self.status.showMessage("GuildYapper data updated", 6000)
+        self.rebuild()
+
+    # ---------------------------------------------------------------- build + render
+    def settings(self) -> Settings:
+        qd = self.date.date()
+        return Settings(tier=self.tier(), size=self.size.value(),
+                        war_date=date(qd.year(), qd.month(), qd.day()),
+                        meta_weight=self.weight.value() / 100, shai_per=self.shai.value(),
+                        max_same_class=self.maxsame.value(), flex_size=self.flex.value(),
+                        parties=dict(self.cfg.get("signups", {}).get("party", {})),
+                        overrides=dict(self.cfg.get("overrides", {})),
+                        signups=dict(self.cfg.get("signups", {}).get("status", {})),
+                        comp_weight=self.comp.value() / 100)
+
+    def rebuild(self, *_):
+        if self._building:
+            return
+        self._building = True
+        try:
+            w = self.weight.value()
+            self.weight_lbl.setText(f"{100 - w}/{w}")
+            st = self.settings()
+            meta = gy.MetaModel(self.data, st.tier)
+            self._data_label(meta)
+            self.res = build(self.players, meta, st) if self.players else None
+            self.warn.setText("  ".join("⚠ " + x for x in (self.res.warnings if self.res else
+                                                            ["Open a GuildYapper roster CSV to start."])))
+            self._render_team(st)
+            self._render_subs()
+            self._render_roster()
+            self._render_signups()
+            self._render_meta(meta)
+            self._render_ikusa(meta)
+            self._save_cfg()
+        finally:
+            self._building = False
+
+    def _data_label(self, meta: gy.MetaModel):
+        if not self.data:
+            self.data_lbl.setText("No GuildYapper class data cached yet.")
+            return
+        age = gy.cache_age_s(self.data)
+        ago = f"{age/60:.0f} min" if age < 3600 else f"{age/3600:.1f} h" if age < 172800 else f"{age/86400:.0f} days"
+        cov = meta.coverage or {}
+        self.data_lbl.setText(
+            f"GuildYapper {self.data.get('region')} · last {self.data.get('range')} · updated {ago} ago · "
+            f"Tier {meta.tier}: {cov.get('wars', 0)} wars, {cov.get('playerWars', 0)} player-wars, "
+            f"{cov.get('players', 0)} players")
+
+    def _render_team(self, st: Settings):
+        t = self.team_tbl
+        t.setSortingEnabled(False)
+        t.setRowCount(0)
+        res = self.res
+        if not res:
+            self.comp_lbl.setText("")
+            self.rec_btn.hide()
+            self.team_head.setText("—")
+            self.cls_lbl.setText("")
+            self.bench_lbl.setText("")
+            return
+        swapped_in = {n.p.name: o.p.name for o, n, _ in res.swaps if n}
+        flex_names = {x.p.name for x in split_parties(res, st)["Flex"]}
+        t.setRowCount(len(res.team))
+        for r, s in enumerate(res.team):
+            p = s.p
+            t.setItem(r, 0, num(str(r + 1), r))
+            nm = item(p.name, player_tip(s), bold=True, icon=signup_icon(s.signup))
+            t.setItem(r, 1, nm)
+            t.setItem(r, 2, item(p.class_spec, icon=class_icon(s.meta)))
+            t.setItem(r, 3, item(s.role, color=ROLE_COLORS.get(s.role)))
+            t.setItem(r, 4, score_item(s.value))
+            t.setItem(r, 5, score_item(s.player_score))
+            t.setItem(r, 6, score_item(s.meta.score if s.meta else 0.0))
+            t.setItem(r, 7, tier_item(s.meta))
+            t.setItem(r, 8, num(f"{p.dmg:,.0f}" if p.dmg is not None else "–", p.dmg or 0))
+            t.setItem(r, 9, num(f"{p.ccs:.0f}" if p.ccs is not None else "–", p.ccs or 0))
+            t.setItem(r, 10, num(f"{p.healing:,.0f}" if p.healing is not None else "–", p.healing or 0))
+            t.setItem(r, 11, num(f"{p.ally_heal:,.0f}" if p.ally_heal is not None else "–",
+                                 p.ally_heal or 0))
+            t.setItem(r, 12, num(f"{p.kd:.2f}" if p.kd is not None else "–", p.kd or 0))
+            t.setItem(r, 13, num(str(p.gearscore), p.gearscore))
+            notes = []
+            if p.name in swapped_in:
+                notes.append(f"⇄ in for {swapped_in[p.name]}")
+            if s.locked:
+                notes.append("🛡 Defense (locked)")
+            elif p.name in flex_names:
+                notes.append("⚡ Flex")
+            if s.override == MUST:
+                notes.append("must play")
+            notes += [x for x in p.tags if x.lower() in ("reliable", "new", "old gear")]
+            t.setItem(r, 14, item(" · ".join(notes), color="#7fd3ff" if p.name in swapped_in else None))
+            if p.name in swapped_in:
+                for c in range(t.columnCount()):
+                    if t.item(r, c):
+                        t.item(r, c).setBackground(QBrush(QColor("#33202a")))
+        t.setSortingEnabled(True)
+        t.sortByColumn(t.horizontalHeader().sortIndicatorSection(), t.horizontalHeader().sortIndicatorOrder())
+
+        self.team_head.setText(f"Tier {st.tier} · {len(res.team)}/{st.size} · {st.war_date:%a %d %b}")
+        missing = st.size - len(res.team)
+        self.rec_btn.setVisible(missing > 0 and bool(st.signups))
+        self.rec_btn.setText(f"➕ Recommend invites ({missing} open)")
+        roles = {}
+        for s in res.team:
+            roles[s.role] = roles.get(s.role, 0) + 1
+        rows = []
+        for role in ["support", "frontline", "caster", "ranged", "diver"]:
+            n = roles.get(role, 0)
+            tgt = res.targets.get(role)
+            w = int(160 * n / max(1, len(res.team)))
+            ncol = "#ff8a8a" if tgt and n < tgt * 0.6 else "#ffd27f" if tgt and n > tgt * 1.5 else "#f2eded"
+            rows.append(f"<tr><td style='color:{ROLE_COLORS[role]};font-weight:700;padding-right:8px'>"
+                        f"{role.capitalize()}</td><td><table cellspacing=0 cellpadding=0><tr>"
+                        f"<td width={max(w, 1)} height=10 bgcolor='{ROLE_COLORS[role]}'></td>"
+                        f"<td width={160 - w} bgcolor='#2e2125'></td></tr></table></td>"
+                        f"<td style='padding-left:8px'><font color='{ncol}'><b>{n}</b></font>"
+                        + (f" <span style='color:#a8979b'>/ {tgt}</span>" if tgt is not None else "")
+                        + "</td></tr>")
+        avg = sum(s.value for s in res.team) / max(1, len(res.team))
+        dm = [s.p.dmg for s in res.team if s.p.dmg is not None]
+        cc = [s.p.ccs for s in res.team if s.p.ccs is not None]
+        hl = [s.p.healing for s in res.team if s.p.healing is not None]
+        ah = [s.p.ally_heal for s in res.team if s.p.ally_heal is not None]
+        nodata = len(res.team) - len(dm)
+        self.comp_lbl.setText(
+            f"<table cellspacing=3>{''.join(rows)}</table>"
+            f"<table cellspacing=2>"
+            f"<tr><td>Avg DMG / player</td><td align=right><b>{(sum(dm) / len(dm) if dm else 0):,.0f}</b></td></tr>"
+            f"<tr><td>Team DMG / war</td><td align=right><b>{sum(dm):,.0f}</b></td></tr>"
+            f"<tr><td>Team CC / war</td><td align=right><b>{sum(cc):,.0f}</b></td></tr>"
+            f"<tr><td>Avg CC / player</td><td align=right><b>{(sum(cc) / len(cc) if cc else 0):.0f}</b></td></tr>"
+            f"<tr><td>Avg healing / player</td><td align=right><b>{(sum(hl) / len(hl) if hl else 0):,.0f}</b></td></tr>"
+            f"<tr><td>Team ally heal / war</td><td align=right><b>{sum(ah):,.0f}</b></td></tr>"
+            f"<tr><td>Average value</td><td align=right><b>{avg*100:.0f}</b></td></tr></table>"
+            + (f"<span style='color:#a8979b'>{nodata} player(s) without war stats not counted</span>"
+               if nodata else ""))
+
+        counts: dict[str, list] = {}
+        for s in res.team:
+            counts.setdefault(s.p.class_spec, [0, s.meta])[0] += 1
+        parts = []
+        for cs, (n, m) in sorted(counts.items(), key=lambda kv: (-kv[1][0], kv[0])):
+            lab = m.tier_label if m else "–"
+            parts.append(f"{n}× {cs} <span style='color:{TIER_COLORS.get(lab, '#888')}'>[{lab}]</span>")
+        self.cls_lbl.setText("<br>".join(parts))
+        self.bench_lbl.setText(", ".join(
+            ("<span style='color:#5fdc8a'>✔</span>" if s.signup == su.SIGNED else "")
+            + f"{s.p.name} <span style='color:#a8979b'>({s.p.cls})</span>"
+            for s in res.bench[:12]) or "nobody")
+
+    def _render_subs(self):
+        res = self.res
+        t = self.swap_tbl
+        t.setRowCount(0)
+        p = self.plan_tbl
+        p.setRowCount(0)
+        if not res:
+            return
+        aways = [s for s in res.baseline if s.override == AWAY]
+        self.swap_hint.setText(
+            "Nobody from the best team is marked Away. Right-click a player in Team / Roster / the plan "
+            "below → “Mark Away” and the best replacement is picked automatically." if not aways else
+            f"{len(res.swaps)} starter(s) marked Away — replacements below are already in the Team tab.")
+        t.setRowCount(len(res.swaps))
+        for r, (o, n, why) in enumerate(res.swaps):
+            t.setItem(r, 0, item(o.p.name, player_tip(o), color="#ff8a8a", bold=True))
+            t.setItem(r, 1, item(o.p.class_spec, icon=class_icon(o.meta)))
+            t.setItem(r, 2, item("➜"))
+            if n:
+                t.setItem(r, 3, item(n.p.name, player_tip(n), color="#7fe0a0", bold=True))
+                t.setItem(r, 4, item(n.p.class_spec, icon=class_icon(n.meta)))
+                t.setItem(r, 6, num(f"{(n.value - o.value)*100:+.0f}", n.value - o.value))
+            else:
+                t.setItem(r, 3, item("— nobody available —", color="#ffb35c"))
+            t.setItem(r, 5, item(why))
+        p.setRowCount(len(res.team))
+        for r, s in enumerate(res.team):
+            p.setItem(r, 0, item(s.p.name, player_tip(s), bold=True))
+            p.setItem(r, 1, item(s.p.class_spec, icon=class_icon(s.meta)))
+            for i, sub in enumerate(res.sub_plan.get(s.p.name, [])):
+                it = item(f"{sub.s.p.name} — {sub.s.p.class_spec}  ({sub.reason})", player_tip(sub.s),
+                          icon=class_icon(sub.s.meta))
+                it.setToolTip(f"{sub.s.p.name} — {sub.s.p.class_spec} ({sub.reason})<br>" + player_tip(sub.s))
+                if "same class" in sub.reason:
+                    it.setForeground(QBrush(QColor("#7fe0a0")))
+                p.setItem(r, 2 + i, it)
+        p.resizeColumnsToContents()
+
+    def _render_roster(self):
+        t = self.roster_tbl
+        t.setSortingEnabled(False)
+        t.setRowCount(0)
+        res = self.res
+        if not res:
+            return
+        team = {s.p.name for s in res.team}
+        rows = sorted(res.scored, key=lambda s: (s.p.name not in team, not s.available, -s.value))
+        t.setRowCount(len(rows))
+        for r, s in enumerate(rows):
+            p = s.p
+            combo = QComboBox()
+            combo.addItems(OVERRIDES)
+            combo.setCurrentText(s.override)
+            combo.currentTextChanged.connect(lambda v, n=p.name: self.set_override(n, v))
+            t.setCellWidget(r, 0, combo)
+            sort_key = NumItem("", OVERRIDES.index(s.override))
+            t.setItem(r, 0, sort_key)
+            t.setItem(r, 1, item(p.name, player_tip(s), bold=p.name in team, icon=signup_icon(s.signup)))
+            t.setItem(r, 2, item(p.class_spec, icon=class_icon(s.meta)))
+            t.setItem(r, 3, item(s.role, color=ROLE_COLORS.get(s.role)))
+            t.setItem(r, 4, item("✔" if p.name in team else "", color="#7fe0a0"))
+            if s.override == AWAY:
+                av, col = "Away (manual)", "#ff8a8a"
+            elif s.unavailable and s.override in (FORCE, MUST):
+                av, col = f"forced ({s.unavailable})", "#ffd27f"
+            elif s.unavailable:
+                av, col = s.unavailable, "#ff8a8a"
+            else:
+                av, col = "available", "#7fe0a0"
+            t.setItem(r, 5, item(av, color=col))
+            t.setItem(r, 6, score_item(s.value))
+            t.setItem(r, 7, score_item(s.player_score))
+            t.setItem(r, 8, score_item(s.meta.score if s.meta else 0.0))
+            t.setItem(r, 9, tier_item(s.meta))
+            t.setItem(r, 10, num(f"{p.dmg:,.0f}" if p.dmg is not None else "–", p.dmg or 0))
+            t.setItem(r, 11, num(f"{p.ccs:.0f}" if p.ccs is not None else "–", p.ccs or 0))
+            t.setItem(r, 12, num(f"{p.healing:,.0f}" if p.healing is not None else "–", p.healing or 0))
+            t.setItem(r, 13, num(f"{p.ally_heal:,.0f}" if p.ally_heal is not None else "–",
+                                 p.ally_heal or 0))
+            t.setItem(r, 14, num(f"{p.kd:.2f}" if p.kd is not None else "–", p.kd or 0))
+            t.setItem(r, 15, num(str(p.wars), p.wars))
+            t.setItem(r, 16, num(f"{p.attendance:.0f}", p.attendance))
+            t.setItem(r, 17, num(str(p.gearscore), p.gearscore))
+            t.setItem(r, 18, item(p.party))
+            t.setItem(r, 19, item("; ".join(p.tags), "; ".join(p.tags)))
+        t.setSortingEnabled(True)
+        n_av = sum(1 for s in res.scored if s.available)
+        self.roster_info.setText(f"{len(res.scored)} members · {n_av} available · {len(res.team)} in team")
+        self._apply_filter()
+
+    def _render_signups(self):
+        t = self.signup_tbl
+        t.setSortingEnabled(False)
+        t.setRowCount(0)
+        sg = self.cfg.get("signups", {})
+        status = sg.get("status", {})
+        counts = {k: sum(1 for v in status.values() if v == k) for k in su.STATUSES}
+        if status:
+            self.signup_info.setText(
+                f"  ✔ {counts[su.SIGNED]} signed · ~ {counts[su.TENTATIVE]} tentative · "
+                f"? {counts[su.UNDECIDED]} undecided · ✖ {counts[su.CANT]} can't"
+                + (f"  ·  read {sg['imported']}" if sg.get("imported") else ""))
+        else:
+            self.signup_info.setText("  No signups yet: paste a screenshot of the signup post.")
+        um = sg.get("unmatched", [])
+        self.unmatched_lbl.setText(
+            ("Not on the roster / not recognised: " + ", ".join(f"{n} ({su.LABELS.get(s, s)})" for n, s in um)
+             + "  (right-click a player to set their signup by hand)") if um else "")
+        res = self.res
+        if not res:
+            return
+        team = {s.p.name for s in res.team}
+        order = {su.SIGNED: 0, su.TENTATIVE: 1, None: 2, su.UNDECIDED: 3, su.CANT: 4}
+        rows = sorted(res.scored, key=lambda s: (order.get(s.signup, 2), s.p.name not in team, -s.value))
+        t.setRowCount(len(rows))
+        for r, s in enumerate(rows):
+            t.setItem(r, 0, item(s.p.name, player_tip(s), bold=s.p.name in team, icon=signup_icon(s.signup)))
+            t.setItem(r, 1, item(s.p.class_spec, icon=class_icon(s.meta)))
+            combo = QComboBox()
+            combo.addItems([su.LABELS[None]] + [su.LABELS[k] for k in su.STATUSES])
+            combo.setCurrentText(su.LABELS.get(s.signup, su.LABELS[None]))
+            combo.currentIndexChanged.connect(
+                lambda i, n=s.p.name: self.set_signup(n, None if i == 0 else su.STATUSES[i - 1]))
+            t.setCellWidget(r, 2, combo)
+            t.setItem(r, 2, NumItem("", order.get(s.signup, 2)))
+            t.setItem(r, 3, item("✔" if s.p.name in team else "", color="#7fe0a0"))
+            t.setItem(r, 4, score_item(s.value))
+            av = "Away (manual)" if s.override == AWAY else \
+                s.unavailable or "available"
+            t.setItem(r, 5, item(av, color="#7fe0a0" if av == "available" else "#ff8a8a"))
+        t.setSortingEnabled(True)
+
+    def _apply_filter(self):
+        q = self.filter.text().lower().strip()
+        t = self.roster_tbl
+        for r in range(t.rowCount()):
+            text = " ".join(t.item(r, c).text().lower() for c in (1, 2, 3, 5, 18, 19) if t.item(r, c))
+            t.setRowHidden(r, bool(q) and q not in text)
+
+    def _render_meta(self, meta: gy.MetaModel):
+        t = self.meta_tbl
+        t.setSortingEnabled(False)
+        t.setRowCount(0)
+        if not meta.ok:
+            self.meta_info.setText("No GuildYapper data yet — press “Update GuildYapper data”.")
+            return
+        cov = meta.coverage
+        self.meta_info.setText(
+            f"Tier {meta.tier} capped node wars, {self.data.get('region')}, last {self.data.get('range')}: "
+            f"{cov.get('wars')} wars, {cov.get('playerWars')} player-wars ({cov.get('firstWar')} → "
+            f"{cov.get('lastWar')}). Rating = 50% GuildYapper capped tier list + 50% measured performance "
+            f"(per-war damage 60% · CC 25% · K/D 15%, ranked against specs of the same role, so tanks aren't judged against Rangers). Meta score = "
+            f"40% popularity + 60% rating (Shai: tier list only). Hover a rating for the breakdown.")
+        in_roster: dict[tuple, int] = {}
+        if self.res:
+            for s in self.res.scored:
+                if s.meta:
+                    k = (s.meta.class_id, s.meta.spec)
+                    in_roster[k] = in_roster.get(k, 0) + 1
+        rows = meta.ranked()
+        t.setRowCount(len(rows))
+        for r, m in enumerate(rows):
+            t.setItem(r, 0, item(m.class_name, icon=class_icon(m), bold=True))
+            t.setItem(r, 1, item(m.spec.capitalize() + (" ⚠" if m.low_sample else ""),
+                                 "low sample size" if m.low_sample else None))
+            t.setItem(r, 2, tier_item(m))
+            li = NumItem(m.list_label, m.list_idx if m.list_idx is not None else 9)
+            li.setForeground(QBrush(QColor(TIER_COLORS.get(m.list_label, "#888"))))
+            li.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+            t.setItem(r, 3, li)
+            t.setItem(r, 4, num(str(m.picks), m.picks))
+            t.setItem(r, 5, num(f"{m.pick_rate*100:.1f}%", m.pick_rate))
+            t.setItem(r, 6, num(f"{m.kd:.2f}" if m.kd else "–", m.kd or 0))
+            t.setItem(r, 7, score_item(m.pop_n))
+            t.setItem(r, 8, score_item(m.perf_n))
+            t.setItem(r, 9, score_item(m.score))
+            n = in_roster.get((m.class_id, m.spec), 0)
+            t.setItem(r, 10, num(str(n) if n else "", n, "#7fe0a0"))
+            dmg = m.per_war.get("damage")
+            t.setItem(r, 11, num(f"{dmg:,.0f}" if dmg else "–", dmg or 0))
+            cc = m.per_war.get("ccs")
+            t.setItem(r, 12, num(f"{cc:.0f}" if cc else "–", cc or 0))
+        t.setSortingEnabled(True)
+
+    # ---------------------------------------------------------------- actions
+    def set_override(self, name: str, value: str):
+        ov = self.cfg.setdefault("overrides", {})
+        if value == AUTO:
+            ov.pop(name, None)
+        else:
+            ov[name] = value
+        QTimer.singleShot(0, self.rebuild)   # don't destroy the combo inside its own signal
+
+    # ---------------------------------------------------------------- signups
+    def paste_signups(self):
+        md = QApplication.clipboard().mimeData()
+        if md.hasImage():
+            self.import_signup_image(QImage(QApplication.clipboard().image()))
+        elif md.hasUrls() and md.urls() and md.urls()[0].isLocalFile() and \
+                not QImage(md.urls()[0].toLocalFile()).isNull():
+            self.import_signup_image(QImage(md.urls()[0].toLocalFile()))
+        elif md.hasText() and md.text().strip():
+            self.import_signup_text(md.text())
+        else:
+            self.status.showMessage("Clipboard has no image or text. Copy the signup screenshot first.", 6000)
+
+    def open_signup_image(self):
+        path, _ = QFileDialog.getOpenFileName(self, "Open signup screenshot", str(Path.home() / "Pictures"),
+                                              "Images (*.png *.jpg *.jpeg *.webp *.bmp);;All files (*)")
+        if path:
+            self.import_signup_image(QImage(path))
+
+    def import_signup_image(self, img: QImage):
+        if img.isNull():
+            return
+        self.tabs.setCurrentIndex(1)
+        self.drop.show_image(img)
+        if not su.tesseract_ok():
+            QMessageBox.warning(self, "OCR not available",
+                                "Reading screenshots needs Tesseract OCR.\nArch: sudo pacman -S tesseract "
+                                "tesseract-data-eng\nWindows: install UB-Mannheim Tesseract and add it to PATH."
+                                "\n\nYou can still paste the signup list as text.")
+            return
+        path = cache_dir() / "signups.png"
+        img.save(str(path))
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        try:
+            text = su.ocr_image(path)
+        except Exception as e:
+            QApplication.restoreOverrideCursor()
+            QMessageBox.warning(self, "Could not read screenshot", str(e))
+            return
+        QApplication.restoreOverrideCursor()
+        self.import_signup_text(text)
+
+    def import_signup_text(self, text: str):
+        if not self.players:
+            QMessageBox.information(self, "No roster", "Load the roster CSV first.")
+            return
+        self.ocr_text.setPlainText(text)
+        parsed = su.parse(text, [p.name for p in self.players])
+        if not self._guild_allowed("signup list", guildcheck.signups_foreign, parsed):
+            return
+        if not parsed.status:
+            self.status.showMessage("No roster names found in that text.", 8000)
+            return
+        self.cfg["signups"] = {"status": parsed.status, "party": parsed.party,
+                               "unmatched": parsed.unmatched, "text": text,
+                               "imported": datetime.now().strftime("%a %d %b %H:%M")}
+        self.tabs.setCurrentIndex(1)
+        self.rebuild()
+        n = sum(1 for v in parsed.status.values() if v == su.SIGNED)
+        self.status.showMessage(f"Read {len(parsed.status)} players from the signups, {n} signed up.", 8000)
+
+    def set_signup(self, name: str, status: str | None):
+        st = self.cfg.setdefault("signups", {}).setdefault("status", {})
+        if status is None:
+            st.pop(name, None)
+        else:
+            st[name] = status
+        QTimer.singleShot(0, self.rebuild)
+
+    def clear_signups(self):
+        self.cfg.pop("signups", None)
+        self.ocr_text.clear()
+        self.drop.setPixmap(QPixmap())
+        self.drop.setText("Paste a signup screenshot here\n\nCtrl+V · drag & drop · Open image…")
+        self.rebuild()
+
+    def autofill(self):
+        """Best balanced team from the signed-up players (everyone available if no signups)."""
+        if not self.res:
+            return
+        has = bool(self.cfg.get("signups", {}).get("status"))
+        ov = self.cfg.setdefault("overrides", {})
+        for k in [k for k, v in ov.items() if v == AWAY]:
+            ov.pop(k)
+        self.rebuild()
+        self.tabs.setCurrentIndex(0)
+        res = self.res
+        msg = f"Auto-filled {len(res.team)}/{self.size.value()}"
+        if has:
+            msg += " from signed-up players"
+        else:
+            msg += " (no signups pasted yet, so from everyone available)"
+        self.status.showMessage(msg + f" · bench {len(res.bench)}", 10000)
+
+    def clear_away(self):
+        ov = self.cfg.setdefault("overrides", {})
+        for k in [k for k, v in ov.items() if v == AWAY]:
+            ov.pop(k)
+        self.rebuild()
+
+    def _ctx(self, table: QTableWidget, pos):
+        idx = table.indexAt(pos)
+        if not idx.isValid():
+            return
+        name_item = table.item(idx.row(), 0 if table in (self.plan_tbl, self.signup_tbl) else 1)
+        if not name_item:
+            return
+        name = name_item.text()
+        menu = QMenu(self)
+        cur = self.cfg.get("overrides", {}).get(name, AUTO)
+        for label in OVERRIDES:
+            a = QAction(("✓ " if label == cur else "   ") + (f"Mark {label}" if label == AWAY else label), self)
+            a.triggered.connect(lambda _=False, v=label: self.set_override(name, v))
+            menu.addAction(a)
+        menu.addSeparator()
+        cur_su = self.cfg.get("signups", {}).get("status", {}).get(name)
+        sub = menu.addMenu("Signup")
+        for k in [None] + su.STATUSES:
+            a = QAction(("✓ " if k == cur_su else "   ") + su.LABELS[k], self)
+            a.triggered.connect(lambda _=False, v=k: self.set_signup(name, v))
+            sub.addAction(a)
+        if self.res and table not in (self.roster_tbl, self.signup_tbl):
+            subs = self.res.sub_plan.get(name, [])
+            if subs:
+                menu.addSeparator()
+                hdr = menu.addAction("Best subs:")
+                hdr.setEnabled(False)
+                for sub in subs:
+                    menu.addAction(f"  {sub.s.p.name} — {sub.s.p.class_spec} ({sub.reason})").setEnabled(False)
+        menu.exec(table.viewport().mapToGlobal(pos))
+
+    def show_recommendations(self):
+        if not self.res:
+            return
+        st = self.settings()
+        recs = recommend_invites(self.res, st)
+        classes = recommend_classes(self.res, st, gy.MetaModel(self.data, st.tier))
+        dlg = RecommendDialog(self, recs, classes, st.size - len(self.res.team))
+        dlg.show()
+        self._rec_dlg = dlg          # keep a reference; the dialog is non-modal
+
+    def copy_discord(self):
+        if not self.res:
+            return
+        QApplication.clipboard().setText(discord_text(self.res, self.settings()))
+        self.status.showMessage("Team copied to clipboard", 4000)
+
+    def closeEvent(self, e):
+        self._save_cfg()
+        if self._thread:
+            self._thread.quit()
+            self._thread.wait(3000)
+        super().closeEvent(e)
+
+
+def run(csv_path: str | None = None):
+    app = QApplication(sys.argv)
+    app.setApplicationName("GuildYapper Team Builder")
+    app.setDesktopFileName("guildyapper-team-builder")
+    app.setStyle("Fusion")
+    app.setStyleSheet(QSS)
+    app.setWindowIcon(QIcon(str(Path(__file__).with_name("icon.png"))))
+    problems = lic.integrity_problems()
+    if problems:
+        box = QMessageBox(QMessageBox.Icon.Critical, "Modified copy",
+                          "This copy of Node War Team Builder was modified and won't start.<br><br>"
+                          + "<br>".join(problems[:8]) + "<br><br>Reinstall the original files.")
+        box.setIconPixmap(cotton_logo(120))
+        box.exec()
+        sys.exit(1)
+    w = Main(csv_path)
+    w.show()
+    sys.exit(app.exec())

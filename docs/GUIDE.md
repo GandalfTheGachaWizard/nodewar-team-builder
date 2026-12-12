@@ -1,0 +1,101 @@
+# User guide
+
+Loads a GuildYapper roster export (`guild-yapper-roster-*.csv`) and picks the best Tier 1 / Tier 2
+node-war team from it, weighting each player's own GuildYapper stats/attendance against how strong and
+how played their class+spec is in capped node wars (live data from guildyapper.com's public API:
+class-performance per tier + the Capped class tier list). Shows substitutes for every starter and
+auto-swaps players you mark Away.
+
+## Run
+- Linux: `./gyteam-gui [roster.csv]` (or the "GuildYapper Team Builder" app-menu entry)
+- Windows: download `NodeWarTeamBuilder.exe` from [Releases](https://github.com/GandalfTheGachaWizard/nodewar-team-builder/releases/latest) and double-click it (portable, OCR included)
+- Headless: `python3 -m gyteam --cli roster.csv --tier 2 --date 2026-12-13 --away Name1 Name2 --subs`
+
+## Using it
+- Tier 1 / Tier 2 buttons switch the class-meta data and default team size (30 / 50).
+- War date drives the roster tags (`Away until 12 Dec`, `Skips Sun`) and the NW availability days.
+- Right-click any player → Mark Away / Force available / Must play. Away starters are swapped with the
+  best bench player (same class/spec > same role > best value); the Substitutions tab lists the swaps and
+  a 3-deep backup list for every starter.
+- Player stats ↔ Class meta slider: 0 = only the player's own record, 100 = only class meta.
+- Player score is **pure combat stats**: damage 60%, CC 25%, K/D 15% (Shai: ally heal 45%, damage 25%,
+  CC 20%, K/D 10%), each compared to the class average so classes are fair. Attendance, gearscore, tags
+  and prio are **not** scored (still shown for info). Players with few wars are pulled toward average.
+- **Defense party is locked**: available Defense players (party from the signup post, else the CSV
+  Party column) are always kept in the team and never swapped out by the optimiser.
+- **Tier rating** (Tier column everywhere, "Rating" in Class meta) = 50% GuildYapper capped tier list +
+  50% measured capped-war performance of that class/spec (per-war damage 60%, CC 25%, K/D 15%, ranked
+  against specs of the same role; low-sample specs pulled to the middle). The published list is still
+  shown in Class meta → "Tier list"; hover a rating for the breakdown. Shai keeps the list rating.
+- **➕ Recommend invites** (Team side panel) appears when fewer people signed up than the team size.
+  It opens a split window (read-only, nothing is added):
+  - left: **players to invite** (name, class, rating) from the *whole* roster, availability and
+    signups ignored; first N fill the open slots, then 5 alternates. "Copy names to invite" puts a
+    ping message on the clipboard. Hover for stats, signup status and why.
+  - right: **best classes for this composition**, ignoring who exists: each class/spec as an average
+    player with its class rating, picked one per open slot (a class can repeat), then 5 alternatives.
+  Both use the builder's balanced team score: open Shai slots first, then role gaps, rating/damage,
+  new specs. CLI prints the player list when short.
+- **Copy team for Discord** groups the team into **Main platoon** (one line per role), **Flex** (the best
+  `Flex`-size rat divers by value: Kunoichi, Ninja, Hashashin, Scholar, Maegu, Lahn, Corsair, Sorceress;
+  override with `"_flex": [...]` in the config roles.json) and **Defense** (only players placed in
+  Defense in the signup post, else the CSV Party column, never auto-filled), then swaps, **To invite**
+  (the recommended invites when short) and bench. Flex players are marked ⚡ Flex in the Team tab.
+- **War log (Ikusa)** tab: open an Ikusa `*.ikusa.json` session (auto-loads the newest from Downloads).
+  Ikusa has only the kill feed, so class/role come from the roster CSV.
+  - Per player: kills, deaths, war K/D, their class/spec's GuildYapper average K/D, their GuildYapper
+    stats, Score and verdict. Score 100 = class average: 60 % war K/D ÷ class-average K/D ÷ war
+    difficulty (team K/D vs what the classes present normally get, so a lost war doesn't flag everyone)
+    + 40 % GuildYapper stats vs class (damage first). ≥120 above average, ≤80 underperformed; <15
+    fights pulls toward average. Hover/Details for the breakdown.
+  - Composition: roles present vs wanted (with kills/deaths/K/D per role), notes (short/over roles, best
+    and worst role, enemy that killed us most) and **Recruit these classes** (best class/spec to add to
+    the lineup that showed up, same engine as Recommend invites).
+  - Classes this war, Enemies (kills/deaths per enemy guild).
+- Team tab shows Avg DMG and CC/war per player; the side panel shows team DMG/war, avg DMG, team CC/war
+  and avg CC.
+- "Update GuildYapper data" refreshes the cache (auto when older than 12 h).
+- `roles.json` (class → support/frontline/caster/ranged/diver) can be overridden by copying it to the
+  config dir (`~/.config/guildyapper-team-builder/`, `%APPDATA%\guildyapper-team-builder\` on Windows).
+
+## Cotton lock
+Loading a roster CSV whose Guild column is mostly another guild, an Ikusa log recorded for another
+alliance (or with mostly unknown families), or a signup screenshot/text whose party lines carry another
+guild tag (or mostly unknown names) locks the app with the Cotton logo until **THANK YOU COTTON!** is
+typed exactly (no pasting, Esc/close don't work). The CLI asks for the same phrase. Logo:
+`gyteam/cotton.png` (also the app icon `gyteam/icon.png` and the crimson theme).
+
+## License key (remove Cotton branding)
+Pay $10 at https://ko-fi.com/brando_da for a key, then click **KEY** (top right) and enter it.
+- The key removes the Cotton logo/theme/sign and the THANK YOU COTTON! captcha (neutral blue theme and
+  logo instead).
+- It is registered to **one guild**: the first activation (needs internet once) registers the key with
+  the activation server to the guild of the roster CSV loaded at that moment. Other PCs of the same
+  guild can use the same key; any other guild is refused. While it is active, a roster CSV, Ikusa log or
+  signup list from any other guild is **blocked**. "Remove key from this PC" goes back to Cotton mode;
+  the key stays registered to your guild. To move a key to another guild, message on Ko-fi.
+- After the first activation the app never contacts the server again; the signed receipt is checked
+  offline. Copying `license.json` to another PC doesn't carry it over.
+- The app files are signed: if any of them is edited, removed or added, the app refuses to start.
+
+## Signups
+- Copy a screenshot of the signup-bot post (Undecided / Can't / party lists like `Cot Name 888 [Shai]`)
+  and press **Ctrl+V** anywhere (or drop it / "Open image…" on the **Signups** tab). It is OCR'd with
+  Tesseract (`tesseract` + `tesseract-data-eng`), names are fuzzy-matched to the roster (handles OCR
+  slips and truncated names). Pasting the list as text works too.
+- Names get ✔ signed / ? undecided / ✖ can't marks in Team, Roster and Signups. Fix any mismatch with the
+  Signup dropdown or right-click → Signup; edit the read text and "Re-read names from text".
+- Once signups are pasted, **only signed-up players are used**: undecided, can't and anyone not in the
+  post are out of the team, bench and subs. A signup also overrides stale "Away until"/NW-day tags.
+  "Waiting" (wait list) counts as signed up. **Clear signups** goes back to the whole roster.
+- **⚡ Auto-fill perfect team** clears Away marks and rebuilds.
+- **Composition**: the team is scored as a whole, not just as the sum of player values. Each role has a
+  target share (Shai by the "1 Shai per" rule; then frontline 28%, caster 20%, ranged 12%, diver 30%);
+  extra players in a full role are worth less and every empty role slot costs points. So 10 great
+  frontliners and no ranged lose to a balanced team. The side panel shows `count / target` (red = short,
+  yellow = way over). **Comp balance** slider: 0 = pure best players, 100 = strict. To change the
+  targets, copy `roles.json` to the config dir and add e.g.
+  `"_composition": {"frontline": 0.3, "caster": 0.2, "ranged": 0.1, "diver": 0.3}`.
+- CLI: `python3 -m gyteam --cli --tier 1 --signups screenshot.png` (or a `.txt`).
+
+Data cache: `~/.cache/guildyapper-team-builder/` (Windows: `%LOCALAPPDATA%`). Stdlib + PyQt6 (+ Pillow for better OCR).

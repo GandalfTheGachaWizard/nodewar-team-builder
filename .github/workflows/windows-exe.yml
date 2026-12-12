@@ -1,0 +1,83 @@
+name: Windows portable exe
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python deps
+        run: python -m pip install --upgrade pip pyinstaller PyQt6 Pillow
+
+      - name: Get Tesseract OCR (bundled into the exe)
+        shell: pwsh
+        run: |
+          choco install tesseract -y --no-progress
+          $src = "C:\Program Files\Tesseract-OCR"
+          New-Item -ItemType Directory -Force build\tesseract | Out-Null
+          Copy-Item "$src\tesseract.exe" build\tesseract\
+          Copy-Item "$src\*.dll" build\tesseract\
+          New-Item -ItemType Directory -Force build\tesseract\tessdata | Out-Null
+          Copy-Item "$src\tessdata\eng.traineddata", "$src\tessdata\osd.traineddata" build\tesseract\tessdata\
+          if (Test-Path "$src\tessdata\configs") { Copy-Item -Recurse "$src\tessdata\configs" build\tesseract\tessdata\ }
+          Get-ChildItem -Recurse build\tesseract | Measure-Object -Sum Length | ForEach-Object { "tesseract bundle: {0:N1} MB" -f ($_.Sum / 1MB) }
+
+      - name: Build portable exe
+        shell: pwsh
+        run: |
+          pyinstaller --noconfirm --onefile --windowed `
+            --name NodeWarTeamBuilder `
+            --icon packaging\app.ico `
+            --paths . `
+            --collect-submodules gyteam `
+            --add-data "gyteam;gyteam" `
+            --add-data "build\tesseract;tesseract" `
+            packaging\launch.py
+          Get-Item dist\NodeWarTeamBuilder.exe | ForEach-Object { "exe: {0:N1} MB" -f ($_.Length / 1MB) }
+
+      - name: Self-test the exe
+        shell: pwsh
+        run: |
+          $p = Start-Process -Wait -PassThru -FilePath dist\NodeWarTeamBuilder.exe `
+               -ArgumentList "demo\demo-roster.csv", "--selftest", "selftest.json", "--signups", "docs\screenshots\team.png"
+          Get-Content selftest.json
+          $r = Get-Content selftest.json | ConvertFrom-Json
+          if (-not $r.ok) { throw "self-test failed" }
+          if ($r.tesseract -notmatch "_MEI") { throw "bundled tesseract not used: $($r.tesseract)" }
+          if ($r.ocr_chars -lt 100) { throw "OCR returned too little text" }
+          if ($r.team -ne 30) { throw "team not built" }
+          # GUI smoke test: must still be running after 20 s
+          $env:QT_QPA_PLATFORM = "offscreen"
+          $g = Start-Process -PassThru -FilePath dist\NodeWarTeamBuilder.exe
+          Start-Sleep 20
+          if ($g.HasExited) { throw "GUI exited early with code $($g.ExitCode)" }
+          Stop-Process -Id $g.Id -Force
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NodeWarTeamBuilder-windows
+          path: dist/NodeWarTeamBuilder.exe
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/NodeWarTeamBuilder.exe
+          name: Node War Team Builder ${{ github.ref_name }}
+          body: |
+            **Windows:** download `NodeWarTeamBuilder.exe` below and double-click it. No install, no Python, OCR included.
+            If Windows SmartScreen shows "Windows protected your PC", click **More info → Run anyway** (the exe isn't code-signed).
+
+            Remove the Cotton branding and captcha with a key: https://ko-fi.com/brando_da
