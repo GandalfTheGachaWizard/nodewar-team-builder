@@ -74,6 +74,7 @@ class Settings:
     shai_per: int = 10              # one Shai per N players (0 = no rule)
     max_same_class: int = 4
     flex_size: int = 5              # Flex party size (best "rat" divers)
+    def_size: int = 5               # Defense party size: picked defenders + weakest fillers
     parties: dict = field(default_factory=dict)     # family name -> party from the signup post
     overrides: dict = field(default_factory=dict)   # family name -> override
     signups: dict = field(default_factory=dict)     # family name -> signups.STATUSES; non-empty =
@@ -458,24 +459,62 @@ def recommend_classes(res: Result, st: Settings, meta: MetaModel, extra: int = 5
     return picks + alts[:extra]
 
 
-def split_parties(res: Result, st: Settings) -> dict[str, list[Scored]]:
+def usefulness(s: Scored) -> float:
+    """How much a player adds to the attacking platoon: own stats + how good the class is (0..1)."""
+    return 0.5 * s.player_score + 0.5 * (s.meta.score if s.meta else 0.5)
+
+
+@dataclass
+class PartyPlan:
+    main: list[Scored]
+    flex: list[Scored]
+    defense: list[Scored]
+    why: dict[str, str]                 # name -> reason shown in the GUI
+    def_filled: set[str]                # Defense members added automatically (not picked)
+    flex_short: int = 0                 # Flex slots with no rat-class player left
+
+    def as_dict(self) -> dict[str, list[Scored]]:
+        return {"Main": self.main, "Flex": self.flex, "Defense": self.defense}
+
+
+def party_plan(res: Result, st: Settings) -> PartyPlan:
     """Main / Flex / Defense for the picked team.
 
-    Defense = only players placed in Defense (signup post party, else the roster CSV Party column);
-    nobody is moved there automatically. Flex = the best `st.flex_size` rat divers (Kunoichi,
-    Hashashin, Scholar…) by value. Everyone else is Main.
+    Defense: everyone placed in Defense (signup post party, else the roster CSV Party column) is
+    always in it. If that is fewer than `st.def_size`, the rest is filled from the team with the
+    least useful attackers: worst own stats + weakest class (Shai/support are never taken, the
+    platoon needs them). Flex: the best `st.flex_size` rat divers (Kunoichi, Hashashin, Scholar…)
+    from who is left, by value. Everyone else is Main.
     """
+    why: dict[str, str] = {}
     defense = [s for s in res.team if s.party.lower().startswith("def")]
+    for s in defense:
+        why[s.p.name] = "picked for Defense"
+    need = max(0, st.def_size - len(defense))
+    fill = sorted([s for s in res.team if s not in defense and s.role != "support"], key=usefulness)[:need]
+    for s in fill:
+        tier = s.meta.tier_label if s.meta else "?"
+        why[s.p.name] = f"filler: weakest attacker (stats {s.player_score * 100:.0f}, class [{tier}])"
+    defense += fill
+
     rest = [s for s in res.team if s not in defense]
     flex_cls = load_flex_classes()
     flex = sorted([s for s in rest if norm_class(s.p.cls) in flex_cls], key=lambda s: -s.value)
     flex = flex[:max(0, st.flex_size)]
+    for s in flex:
+        why[s.p.name] = f"rat class · value {s.value * 100:.0f}"
     main = [s for s in rest if s not in flex]
-    return {"Main": main, "Flex": flex, "Defense": defense}
+    return PartyPlan(main, flex, defense, why, {s.p.name for s in fill},
+                     max(0, st.flex_size - len(flex)))
+
+
+def split_parties(res: Result, st: Settings) -> dict[str, list[Scored]]:
+    return party_plan(res, st).as_dict()
 
 
 def discord_text(res: Result, st: Settings, guild: str = "") -> str:
-    parties = split_parties(res, st)
+    plan = party_plan(res, st)
+    parties = plan.as_dict()
     lines = [f"**Node War T{st.tier} — {st.war_date:%a %d %b %Y}** ({len(res.team)}/{st.size})"]
     order = {r: i for i, r in enumerate(ROLE_ORDER)}
 
@@ -493,7 +532,8 @@ def discord_text(res: Result, st: Settings, guild: str = "") -> str:
         if not members:
             lines.append("—")
         for s in members:
-            lines.append(f"• {s.p.name} — {s.p.class_spec}")
+            lines.append(f"• {s.p.name} — {s.p.class_spec}"
+                         + (" *(filler)*" if s.p.name in plan.def_filled else ""))
 
     if res.swaps:
         lines.append("\n__**Swaps**__")

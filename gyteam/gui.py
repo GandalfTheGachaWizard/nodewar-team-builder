@@ -23,7 +23,7 @@ from . import license as lic
 from . import ikusa
 from . import signups as su
 from .builder import (AUTO, AWAY, FORCE, MUST, OVERRIDES, Result, Scored, Settings, build, discord_text,
-                      recommend_classes, recommend_invites, split_parties)
+                      recommend_classes, recommend_invites, party_plan, split_parties)
 from .paths import cache_dir, config_dir
 from .roster import Player, export_date, latest_roster_csv, load_csv
 
@@ -674,6 +674,7 @@ class Main(QMainWindow):
         self.tabs.addTab(self._team_tab(), "Team")
         self.tabs.addTab(self._signups_tab(), "Signups")
         self.tabs.addTab(self._subs_tab(), "Substitutions")
+        self.tabs.addTab(self._parties_tab(), "Flex && Defense")
         self.tabs.addTab(self._roster_tab(), "Roster")
         self.tabs.addTab(self._meta_tab(), "Class meta")
         self.tabs.addTab(self._ikusa_tab(), "War log (Ikusa)")
@@ -719,7 +720,7 @@ class Main(QMainWindow):
         c.update(tier=self.tier(), region=self.region.currentText(), range=self.range.currentText(),
                  meta_weight=self.weight.value(), shai_per=self.shai.value(),
                  max_same=self.maxsame.value(), flex_size=self.flex.value(),
-                 comp_weight=self.comp.value(),
+                 def_size=self.defn.value(), comp_weight=self.comp.value(),
                  csv=str(self.csv_path) if self.csv_path else c.get("csv"))
         c.setdefault("size", {})[str(self.tier())] = self.size.value()
         try:
@@ -838,6 +839,13 @@ class Main(QMainWindow):
         self.flex.setToolTip("Flex party size: filled with the best rat divers (Kunoichi, Hashashin, "
                              "Scholar…). Edit the list with a \"_flex\" block in the config roles.json.")
         g.addWidget(self.flex)
+        g.addWidget(QLabel("Def"))
+        self.defn = QSpinBox()
+        self.defn.setRange(0, 10)
+        self.defn.setValue(int(self.cfg.get("def_size", 5)))
+        self.defn.setToolTip("Defense party size. Players picked for Defense are always in it; if fewer are "
+                             "picked, the weakest attackers (worst stats + weakest class, never Shai) fill it.")
+        g.addWidget(self.defn)
         g.addWidget(QLabel("Comp balance"))
         self.comp = QSlider(Qt.Orientation.Horizontal)
         self.comp.setRange(0, 100)
@@ -851,7 +859,8 @@ class Main(QMainWindow):
 
         for w, sig in ((self.size, "valueChanged"), (self.date, "dateChanged"), (self.weight, "valueChanged"),
                        (self.shai, "valueChanged"), (self.maxsame, "valueChanged"),
-                       (self.comp, "valueChanged"), (self.flex, "valueChanged")):
+                       (self.comp, "valueChanged"), (self.flex, "valueChanged"),
+                       (self.defn, "valueChanged")):
             getattr(w, sig).connect(self.rebuild)
         self.region.currentTextChanged.connect(self._source_changed)
         self.range.currentTextChanged.connect(self._source_changed)
@@ -995,6 +1004,89 @@ class Main(QMainWindow):
         sp.setStretchFactor(1, 3)
         v.addWidget(sp, 1)
         return w
+
+    def _parties_tab(self):
+        w = QWidget()
+        v = QVBoxLayout(w)
+        top = QHBoxLayout()
+        top.addWidget(logo_label(30))
+        lab = QLabel("Recommended Flex and Defense parties")
+        lab.setStyleSheet("font-size:12pt;font-weight:700")
+        top.addWidget(lab)
+        self.parties_info = QLabel()
+        self.parties_info.setObjectName("muted")
+        top.addWidget(self.parties_info, 1)
+        v.addLayout(top)
+        hint = QLabel("⚡ Flex: the best rat divers (Kunoichi, Ninja, Hashashin, Scholar, Maegu, Lahn, Corsair, "
+                      "Sorceress) by value; size = Flex in the top bar.   🛡 Defense: everyone picked for Defense "
+                      "is always in it; empty slots (up to Def in the top bar) go to the least useful attackers: "
+                      "worst stats + weakest class, never Shai.")
+        hint.setObjectName("muted")
+        hint.setWordWrap(True)
+        v.addWidget(hint)
+        sp = QSplitter()
+        heads = ["Player", "Class", "Role", "Value", "Stats", "Tier", "Why"]
+        for attr, title in (("flex_tbl", "⚡ Flex"), ("def_tbl", "🛡 Defense")):
+            box = QFrame()
+            box.setObjectName("card")
+            bv = QVBoxLayout(box)
+            lb = QLabel(title)
+            lb.setStyleSheet("font-size:11pt;font-weight:700")
+            bv.addWidget(lb)
+            setattr(self, attr + "_head", lb)
+            t = make_table(heads)
+            t.setItemDelegateForColumn(3, ScoreDelegate(self))
+            t.setItemDelegateForColumn(4, ScoreDelegate(self))
+            t.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+            t.customContextMenuRequested.connect(lambda pos, t=t: self._ctx(t, pos))
+            for i, wd in enumerate([140, 170, 76, 90, 90, 44]):
+                t.setColumnWidth(i, wd)
+            bv.addWidget(t)
+            setattr(self, attr, t)
+            sp.addWidget(box)
+        v.addWidget(sp, 1)
+        self.main_lbl = QLabel()
+        self.main_lbl.setWordWrap(True)
+        self.main_lbl.setTextFormat(Qt.TextFormat.RichText)
+        v.addWidget(self.main_lbl)
+        return w
+
+    def _render_parties(self, st: Settings):
+        for t in (self.flex_tbl, self.def_tbl):
+            t.setSortingEnabled(False)
+            t.setRowCount(0)
+        if not self.res:
+            self.parties_info.setText("")
+            self.main_lbl.setText("")
+            return
+        plan = party_plan(self.res, st)
+        for t, members in ((self.flex_tbl, plan.flex), (self.def_tbl, plan.defense)):
+            t.setRowCount(len(members))
+            for r, s in enumerate(members):
+                filler = s.p.name in plan.def_filled
+                t.setItem(r, 0, item(s.p.name, player_tip(s), bold=True, icon=signup_icon(s.signup)))
+                t.setItem(r, 1, item(s.p.class_spec, icon=class_icon(s.meta)))
+                t.setItem(r, 2, item(s.role, color=ROLE_COLORS.get(s.role)))
+                t.setItem(r, 3, score_item(s.value))
+                t.setItem(r, 4, score_item(s.player_score))
+                t.setItem(r, 5, tier_item(s.meta))
+                t.setItem(r, 6, item(plan.why.get(s.p.name, ""), color="#ffb35c" if filler else "#7fe0a0"
+                                     if t is self.def_tbl else None))
+        picked = len(plan.defense) - len(plan.def_filled)
+        self.flex_tbl_head.setText(f"⚡ Flex ({len(plan.flex)}/{st.flex_size})"
+                                   + (f"  — {plan.flex_short} short: no more rat classes in the team"
+                                      if plan.flex_short else ""))
+        self.def_tbl_head.setText(f"🛡 Defense ({len(plan.defense)}/{st.def_size}) — {picked} picked, "
+                                  f"{len(plan.def_filled)} filled in")
+        self.parties_info.setText(f"Main {len(plan.main)} · Flex {len(plan.flex)} · Defense {len(plan.defense)}"
+                                  f" · team {len(self.res.team)}/{st.size}")
+        order = {r: i for i, r in enumerate(["support", "frontline", "caster", "ranged", "diver"])}
+        self.main_lbl.setText("<b>Main platoon:</b> " + ", ".join(
+            f"<span style='color:{ROLE_COLORS.get(s.role, '#ddd')}'>{s.p.name}</span>"
+            f" <span style='color:#a8979b'>({s.p.cls})</span>"
+            for s in sorted(plan.main, key=lambda s: (order.get(s.role, 9), -s.value))))
+        for t in (self.flex_tbl, self.def_tbl):
+            t.setSortingEnabled(True)
 
     def _subs_tab(self):
         w = QWidget()
@@ -1379,6 +1471,7 @@ class Main(QMainWindow):
                         war_date=date(qd.year(), qd.month(), qd.day()),
                         meta_weight=self.weight.value() / 100, shai_per=self.shai.value(),
                         max_same_class=self.maxsame.value(), flex_size=self.flex.value(),
+                        def_size=self.defn.value(),
                         parties=dict(self.cfg.get("signups", {}).get("party", {})),
                         overrides=dict(self.cfg.get("overrides", {})),
                         signups=dict(self.cfg.get("signups", {}).get("status", {})),
@@ -1399,6 +1492,7 @@ class Main(QMainWindow):
                                                             ["Open a GuildYapper roster CSV to start."])))
             self._render_team(st)
             self._render_subs()
+            self._render_parties(st)
             self._render_roster()
             self._render_signups()
             self._render_meta(meta)
@@ -1432,7 +1526,9 @@ class Main(QMainWindow):
             self.bench_lbl.setText("")
             return
         swapped_in = {n.p.name: o.p.name for o, n, _ in res.swaps if n}
-        flex_names = {x.p.name for x in split_parties(res, st)["Flex"]}
+        plan = party_plan(res, st)
+        flex_names = {x.p.name for x in plan.flex}
+        def_names = {x.p.name for x in plan.defense}
         t.setRowCount(len(res.team))
         for r, s in enumerate(res.team):
             p = s.p
@@ -1457,6 +1553,8 @@ class Main(QMainWindow):
                 notes.append(f"⇄ in for {swapped_in[p.name]}")
             if s.locked:
                 notes.append("🛡 Defense (locked)")
+            elif p.name in def_names:
+                notes.append("🛡 Defense (filler)")
             elif p.name in flex_names:
                 notes.append("⚡ Flex")
             if s.override == MUST:
@@ -1824,7 +1922,7 @@ class Main(QMainWindow):
         idx = table.indexAt(pos)
         if not idx.isValid():
             return
-        name_item = table.item(idx.row(), 0 if table in (self.plan_tbl, self.signup_tbl) else 1)
+        name_item = table.item(idx.row(), 0 if table in (self.plan_tbl, self.signup_tbl, self.flex_tbl, self.def_tbl) else 1)
         if not name_item:
             return
         name = name_item.text()

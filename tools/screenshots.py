@@ -39,7 +39,7 @@ def shot(name, widget=None):
     print("saved", name)
 
 
-for i, name in [(0, "team"), (1, "signups"), (3, "roster"), (4, "class-meta"), (5, "war-log")]:
+for i, name in [(0, "team"), (1, "signups"), (3, "parties"), (4, "roster"), (5, "class-meta"), (6, "war-log")]:
     w.tabs.setCurrentIndex(i)
     shot(name)
 w.tabs.setCurrentIndex(0)

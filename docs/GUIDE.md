@@ -23,6 +23,7 @@ auto-swaps players you mark Away.
   and prio are **not** scored (still shown for info). Players with few wars are pulled toward average.
 - **Defense party is locked**: available Defense players (party from the signup post, else the CSV
   Party column) are always kept in the team and never swapped out by the optimiser.
+- **Flex & Defense** tab shows both parties with the reason for each pick (Flex / Def sizes in the top bar).
 - **Tier rating** (Tier column everywhere, "Rating" in Class meta) = 50% GuildYapper capped tier list +
   50% measured capped-war performance of that class/spec (per-war damage 60%, CC 25%, K/D 15%, ranked
   against specs of the same role; low-sample specs pulled to the middle). The published list is still
@@ -38,8 +39,9 @@ auto-swaps players you mark Away.
   new specs. CLI prints the player list when short.
 - **Copy team for Discord** groups the team into **Main platoon** (one line per role), **Flex** (the best
   `Flex`-size rat divers by value: Kunoichi, Ninja, Hashashin, Scholar, Maegu, Lahn, Corsair, Sorceress;
-  override with `"_flex": [...]` in the config roles.json) and **Defense** (only players placed in
-  Defense in the signup post, else the CSV Party column, never auto-filled), then swaps, **To invite**
+  override with `"_flex": [...]` in the config roles.json) and **Defense** (everyone placed in Defense
+  in the signup post, else the CSV Party column; if fewer than `Def` in the top bar, the rest is filled
+  with the least useful attackers: worst stats + weakest class, never Shai, marked *(filler)*), then swaps, **To invite**
   (the recommended invites when short) and bench. Flex players are marked ⚡ Flex in the Team tab.
 - **War log (Ikusa)** tab: open an Ikusa `*.ikusa.json` session (auto-loads the newest from Downloads).
   Ikusa has only the kill feed, so class/role come from the roster CSV.

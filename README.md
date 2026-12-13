@@ -45,7 +45,7 @@
 | ⚖️ | **Composition-aware** | Scores the team as a whole: support / frontline / caster / ranged / diver targets, so ten great frontliners never beat a balanced lineup. Adjustable *Comp balance* slider. |
 | 📸 | **Signup screenshots** | Press **Ctrl+V** with a screenshot of the signup-bot post. OCR reads it, fuzzy-matches names (OCR slips, truncated names) and marks everyone ✔ signed / ? undecided / ✖ can't. Text paste works too. |
 | ⚡ | **Auto-fill perfect team** | One click rebuilds the best team from the people who signed up (waiting list included). |
-| 🛡 | **Defense lock** | Players placed in Defense are always kept and never auto-placed. Flex is filled with the best "rat" divers. |
+| 🛡 | **Flex & Defense tab** | Recommended Flex (best "rat" divers) and Defense parties. Everyone picked for Defense is always in it; empty Defense slots go to the least useful attackers (worst stats + weakest class, never Shai). |
 | ➕ | **Recommend invites** | Short on signups? See which roster players would improve the team most, and which class/spec fits the composition best. |
 | 🔄 | **Substitutions** | Mark someone Away (right-click) and the best replacement is swapped in automatically; a 3-deep backup plan for every starter. |
 | 💬 | **Copy for Discord** | Main platoon by role, Flex, Defense, swaps, who to invite, bench, formatted for Discord. |
@@ -55,9 +55,11 @@
 
 ## Screenshots
 
-| Signups (Ctrl+V a screenshot) | Roster |
+| Signups (Ctrl+V a screenshot) | Flex & Defense |
 |---|---|
-| <img src="docs/screenshots/signups.png" alt="Signups tab"> | <img src="docs/screenshots/roster.png" alt="Roster tab"> |
+| <img src="docs/screenshots/signups.png" alt="Signups tab"> | <img src="docs/screenshots/parties.png" alt="Flex & Defense tab"> |
+| **Roster** | |
+| <img src="docs/screenshots/roster.png" alt="Roster tab"> | |
 | **War log (Ikusa review)** | **Class meta** |
 | <img src="docs/screenshots/war-log.png" alt="War log tab"> | <img src="docs/screenshots/class-meta.png" alt="Class meta tab"> |
 | **Recommend invites** | **Licensed look (no Cotton branding)** |
