@@ -14,3 +14,5 @@ guild-yapper-roster-*.csv
 *.ikusa.json
 !demo/*.ikusa.json
 .env
+# private add-ons (never public)
+nwtb_private/

@@ -48,7 +48,8 @@
 | 🛡 | **Flex & Defense tab** | Recommended Flex (best "rat" divers) and Defense parties. Everyone picked for Defense is always in it; empty Defense slots go to the least useful attackers (worst stats + weakest class, never Shai). |
 | ➕ | **Recommend invites** | Short on signups? See which roster players would improve the team most, and which class/spec fits the composition best. |
 | 🔄 | **Substitutions** | Mark someone Away (right-click) and the best replacement is swapped in automatically; a 3-deep backup plan for every starter. |
-| 💬 | **Copy for Discord** | Main platoon by role, Flex, Defense, swaps, who to invite, bench, formatted for Discord. |
+| 💬 | **Copy for Discord** | Main platoon by role, Flex, Defense, BSR targets, swaps, who to invite, bench, formatted for Discord. |
+| 🔥 | **BSR targets** | Names who the team feeds Black Spirit's Rage to: the best rage classes (Succession Berserker, Awakening Valkyrie, Succession Corsair, Seraph…), strongest player first. Shown in the Team tab and the Discord text. |
 | 📊 | **Roster & class meta** | Every member with value, rating, avg damage, CC, healing, ally heal, K/D, attendance and gear. Class ratings are 50 % tier list + 50 % measured capped-war performance. |
 | ⚔️ | **War log (Ikusa)** | Load an Ikusa `*.ikusa.json` session: who did better than their class average, who underperformed, role and class K/D, enemy breakdown and which classes to recruit. |
 | 🖥 | **CLI** | Everything headless: `python -m gyteam --cli roster.csv --signups post.png`. |

@@ -35,6 +35,39 @@ def load_flex_classes() -> set[str]:
     return {norm_class(c) for c in flex}
 
 
+# Black Spirit's Rage (BSR) targets: the team feeds its rage to these so their 200% BSR engage hits.
+# (class, spec or "" for any spec, priority 0..1). Override with a "_bsr" list in the config roles.json:
+#   "_bsr": [["Berserker", "Succession", 1.0], ["Valkyrie", "Awakening", 0.95]]
+DEFAULT_BSR = [
+    ("Berserker", "Succession", 1.00),   # the classic rage funnel: grab/engage + huge BSR
+    ("Valkyrie", "Awakening", 0.95),     # Blitz Stab BSR ball engage
+    ("Corsair", "Succession", 0.90),     # pre-engage, wants rage fed
+    ("Seraph", "", 0.85),                # funnel class built around BSR
+    ("Berserker", "Awakening", 0.80),
+    ("Drakania", "Awakening", 0.70),
+    ("Guardian", "Awakening", 0.65),
+    ("Sorceress", "Succession", 0.60),
+]
+
+
+def load_bsr() -> list[tuple[str, str, float]]:
+    src = config_dir() / "roles.json"
+    try:
+        raw = json.loads(src.read_text(encoding="utf-8")).get("_bsr") or DEFAULT_BSR
+        return [(norm_class(c), (s or "").lower(), float(w)) for c, s, w in raw]
+    except (OSError, ValueError, AttributeError, TypeError):
+        return [(norm_class(c), s.lower(), w) for c, s, w in DEFAULT_BSR]
+
+
+def bsr_priority(p: Player, table: list | None = None) -> float:
+    cls, spec = norm_class(p.cls), (p.spec or "").lower()
+    best = 0.0
+    for c, s, w in table if table is not None else load_bsr():
+        if c == cls and (not s or s == spec):
+            best = max(best, w)
+    return best
+
+
 def load_composition() -> dict[str, float]:
     """Role shares; override with a "_composition" block in the config-dir roles.json."""
     comp = dict(DEFAULT_COMPOSITION)
@@ -75,6 +108,7 @@ class Settings:
     max_same_class: int = 4
     flex_size: int = 5              # Flex party size (best "rat" divers)
     def_size: int = 5               # Defense party size: picked defenders + weakest fillers
+    bsr_size: int = 2               # how many BSR (rage feed) targets to name
     parties: dict = field(default_factory=dict)     # family name -> party from the signup post
     overrides: dict = field(default_factory=dict)   # family name -> override
     signups: dict = field(default_factory=dict)     # family name -> signups.STATUSES; non-empty =
@@ -508,6 +542,26 @@ def party_plan(res: Result, st: Settings) -> PartyPlan:
                      max(0, st.flex_size - len(flex)))
 
 
+def bsr_targets(res: Result, st: Settings, plan: PartyPlan | None = None) -> list[tuple[Scored, str]]:
+    """Who the team feeds Black Spirit's Rage to: attackers (not Defense) on rage classes, best first.
+
+    Rank = class priority (DEFAULT_BSR / "_bsr") x (0.5 + 0.5 x own combat stats), so a strong Succession
+    Berserker beats a weak one, and a weak Berserker still beats a class that isn't a rage target.
+    """
+    if st.bsr_size <= 0:
+        return []
+    plan = plan or party_plan(res, st)
+    table = load_bsr()
+    cands = []
+    for s in plan.main + plan.flex:
+        pri = bsr_priority(s.p, table)
+        if pri > 0:
+            cands.append((pri * (0.5 + 0.5 * s.player_score), pri, s))
+    cands.sort(key=lambda t: -t[0])
+    return [(s, f"rage class {pri * 100:.0f} · stats {s.player_score * 100:.0f}")
+            for _, pri, s in cands[:st.bsr_size]]
+
+
 def split_parties(res: Result, st: Settings) -> dict[str, list[Scored]]:
     return party_plan(res, st).as_dict()
 
@@ -534,6 +588,12 @@ def discord_text(res: Result, st: Settings, guild: str = "") -> str:
         for s in members:
             lines.append(f"• {s.p.name} — {s.p.class_spec}"
                          + (" *(filler)*" if s.p.name in plan.def_filled else ""))
+
+    bsr = bsr_targets(res, st, plan)
+    if bsr:
+        lines.append("\n__**🔥 BSR targets (feed your rage to)**__")
+        for i, (s, _) in enumerate(bsr, 1):
+            lines.append(f"{i}. {s.p.name} — {s.p.class_spec}")
 
     if res.swaps:
         lines.append("\n__**Swaps**__")

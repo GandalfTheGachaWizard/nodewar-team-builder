@@ -23,7 +23,7 @@ from . import license as lic
 from . import ikusa
 from . import signups as su
 from .builder import (AUTO, AWAY, FORCE, MUST, OVERRIDES, Result, Scored, Settings, build, discord_text,
-                      recommend_classes, recommend_invites, party_plan, split_parties)
+                      recommend_classes, recommend_invites, party_plan, split_parties, bsr_targets)
 from .paths import cache_dir, config_dir
 from .roster import Player, export_date, latest_roster_csv, load_csv
 
@@ -588,10 +588,17 @@ class RecommendDialog(QDialog):
             t.setItem(r, 2, item(p.class_spec, tip, icon=class_icon(s.meta), color=dim))
             t.setItem(r, 3, tier_item(s.meta))
         lv.addWidget(t, 1)
+        bh = QHBoxLayout()
         b = QPushButton("Copy names to invite")
         b.setObjectName("accent")
         b.clicked.connect(self.copy)
-        lv.addWidget(b)
+        bh.addWidget(b)
+        for label, tip, fn in getattr(parent, "recommend_hooks", []):     # add-on buttons
+            b = QPushButton(label)
+            b.setToolTip(tip)
+            b.clicked.connect(lambda _=False, fn=fn: fn(self.recs))
+            bh.addWidget(b)
+        lv.addLayout(bh)
         sp.addWidget(left)
 
         right = QWidget()
@@ -693,6 +700,8 @@ class Main(QMainWindow):
         sc = QShortcut(QKeySequence.StandardKey.Paste, self)
         sc.activated.connect(self.paste_signups)
         self.apply_branding()
+        self.recommend_hooks: list = []
+        self._load_extensions()
 
         self._load_meta_cache()
         path = csv_path or self.cfg.get("csv")
@@ -708,6 +717,18 @@ class Main(QMainWindow):
         if self._startup_ikusa:
             QTimer.singleShot(0, lambda: self.open_ikusa(self._startup_ikusa, switch=False))
 
+    def _load_extensions(self):
+        """Optional private add-ons bundled into some builds; the public app ships none."""
+        import importlib
+        try:
+            mod = importlib.import_module("nwtb_private")
+        except ImportError:
+            return
+        try:
+            mod.install(self)
+        except Exception as e:      # an add-on must never stop the app
+            self.status.showMessage(f"Add-on failed to load: {e}", 10000)
+
     # ---------------------------------------------------------------- config
     def _load_cfg(self) -> dict:
         try:
@@ -720,7 +741,7 @@ class Main(QMainWindow):
         c.update(tier=self.tier(), region=self.region.currentText(), range=self.range.currentText(),
                  meta_weight=self.weight.value(), shai_per=self.shai.value(),
                  max_same=self.maxsame.value(), flex_size=self.flex.value(),
-                 def_size=self.defn.value(), comp_weight=self.comp.value(),
+                 def_size=self.defn.value(), bsr_size=self.bsrn.value(), comp_weight=self.comp.value(),
                  csv=str(self.csv_path) if self.csv_path else c.get("csv"))
         c.setdefault("size", {})[str(self.tier())] = self.size.value()
         try:
@@ -846,6 +867,14 @@ class Main(QMainWindow):
         self.defn.setToolTip("Defense party size. Players picked for Defense are always in it; if fewer are "
                              "picked, the weakest attackers (worst stats + weakest class, never Shai) fill it.")
         g.addWidget(self.defn)
+        g.addWidget(QLabel("BSR"))
+        self.bsrn = QSpinBox()
+        self.bsrn.setRange(0, 6)
+        self.bsrn.setValue(int(self.cfg.get("bsr_size", 2)))
+        self.bsrn.setToolTip("Black Spirit's Rage targets: how many players the team feeds rage to (best rage "
+                             "classes like Succession Berserker / Awakening Valkyrie, strongest player first). "
+                             "Edit the class list with a \"_bsr\" block in the config roles.json.")
+        g.addWidget(self.bsrn)
         g.addWidget(QLabel("Comp balance"))
         self.comp = QSlider(Qt.Orientation.Horizontal)
         self.comp.setRange(0, 100)
@@ -860,7 +889,7 @@ class Main(QMainWindow):
         for w, sig in ((self.size, "valueChanged"), (self.date, "dateChanged"), (self.weight, "valueChanged"),
                        (self.shai, "valueChanged"), (self.maxsame, "valueChanged"),
                        (self.comp, "valueChanged"), (self.flex, "valueChanged"),
-                       (self.defn, "valueChanged")):
+                       (self.defn, "valueChanged"), (self.bsrn, "valueChanged")):
             getattr(w, sig).connect(self.rebuild)
         self.region.currentTextChanged.connect(self._source_changed)
         self.range.currentTextChanged.connect(self._source_changed)
@@ -905,6 +934,14 @@ class Main(QMainWindow):
         self.cls_lbl.setWordWrap(True)
         self.cls_lbl.setTextFormat(Qt.TextFormat.RichText)
         sv.addWidget(self.cls_lbl)
+        sv.addSpacing(6)
+        lab = QLabel("🔥 BSR targets (feed rage to)")
+        lab.setStyleSheet("font-weight:600")
+        sv.addWidget(lab)
+        self.bsr_lbl = QLabel()
+        self.bsr_lbl.setWordWrap(True)
+        self.bsr_lbl.setTextFormat(Qt.TextFormat.RichText)
+        sv.addWidget(self.bsr_lbl)
         sv.addSpacing(6)
         lab = QLabel("Bench (best first)")
         lab.setStyleSheet("font-weight:600")
@@ -967,6 +1004,7 @@ class Main(QMainWindow):
         b.clicked.connect(self.autofill)
         top.addWidget(b)
         v.addLayout(top)
+        self.signup_bar = top          # add-ons insert their buttons here
 
         sp = QSplitter()
         left = QWidget()
@@ -1081,10 +1119,13 @@ class Main(QMainWindow):
         self.parties_info.setText(f"Main {len(plan.main)} · Flex {len(plan.flex)} · Defense {len(plan.defense)}"
                                   f" · team {len(self.res.team)}/{st.size}")
         order = {r: i for i, r in enumerate(["support", "frontline", "caster", "ranged", "diver"])}
+        bsr = bsr_targets(self.res, st, plan)
         self.main_lbl.setText("<b>Main platoon:</b> " + ", ".join(
             f"<span style='color:{ROLE_COLORS.get(s.role, '#ddd')}'>{s.p.name}</span>"
             f" <span style='color:#a8979b'>({s.p.cls})</span>"
-            for s in sorted(plan.main, key=lambda s: (order.get(s.role, 9), -s.value))))
+            for s in sorted(plan.main, key=lambda s: (order.get(s.role, 9), -s.value)))
+            + ("<br><b>🔥 BSR targets:</b> " + ", ".join(f"{i}. {s.p.name} ({s.p.class_spec})"
+                                                        for i, (s, _) in enumerate(bsr, 1)) if bsr else ""))
         for t in (self.flex_tbl, self.def_tbl):
             t.setSortingEnabled(True)
 
@@ -1471,7 +1512,7 @@ class Main(QMainWindow):
                         war_date=date(qd.year(), qd.month(), qd.day()),
                         meta_weight=self.weight.value() / 100, shai_per=self.shai.value(),
                         max_same_class=self.maxsame.value(), flex_size=self.flex.value(),
-                        def_size=self.defn.value(),
+                        def_size=self.defn.value(), bsr_size=self.bsrn.value(),
                         parties=dict(self.cfg.get("signups", {}).get("party", {})),
                         overrides=dict(self.cfg.get("overrides", {})),
                         signups=dict(self.cfg.get("signups", {}).get("status", {})),
@@ -1523,12 +1564,15 @@ class Main(QMainWindow):
             self.rec_btn.hide()
             self.team_head.setText("—")
             self.cls_lbl.setText("")
+            self.bsr_lbl.setText("")
             self.bench_lbl.setText("")
             return
         swapped_in = {n.p.name: o.p.name for o, n, _ in res.swaps if n}
         plan = party_plan(res, st)
         flex_names = {x.p.name for x in plan.flex}
         def_names = {x.p.name for x in plan.defense}
+        bsr = bsr_targets(res, st, plan)
+        bsr_rank = {s.p.name: i for i, (s, _) in enumerate(bsr, 1)}
         t.setRowCount(len(res.team))
         for r, s in enumerate(res.team):
             p = s.p
@@ -1549,6 +1593,8 @@ class Main(QMainWindow):
             t.setItem(r, 12, num(f"{p.kd:.2f}" if p.kd is not None else "–", p.kd or 0))
             t.setItem(r, 13, num(str(p.gearscore), p.gearscore))
             notes = []
+            if p.name in bsr_rank:
+                notes.append(f"🔥 BSR #{bsr_rank[p.name]}")
             if p.name in swapped_in:
                 notes.append(f"⇄ in for {swapped_in[p.name]}")
             if s.locked:
@@ -1615,6 +1661,11 @@ class Main(QMainWindow):
             lab = m.tier_label if m else "–"
             parts.append(f"{n}× {cs} <span style='color:{TIER_COLORS.get(lab, '#888')}'>[{lab}]</span>")
         self.cls_lbl.setText("<br>".join(parts))
+        self.bsr_lbl.setText("<br>".join(
+            f"{i}. <b>{s.p.name}</b> <span style='color:#a8979b'>{s.p.class_spec} · {why}</span>"
+            for i, (s, why) in enumerate(bsr, 1))
+            or "<span style='color:#a8979b'>no rage-target class in the team</span>" if st.bsr_size else
+            "<span style='color:#a8979b'>off (BSR = 0)</span>")
         self.bench_lbl.setText(", ".join(
             ("<span style='color:#5fdc8a'>✔</span>" if s.signup == su.SIGNED else "")
             + f"{s.p.name} <span style='color:#a8979b'>({s.p.cls})</span>"

@@ -24,6 +24,12 @@ auto-swaps players you mark Away.
 - **Defense party is locked**: available Defense players (party from the signup post, else the CSV
   Party column) are always kept in the team and never swapped out by the optimiser.
 - **Flex & Defense** tab shows both parties with the reason for each pick (Flex / Def sizes in the top bar).
+- **🔥 BSR targets** (BSR box in the top bar, default 2, 0 = off): attackers (not Defense) on rage classes,
+  ranked by class priority x (0.5 + 0.5 x own combat stats). Default priorities: Succession Berserker 100,
+  Awakening Valkyrie 95, Succession Corsair 90, Seraph 85, Awakening Berserker 80, Awakening Drakania 70,
+  Awakening Guardian 65, Succession Sorceress 60. Change them with a `"_bsr"` list in the config roles.json,
+  e.g. `"_bsr": [["Berserker", "Succession", 1.0], ["Valkyrie", "Awakening", 0.95]]` (spec `""` = any).
+  Marked 🔥 BSR #n in the Team tab, listed in the side panel and in Copy for Discord.
 - **Tier rating** (Tier column everywhere, "Rating" in Class meta) = 50% GuildYapper capped tier list +
   50% measured capped-war performance of that class/spec (per-war damage 60%, CC 25%, K/D 15%, ranked
   against specs of the same role; low-sample specs pulled to the middle). The published list is still
