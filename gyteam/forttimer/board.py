@@ -51,7 +51,17 @@ def merge_scan(board: dict, res: ScanResult, now: float | None = None) -> dict:
     forts = board.setdefault("forts", {})
     found_sites = set()
     for f in res.forts:
+        end = now + f.timer_s if f.timer_s is not None else None
         key = f.site or (f"near {f.near}" if f.near else f"fort {f.x},{f.y}")
+        if end is not None:
+            # the same fort read before without its place (map panned/zoomed): same end time = same fort
+            for k, v in list(forts.items()):
+                if k != key and not v.get("site") and v.get("end") and abs(v["end"] - end) <= 4 \
+                        and v.get("seen") != now:
+                    old_v = forts.pop(k)
+                    if not f.site and key.startswith("fort ") and k.startswith("near "):
+                        key = k                       # keep the better name
+                    forts.setdefault(key, old_v)
         found_sites.add(f.site)
         old = forts.get(key, {})
         entry = {
@@ -141,7 +151,7 @@ def rows(board: dict, now: float | None = None, sites: bool = False) -> list[Row
     now = time.time() if now is None else now
     out = []
     for key, v in board.get("forts", {}).items():
-        name = v.get("site") or key
+        name = v.get("site") or ("Fort (place not read)" if key.startswith("fort ") else key)
         extra = dict(key=key, manual=bool(v.get("manual")), read_at=v.get("seen"))
         if v.get("end"):
             rem = v["end"] - now

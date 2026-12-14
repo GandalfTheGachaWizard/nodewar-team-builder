@@ -1,16 +1,80 @@
 {
-  "_comment": "Occupation-mode Node War fort sites per territory (official NA/EU Adventurer's Guide, Node War page, edited 2026-12-10). Names must match nodes.json. Copy this file to ~/.config/nwtimer/forts.json to override.",
-  "groups": {
-    "Balenos/Serendia": ["Balenos", "Serendia"],
-    "Calpheon/Ulukita": ["Calpheon", "Ulukita"],
-    "Valencia/Edania": ["Valencia", "Edania"]
-  },
-  "territories": {
-    "Balenos": ["Altar of Agris", "Wolf Hills", "Bartali Farm", "Western Guard Camp", "Cron Castle", "Forest of Plunder"],
-    "Serendia": ["Castle Ruins", "Bloody Monastery", "Alejandro Farm", "Glish Swamp", "Biraghi Den", "Orc Camp"],
-    "Calpheon": ["Khuruto Cave", "Trina Fort", "Longleaf Tree Sentry Post", "Hexe Sanctuary", "Quint Hill", "Calpheon Castle Site"],
-    "Ulukita": ["City of the Dead", "Shakhtar Wilds", "Tungrad Ruins", "Karasi Canyon", "Neruda Plain", "Atessahra"],
-    "Valencia": ["Rakshan Observatory", "Pilgrim's Sanctum: Fast", "Altas Farmland", "Ancado Coast", "Valencia Castle", "Areha Palm Forest"],
-    "Edania": ["Azure Battlefield", "Great Red Spot", "Escar Mountains", "Crossroads of Defiance", "Neftak Outpost", "Great White Spot"]
-  }
+ "_comment": "Node War fort sites per territory: the Occupation-mode fort locations plus the Construction-mode battlefields (official Adventurer's Guide, Node War page; tiers per the 19 Nov 2026 update: T1 Balenos/Serendia, T2 Valencia/Edania, Unlimited Calpheon/Ulukita). Names must match nodes.json. Copy this file to <config>/forttimer/forts.json to override.",
+ "groups": {
+  "Balenos/Serendia": [
+   "Balenos",
+   "Serendia"
+  ],
+  "Calpheon/Ulukita": [
+   "Calpheon",
+   "Ulukita"
+  ],
+  "Valencia/Edania": [
+   "Valencia",
+   "Edania"
+  ]
+ },
+ "territories": {
+  "Balenos": [
+   "Altar of Agris",
+   "Wolf Hills",
+   "Bartali Farm",
+   "Western Guard Camp",
+   "Cron Castle",
+   "Forest of Plunder",
+   "Ancient Stone Chamber",
+   "Terrmian Cliff",
+   "Casta Farm"
+  ],
+  "Serendia": [
+   "Castle Ruins",
+   "Bloody Monastery",
+   "Alejandro Farm",
+   "Glish Swamp",
+   "Biraghi Den",
+   "Orc Camp"
+  ],
+  "Calpheon": [
+   "Khuruto Cave",
+   "Trina Fort",
+   "Longleaf Tree Sentry Post",
+   "Hexe Sanctuary",
+   "Quint Hill",
+   "Calpheon Castle Site",
+   "North Abandoned Quarry",
+   "Catfishman Camp",
+   "Primal Giant Post"
+  ],
+  "Ulukita": [
+   "City of the Dead",
+   "Shakhtar Wilds",
+   "Tungrad Ruins",
+   "Karasi Canyon",
+   "Neruda Plain",
+   "Atessahra"
+  ],
+  "Valencia": [
+   "Rakshan Observatory",
+   "Pilgrim's Sanctum: Fast",
+   "Altas Farmland",
+   "Ancado Coast",
+   "Valencia Castle",
+   "Areha Palm Forest",
+   "Ivory Wasteland",
+   "Roud Sulfur Works",
+   "Roud Sulfur Mine",
+   "Kmach Canyon"
+  ],
+  "Edania": [
+   "Azure Battlefield",
+   "Great Red Spot",
+   "Escar Mountains",
+   "Crossroads of Defiance",
+   "Neftak Outpost",
+   "Great White Spot"
+  ]
+ },
+ "aliases": {
+  "Outer Edania": "Edania"
+ }
 }

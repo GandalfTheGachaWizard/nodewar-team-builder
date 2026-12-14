@@ -48,12 +48,44 @@ def tier_group() -> str | None:
     return TIERS.get(S.load().get("tier", "auto"))
 
 
+KEEP_SCANS = 20
+
+
+def keep_scan(img, res: ScanResult, t_cap: float):
+    """Save the frame + what was read (scans/ in the fort timer config folder, last KEEP_SCANS kept),
+    so a bad read can be checked and the reader tuned afterwards. Never leaves this computer."""
+    from . import paths
+    from . import settings as S
+    if not S.load().get("keep_scans", True):
+        return
+    try:
+        import json
+
+        import cv2
+        d = paths.state_dir() / "scans"
+        d.mkdir(exist_ok=True)
+        stem = time.strftime("%Y-%m-%d_%H%M%S", time.localtime(t_cap))
+        cv2.imwrite(str(d / f"{stem}.png"), img)
+        info = {"forts": [dict(site=f.site, territory=f.territory, near=f.near, group=f.group, timer_s=f.timer_s,
+                               unknown=f.unknown, x=f.x, y=f.y, label=f.label) for f in res.forts],
+                "landmarks": res.landmarks, "fitted": bool(res.transform), "status": res.status,
+                "notes": res.notes}
+        (d / f"{stem}.json").write_text(json.dumps(info, indent=1), encoding="utf-8")
+        for old in sorted(d.glob("*.png"))[:-KEEP_SCANS]:
+            old.unlink(missing_ok=True)
+            old.with_suffix(".json").unlink(missing_ok=True)
+    except Exception:       # troubleshooting aid only: never break a scan
+        pass
+
+
 def scan_game() -> Outcome:
     from .capture import capture_game
     img, desc, t_cap = capture_game()
     t1 = time.time()
     res = read_frame(img, tier_group())
-    return Outcome(res, t_cap, time.time() - t1, desc)
+    out = Outcome(res, t_cap, time.time() - t1, desc)
+    keep_scan(img, res, t_cap)
+    return out
 
 
 def scan_image(path: str, now: float | None = None) -> Outcome:

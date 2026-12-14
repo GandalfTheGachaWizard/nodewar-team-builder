@@ -147,7 +147,7 @@ class FortTab(QWidget):
         self.opacity.valueChanged.connect(lambda v: self._overlay_opt(opacity=v / 100))
         self.tier = QComboBox()
         for key, label in (("auto", "Auto (from the fort labels)"), ("T1", "T1 · Balenos / Serendia"),
-                           ("T2", "T2 · Calpheon / Ulukita"), ("Unlimited", "Unlimited · Valencia / Edania")):
+                           ("T2", "T2 · Valencia / Edania"), ("Unlimited", "Unlimited · Calpheon / Ulukita")):
             self.tier.addItem(label, key)
         self.tier.setToolTip("Which Node War tier you scan. Auto reads it from the fort labels; picking it\n"
                              "makes sure a fort is never matched to a site of another tier.")

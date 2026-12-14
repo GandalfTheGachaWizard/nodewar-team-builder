@@ -110,7 +110,10 @@ Data cache: `~/.cache/guildyapper-team-builder/` (Windows: `%LOCALAPPDATA%`). St
 
 ## Fort timers
 
-- Works on every tier: T1 (Balenos/Serendia), **T2 (Calpheon/Ulukita)** and Unlimited (Valencia/Edania).
+- Works on every tier: T1 (Balenos/Serendia), **T2 (Valencia/Edania)** and Unlimited (Calpheon/Ulukita)
+  (tiers since the 19 Nov 2026 update; T2 and Unlimited rotate). Forts are matched to the occupation-mode
+  fort sites of each territory; show at least two node names on screen (one is enough once a scan at the
+  same zoom has worked).
   **Tier** in Display is Auto (read from the fort labels) or picked by hand. Weeks where the Mediah lord
   picks Construction mode have no fort timers (forts are destroyed instead), so there is nothing to read.
 - The list and the overlay show only the node and the time left.
@@ -118,6 +121,8 @@ Data cache: `~/.cache/guildyapper-team-builder/` (Windows: `%LOCALAPPDATA%`). St
   (`[Guild]'s [Balenos Node Fort]`) and their timers show, then **⌖ Scan game**. Every timer on screen is
   read once and counted down; scan again after panning to add more forts or to refresh. **Clear** at the
   start of a war. Forts whose timer shows **?**, couldn't be read, or sites with no fort are listed too.
+- The last 20 scans (screenshot + what was read) are kept in the fort timer's `scans` folder in the app's
+  config folder, so a bad read can be checked afterwards. They stay on your computer.
 - Timing: each end time = the moment of the screenshot + the timer read, so OCR time is already
   subtracted (the game itself rounds to whole seconds).
 - Right-click (or double-click) a row to **set a timer by hand** (`7:25`, `7m25s`, `445`), mark it `?`,

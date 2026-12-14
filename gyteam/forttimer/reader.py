@@ -31,8 +31,11 @@ DATA = Path(__file__).resolve().parent / "data"
 
 TIMER_RE = re.compile(r"^(?:(\d{1,2})m)?(\d{1,2})s$")
 GROUPS = ["Balenos/Serendia", "Calpheon/Ulukita", "Valencia/Edania"]
-# NA/EU gear-score tiers (Adventurer's Guide, Node War page, Dec 2026). "auto" = read from the fort labels.
-TIERS = {"auto": None, "T1": "Balenos/Serendia", "T2": "Calpheon/Ulukita", "Unlimited": "Valencia/Edania"}
+# Gear-score tiers since the 19 Nov 2026 update (T2 and Unlimited swapped; they rotate, so check the patch
+# notes when it changes again). "auto" = read from the fort labels.
+TIERS = {"auto": None, "T1": "Balenos/Serendia", "T2": "Valencia/Edania", "Unlimited": "Calpheon/Ulukita"}
+SITE_NEAR = 40000           # world units: a fort this close to a site is on it
+SITE_FAR = 120000           # ... up to this far when that site is clearly the nearest (big maps like Edania)
 
 
 # ------------------------------------------------------------------ data
@@ -314,19 +317,30 @@ def read_timer(img: np.ndarray, box) -> tuple[int | None, bool]:
 
 
 def find_landmarks(img: np.ndarray, nodes: dict) -> tuple[list, list[Line]]:
+    """Node-name labels on the map. A second OCR pass (other threshold/scale) runs when the first
+    finds fewer than 3, since map backgrounds differ a lot by region (Edania is darker and busier)."""
     keys = {_key(n): n for n in nodes}
     mn = img.min(axis=2)
-    lines = merge_lines(_ocr_bin(mn, 140, 2, 11))
-    hits = []
-    for ln in lines:
-        k = _key(ln.text)
-        if len(k) < 5:
-            continue
-        m = difflib.get_close_matches(k, keys.keys(), 1, 0.8)
-        if m:
-            name = keys[m[0]]
-            # node icon sits ~1.7 label heights under the label text
-            hits.append((name, ln.cx, ln.cy + 1.7 * max(ln.h, 8)))
+
+    def one(th, sc):
+        lines = merge_lines(_ocr_bin(mn, th, sc, 11))
+        out = []
+        for ln in lines:
+            k = _key(ln.text)
+            if len(k) < 5:
+                continue
+            m = difflib.get_close_matches(k, keys.keys(), 1, 0.8)
+            if m:
+                # node icon sits ~1.7 label heights under the label text
+                out.append((keys[m[0]], ln.cx, ln.cy + 1.7 * max(ln.h, 8)))
+        return out, lines
+
+    hits, lines = one(140, 2)
+    if len({h[0] for h in hits}) < 3:
+        more, lines2 = one(175, 3)
+        names = {h[0] for h in hits}
+        hits += [h for h in more if h[0] not in names]
+        lines = lines + lines2
     return hits, lines
 
 
@@ -365,7 +379,53 @@ def fit_transform(hits, nodes, tol_px: float) -> Transform | None:
                      [hits[k][0] for k in range(len(hits)) if inl[k]])
 
 
-def read_status(img: np.ndarray, lines: list[Line], territories) -> dict:
+def match_site(wx: float, wz: float, cands: list) -> tuple[str, str] | None:
+    """Nearest fort site -> (territory, site). Close = always; farther (up to SITE_FAR) only when it is
+    clearly the nearest (under 60 % of the distance to the next site), because fort icons can sit away
+    from the node's own spot and maps like Edania are spread out."""
+    if not cands:
+        return None
+    ds = sorted((((x - wx) ** 2 + (z - wz) ** 2) ** 0.5, k) for k, (x, z) in cands)
+    d1, k1 = ds[0]
+    d2 = ds[1][0] if len(ds) > 1 else float("inf")
+    if d1 < SITE_NEAR or (d1 < SITE_FAR and d1 < 0.6 * d2):
+        return k1
+    return None
+
+
+_SCALE_FILE = "mapscale.json"
+
+
+def remember_scale(t: Transform, W: int, H: int):
+    """Keep the zoom of the last fitted map (per frame size) for scans that read only one node name."""
+    try:
+        p = paths.state_dir() / _SCALE_FILE
+        d = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+        d[f"{W}x{H}"] = [t.a, t.c]
+        p.write_text(json.dumps(d), encoding="utf-8")
+    except (OSError, ValueError):
+        pass
+
+
+def transform_from_scale(hits, nodes, W: int, H: int, tol_px: float) -> Transform | None:
+    """1+ node names and the remembered zoom: the offset is the median over the names that agree."""
+    if not hits:
+        return None
+    try:
+        a, c = json.loads((paths.state_dir() / _SCALE_FILE).read_text(encoding="utf-8"))[f"{W}x{H}"]
+    except (OSError, ValueError, KeyError):
+        return None
+    bs = np.array([sx - a * nodes[n][0] for n, sx, _ in hits])
+    ds = np.array([sy + c * nodes[n][1] for n, _, sy in hits])
+    b, d = float(np.median(bs)), float(np.median(ds))
+    inl = np.hypot(bs - b, ds - d) < tol_px
+    if not inl.any():
+        return None
+    b, d = float(bs[inl].mean()), float(ds[inl].mean())
+    return Transform(a, b, c, d, [hits[k][0] for k in range(len(hits)) if inl[k]])
+
+
+def read_status(img: np.ndarray, lines: list[Line], territories, aliases: dict | None = None) -> dict:
     """Parse the Node War Status widget -> {territory: (ongoing, exit)}."""
     head = [ln for ln in lines if re.search(r"war\s*status", ln.text.lower())]
     if not head:
@@ -387,7 +447,8 @@ def read_status(img: np.ndarray, lines: list[Line], territories) -> dict:
                 ext = wd
             if wd.text.lower().startswith("ongoing"):
                 ong = wd
-    names = list(territories) + ["Outer Edania", "[Marine] Balenos"]
+    aliases = aliases or {}
+    names = list(territories) + [a for a in aliases if a not in territories] + ["[Marine] Balenos"]
     out = {}
     for r in rows:
         t = re.sub(r"^[^A-Za-z\[]+", "", r.text).strip()
@@ -397,6 +458,7 @@ def read_status(img: np.ndarray, lines: list[Line], territories) -> dict:
         if not m:
             continue
         name = next(n for n in names if n.lower() == m[0])
+        name = aliases.get(name, name)
         vals = []
         for col in (ong, ext):
             if col is None:
@@ -432,6 +494,13 @@ def read_frame(img: np.ndarray, group: str | None = None) -> ScanResult:
     hits, lines = find_landmarks(img, nodes)
     res.landmarks = [(n, int(x), int(y)) for n, x, y in hits]
     res.transform = fit_transform(hits, nodes, tol_px=40 * H / 1440)
+    if res.transform:
+        remember_scale(res.transform, W, H)
+    else:
+        res.transform = transform_from_scale(hits, nodes, W, H, tol_px=40 * H / 1440)
+        if res.transform:
+            res.notes.append(f"map position from {len(res.transform.inliers)} node name(s) + the zoom of an "
+                             "earlier scan; keep the zoom the same or show more node names if a fort looks wrong")
 
     def _one(box):
         text = read_label(img, box)
@@ -444,7 +513,7 @@ def read_frame(img: np.ndarray, group: str | None = None) -> ScanResult:
 
     # tesseract runs as subprocesses, so threads parallelise the per-fort reads
     with ThreadPoolExecutor(max_workers=8) as ex:
-        fut_status = ex.submit(read_status, img, lines, territories)
+        fut_status = ex.submit(read_status, img, lines, territories, fdata.get("aliases", {}))
         for f in ex.map(_one, find_fort_labels(img)):
             if f is not None:
                 res.forts.append(f)
@@ -474,11 +543,9 @@ def read_frame(img: np.ndarray, group: str | None = None) -> ScanResult:
             wx, wz = t.to_world(f.x, f.y + 2 * f.h)
             allowed = fdata["groups"].get(f.group) if f.group else None
             cands = [(k, v) for k, v in site_pos.items() if not allowed or k[0] in allowed]
-            if cands:
-                (terr, s), (sx, sz) = min(cands, key=lambda kv: (kv[1][0] - wx) ** 2 + (kv[1][1] - wz) ** 2)
-                dist = ((sx - wx) ** 2 + (sz - wz) ** 2) ** 0.5
-                if dist < 40000:
-                    f.site, f.territory = s, terr
+            hit = match_site(wx, wz, cands)
+            if hit:
+                f.site, f.territory = hit[1], hit[0]
             near = min(nodes.items(), key=lambda kv: (kv[1][0] - wx) ** 2 + (kv[1][1] - wz) ** 2)
             f.near = near[0]
     else:

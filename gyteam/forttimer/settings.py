@@ -20,6 +20,7 @@ DEFAULTS = {
     "font_pt": 10,
     "monitor": "",              # "" = the game's monitor
     "tier": "auto",             # auto | T1 | T2 | Unlimited (reader.TIERS)
+    "keep_scans": True,         # keep the last scan frames (scans/) for troubleshooting
 }
 
 

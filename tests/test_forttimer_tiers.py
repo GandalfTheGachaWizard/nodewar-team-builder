@@ -1,4 +1,4 @@
-"""Fort timers on every tier: synthetic world-map frames for T1, T2 (Calpheon, Ulukita) and Unlimited.
+"""Fort timers on every tier: synthetic world-map frames for T1, T2 (Valencia, Edania) and Unlimited.
 
 Each frame is drawn like the game's map: white node-name labels over their node icons (used as landmarks),
 orange "[Guild]'s [Group Node Fort]" labels over three fort sites with a white "12 m 30 s" / "?" above.
@@ -36,8 +36,11 @@ def text(d, xy, s, f, fill, anchor="mm"):
     d.text((x, y), s, font=f, fill=fill, anchor=anchor)
 
 
-def frame(territory: str, forts: dict[str, int | None]):
-    """forts = {site: seconds or None for '?'}. Returns a BGR frame of that territory's map."""
+def frame(territory: str, forts: dict[str, int | None], at: dict | None = None, landmarks: int = 14):
+    """forts = {site: seconds or None for '?'}; at = {site: node the fort icon is drawn on instead}
+    (forts that sit away from their node); landmarks = how many node names to draw.
+    Returns a BGR frame of that territory's map."""
+    at = at or {}
     nodes = R.load_nodes()
     fd = R.load_forts()
     group = next(g for g, ts in fd["groups"].items() if territory in ts)
@@ -63,7 +66,7 @@ def frame(territory: str, forts: dict[str, int | None]):
 
     # fort labels + timers first (they must not be covered)
     for s, sec in forts.items():
-        x, y = scr(*nodes[s])
+        x, y = scr(*nodes[at.get(s, s)])
         d.ellipse((x - 6, y - 6, x + 6, y + 6), fill=(190, 150, 80))
         ly = y - 2 * lh                                   # label ~2 label heights above the fort icon
         text(d, (x, ly), f"[Cotton]'s [{group} Node Fort]", f_fort, ORANGE)
@@ -73,7 +76,7 @@ def frame(territory: str, forts: dict[str, int | None]):
     cand = sorted(nodes.items(), key=lambda kv: (kv[0] not in sites, math.hypot(*np.subtract(kv[1], (cx, cz)))))
     n = 0
     for name, (x0, z0) in cand:
-        if name in forts:
+        if name in forts or name in at.values():
             continue
         x, y = scr(x0, z0)
         if not free(x, y):
@@ -82,7 +85,7 @@ def frame(territory: str, forts: dict[str, int | None]):
         text(d, (x, y - 1.7 * lh), name, f_node, WHITE)
         placed.append((x, y))
         n += 1
-        if n >= 14:
+        if n >= landmarks:
             break
     return cv2.cvtColor(np.array(img), cv2.COLOR_RGB2BGR), group
 
@@ -92,13 +95,16 @@ CASES = [
     ("Calpheon", {"Trina Fort": 750, "Quint Hill": 1210, "Hexe Sanctuary": None}),
     ("Ulukita", {"Tungrad Ruins": 750, "Atessahra": 95, "City of the Dead": None}),
     ("Valencia", {"Valencia Castle": 600, "Ancado Coast": 1501, "Altas Farmland": None}),
+    ("Valencia", {"Kmach Canyon": 610, "Roud Sulfur Mine": 1320, "Ivory Wasteland": None}),   # occupation sites
+    ("Edania", {"Neftak Outpost": 1200, "Great Red Spot": 755, "Escar Mountains": None},
+     {"Great Red Spot": "Litovan Mountains"}),       # a fort drawn 65k units from its node (seen in game)
 ]
 
 
 def run(save: Path | None = None) -> bool:
     ok = True
-    for terr, forts in CASES:
-        img, group = frame(terr, forts)
+    for terr, forts, *rest in CASES:
+        img, group = frame(terr, forts, *rest)
         if save:
             cv2.imwrite(str(save / f"synthetic_{terr.lower()}.png"), img)
         for chosen in (None, group):                        # tier Auto, then picked by hand
@@ -112,6 +118,15 @@ def run(save: Path | None = None) -> bool:
                   f"forts={len(res.forts)} landmarks={len(res.landmarks)} "
                   f"map={'fitted' if res.transform else 'fallback'}" + (f" bad={bad} other={wrong_terr}"
                                                                         if not good else ""))
+    # one readable node name: the zoom of the scan before is reused
+    terr, forts = "Edania", {"Neftak Outpost": 900, "Great White Spot": 300}
+    img, group = frame(terr, forts, landmarks=1)
+    res = R.read_frame(img, group)
+    got = {f.site: f.timer_s for f in res.forts}
+    good = got == forts
+    ok &= good
+    print(f"{'ok  ' if good else 'FAIL'} {terr:<9} one landmark + remembered zoom: forts={got} "
+          f"landmarks={len(res.landmarks)} map={'fitted' if res.transform else 'fallback'}")
     return ok
 
 

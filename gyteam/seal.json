@@ -1,23 +1,23 @@
 {
  "files": {
-  "__init__.py": "2c4b4748435664bc0a68225ab318ce2104ade58fce6a198a65869c5c29b242d2",
+  "__init__.py": "8d95de7615fc294a53b85a831f67bc9a3829d3aa247b23b821df159c256d1694",
   "__main__.py": "e08f7fe43ac41bbe60e07f8539a89ce5c235ea8d7adc69e5bb42fd82debb5c32",
   "builder.py": "ec376016966ad32f5b87480fc29d369f0d1f3a051218d098bece9193344155b1",
   "cotton.png": "96703ae09814e92f578afc715bb4873bd5b27b3d1314dd2ee7e619bb0e87e29b",
   "forttimer/__init__.py": "264d31c4db3b31521307eceb58224d5ba1c42af23c88a0e8b99c41e2bf5a8e35",
-  "forttimer/board.py": "9f79afbd5786dbad5d26eeef144005829876f93eb73aefd9e2082c8d51ebc6f1",
+  "forttimer/board.py": "da511cafcb342b8c2e145a3325908b1716bc50881a12e13108f4fc21776fcd56",
   "forttimer/capture.py": "183e0c08c8742760cd3722868449db7e0655a22b9a443bd96715ec227a64b553",
-  "forttimer/data/forts.json": "e1c394cd9451f23f5538258f1d61c55f403af3b067b2df13efcf1b4857b03a11",
+  "forttimer/data/forts.json": "96a33d25bb1a77cc4e88b4bcb579346ff83c7861f10b58b562559dfb31cef4b3",
   "forttimer/data/nodes.json": "92945f5a66b10b4f6d94fcf9deee24bbc26db8e3d264448def2fa95091ed956c",
   "forttimer/ipc.py": "b0ad401e8e6a4107b6a146f0de9013552f4821edded2a76bd0e79a33b22fb4fc",
   "forttimer/layershell.py": "743abea44d63a31179787110c50f92fc6ddde153328f8cdbc09d7767da932a12",
   "forttimer/ocr.py": "9bb8a1b1a8976bd6e7631d19b5ece913f4a1720e20e075d4665fa5c076814b02",
   "forttimer/overlay.py": "deac90fccec821acf2e76f368d8fe814cc0791f761a1d65e21a69f2bdea39f23",
   "forttimer/paths.py": "a0d5ad3b9235fe484f304d6bf0e7277640279cc1f41e70d4540e604e6444ee27",
-  "forttimer/reader.py": "1f2efcd95dfa661dce0a6cfaea75f57dcf1add02947c6373a7fcfd7426a2e793",
-  "forttimer/scanner.py": "af0fbf17e42c8700da19019c6b7b54d55639aaaab251ce8096006bf2f337b20b",
-  "forttimer/settings.py": "7783820021354eea4e733db8013a5bdde0bc57a7cf3b9a5b87a1f344c0b76316",
-  "forttimer/tab.py": "d3b49a714f603d23607fb0a95693825ede9543b8b101b7996aa7572c8e4fb78f",
+  "forttimer/reader.py": "e8510beeb6052b1cf569379e6632513973f2cee180a2d28e7caf72d13d9418be",
+  "forttimer/scanner.py": "4ffa77c65f8b37c67e0cd4771a873f9f3aa66677b49cf4b787c670dd7a09e911",
+  "forttimer/settings.py": "e8d84803b5601be58b120d21fadf84a5288fd88f1825593d0f322109b165c5c3",
+  "forttimer/tab.py": "2e096ea4e0204fef4e36bccc2a632f3f314d958eff71ae897652505f7d892e9c",
   "gui.py": "833b9f6670ada88e70ee05cad37d3544459cddae8a9f591ac889314591ea1842",
   "guildcheck.py": "6587cf23a9b18cb273c4312198939b38dcadcc74cf83f84e0b0cb19f8de7a20e",
   "guildyapper.py": "e815e57fd608ca7c4a5856c6f0226e1427b816f08926e7157c3374cf350d03dd",
@@ -32,5 +32,5 @@
   "roster.py": "30048bf6ffd165df9bbb726d0c7b836133bf17849625cf50e24abec8d7f1bd65",
   "signups.py": "0f4cbbcc3b5b26797ecb2bb2056316b94142afd72b8f8ac20c7d2a2749d45360"
  },
- "sig": "ec4fcae328fb97cf14b9003f316f93370fccc1fe35810f2b61637bf6bd93733f6d47a44488c7bb6f7da6bbe348e1e998b5f7159aff29106f06fb0c7e2a524104"
+ "sig": "bab672cc6d02137047d14ad1f46dda978b2298bf30362d5e9ff5487cd907c02ce99017097aaa2c4224a0ef21e67fd0aec72925101b3aeeab6f01b8295f3e4106"
 }
