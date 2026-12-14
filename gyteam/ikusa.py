@@ -582,6 +582,43 @@ def sparkline(points: list) -> str:
 
 
 # --------------------------------------------------------------------------- post-war report
+W_TOP = {"kd": 0.4, "dmg": 0.4, "ccs": 0.2}
+
+
+def top_performers(a: Analysis, n: int = 3) -> list[PlayerVerdict]:
+    """Pure performance, class ignored: K/D this war + damage, with CCs on top.
+
+    Ikusa logs have no damage or CC, so those are the player's GuildYapper per-war averages. Each stat is
+    ranked among this war's players (0..1) and weighted K/D 40 % · damage 40 % · CC 20 %. Players with
+    fewer than 10 kills+deaths are skipped (a 3/0 isn't a top performance)."""
+    pool = [v for v in a.players if v.pw.kills + v.pw.deaths >= 10] or list(a.players)
+    if not pool:
+        return []
+
+    def kd(v):
+        return v.pw.kills / max(1, v.pw.deaths)
+
+    def stat(v, k):
+        return getattr(v.s.p, k, None) if v.s else None
+
+    vals = {"kd": {id(v): kd(v) for v in pool},
+            "dmg": {id(v): stat(v, "dmg") for v in pool},
+            "ccs": {id(v): stat(v, "ccs") for v in pool}}
+
+    def pct(key, v):
+        x = vals[key][id(v)]
+        xs = [y for y in vals[key].values() if y is not None]
+        if x is None or len(xs) < 2:
+            return 0.0
+        return sum(y < x for y in xs) / (len(xs) - 1)
+
+    return sorted(pool, key=lambda v: (-sum(w * pct(k, v) for k, w in W_TOP.items()), -v.pw.kills))[:n]
+
+
+def _short(x: float) -> str:
+    return f"{x / 1e6:.1f}M" if x >= 1e6 else f"{x / 1e3:.0f}k" if x >= 1e3 else f"{x:.0f}"
+
+
 def report_text(a: Analysis, result: str = "", next_war: str = "", wipes: list[Wipe] | None = None,
                 guild: str = "") -> str:
     """Short Discord summary: result, K/D, top 3, the guild that hurt us most, wipes, next war's slots."""
@@ -596,14 +633,16 @@ def report_text(a: Analysis, result: str = "", next_war: str = "", wipes: list[W
     lines.append(f"📊 Guild K/D: **{w.kills} / {w.deaths}** ({w.kills / max(1, w.deaths):.2f})"
                  + (f" · {len(w.players)} players" if w.players else ""))
     # fighters only (a Shai's score is about not dying, not a "top performer" for the channel)
-    # ranked on this war alone (class + difficulty adjusted), not on their long-term GuildYapper stats
-    fighters = sorted((v for v in a.players if not (v.s and v.s.role == "support")), key=lambda v: -v.war_idx)
-    top = [v for v in fighters if v.pw.kills + v.pw.deaths >= 10][:3] or fighters[:3]
+    top = top_performers(a)
     if top:
         lines.append("⭐ Top performers:")
         for i, v in enumerate(top, 1):
-            cls = f" ({v.s.p.class_spec})" if v.s else ""
-            lines.append(f"  {i}. **{v.pw.family}**{cls} · {v.pw.kills}/{v.pw.deaths}")
+            bits = [f"{v.pw.kills}/{v.pw.deaths} (K/D {v.pw.kills / max(1, v.pw.deaths):.2f})"]
+            if v.s and v.s.p.dmg:
+                bits.append(f"{_short(v.s.p.dmg)} dmg")
+            if v.s and v.s.p.ccs:
+                bits.append(f"{v.s.p.ccs:.0f} CC")
+            lines.append(f"  {i}. **{v.pw.family}** · " + " · ".join(bits))
     if w.guilds:
         g, (k, d) = max(w.guilds.items(), key=lambda kv: (kv[1][1] - kv[1][0], kv[1][1]))
         lines.append(f"💀 Hurt us most: **{g}** · {d} of our deaths (we killed {k} of theirs)")
