@@ -61,7 +61,7 @@ QLabel#chipGood { background: #15281d; border: 1px solid #2f7a4c; border-radius:
 QLabel#chipBad { background: #2e1418; border: 1px solid #8a2a3a; border-radius: 11px; padding: 3px 11px;
                  color: #ff8a8a; font-weight: 700; }
 QLabel#section { font-size: 11pt; font-weight: 700; }
-QFrame#card QLabel { background: transparent; }
+QFrame#card QLabel, QFrame#card QCheckBox { background: transparent; }
 QTextEdit#preview { font-family: "DejaVu Sans Mono", "Consolas", monospace; font-size: 9.5pt; padding: 6px; }
 QLabel#title { font-size: 15pt; font-weight: 700; }
 QFrame#card { background: #1c1517; border: 1px solid #3a2329; border-radius: 8px; }
@@ -1325,8 +1325,9 @@ class Main(QMainWindow):
         b = QPushButton("Open Ikusa log…")
         b.clicked.connect(self.pick_ikusa)
         top.addWidget(b)
-        b = QPushButton("Latest from Downloads")
-        b.setToolTip("Load the newest *.ikusa.json from Downloads")
+        b = QPushButton("Latest log")
+        b.setToolTip("Load the newest *.ikusa.json from Downloads or Documents/ikusa\n"
+                     "(the result CSV with the same date is loaded with it)")
         b.clicked.connect(lambda: self.open_ikusa(ikusa.latest_log()))
         top.addWidget(b)
         b = QPushButton("📋 Copy post-war report")
@@ -1426,14 +1427,40 @@ class Main(QMainWindow):
             self.ik_result.addItem(txt)
         self.ik_result.currentIndexChanged.connect(lambda _: self._render_report())
         cv.addWidget(self.ik_result)
+        self.shai_top = QCheckBox("Shai can be a top performer")
+        self.shai_top.setChecked(bool(self.cfg.get("shai_top", True)))
+        self.shai_top.setToolTip("Only for an exceptional war: support (heals/buffs given) per minute alive at or\n"
+                                 "above the bar, and no more deaths than the guild's median. She then takes\n"
+                                 "the 3rd spot. Needs the Ikusa result CSV.")
+        cv.addWidget(self.shai_top)
+        row = QHBoxLayout()
+        row.addSpacing(22)
+        self.shai_bar = QSpinBox()
+        self.shai_bar.setRange(10, 500)
+        self.shai_bar.setSingleStep(5)
+        self.shai_bar.setValue(int(self.cfg.get("shai_bar_k", ikusa.SHAI_BAR_K)))
+        self.shai_bar.setPrefix("≥ ")
+        self.shai_bar.setSuffix("k support / min alive")
+        row.addWidget(self.shai_bar, 1)
+        cv.addLayout(row)
+        self.shai_info = QLabel()
+        self.shai_info.setObjectName("muted")
+        self.shai_info.setWordWrap(True)
+        cv.addWidget(self.shai_info)
+        for wdg in (self.shai_top, self.shai_bar):
+            (wdg.toggled if wdg is self.shai_top else wdg.valueChanged).connect(lambda _: self._render_report())
         b = QPushButton("📋 Copy to clipboard")
         b.setObjectName("accent")
         b.clicked.connect(self.copy_war_report)
         cv.addWidget(b)
-        note = QLabel("Times are Discord timestamps, so everyone sees them in their own timezone and "
-                      "language. The war is taken to start at 20:00 your time.\n\n"
-                      "Top performers: highest K/D this war (10+ kills/deaths), class ignored.\n\n"
-                      "Next war = the war date and signups in the Team and Signups tabs.")
+        self.csv_info = QLabel()
+        self.csv_info.setWordWrap(True)
+        cv.addWidget(self.csv_info)
+        note = QLabel("Top performers: class ignored, 10+ kills/deaths. With Ikusa's result CSV: K/D 40 % + "
+                      "damage 40 % + CC 20 %; without it: K/D only. The CSV is loaded automatically when it "
+                      "sits next to the log with the same date (e.g. 13.12.2026_nodewar_result.csv).\n\n"
+                      "Times are Discord timestamps: everyone sees their own timezone. The war is taken to "
+                      "start at 20:00 your time.")
         note.setObjectName("muted")
         note.setWordWrap(True)
         cv.addWidget(note)
@@ -1466,8 +1493,19 @@ class Main(QMainWindow):
         pick = self.ik_result.currentIndex()
         result = {0: self._auto_result().text, 1: "Won", 2: "Lost", 3: "Liberated (no winner)", 4: ""}[pick]
         cur = lic.current()
+        self.cfg["shai_top"], self.cfg["shai_bar_k"] = self.shai_top.isChecked(), self.shai_bar.value()
+        self.shai_bar.setEnabled(self.shai_top.isChecked())
+        shais = sorted(((ikusa.shai_rate(s), s) for s in self.war.stats.values() if s.is_shai),
+                       key=lambda t: -t[0])
+        self.shai_info.setText("Shai this war: " + ", ".join(f"{s.name} {r / 1000:.0f}k/min" for r, s in shais)
+                               if shais else "")
+        sp = self.war.stats_path
+        self.csv_info.setText(f"<span style='color:#7fe0a0'>✔ Ikusa stats: {sp.name}</span>" if sp else
+                              "<span style='color:#ffd27f'>⚠ No Ikusa result CSV with this date next to the "
+                              "log: ranking by K/D only</span>")
         return ikusa.report_text(a, result, self._next_war_line(), self.wipes,
-                                 cur.guild if cur else guildcheck.HOME)
+                                 cur.guild if cur else guildcheck.HOME,
+                                 self.shai_bar.value() if self.shai_top.isChecked() else None)
 
     def _render_report(self):
         if hasattr(self, "report_view"):
@@ -1852,6 +1890,7 @@ class Main(QMainWindow):
             (f"{war.minutes:.0f} min", "chip"),
             (f"{len(war.players)} players", "chip"),
             (f"{war.kills} / {war.deaths} · K/D {kd:.2f}", "chipGood" if kd >= 1 else "chipBad"),
+            ("+ stats CSV", "chip") if war.stats else None,
             (auto.text.split(" (")[0], "chipGood" if auto.outcome == "won" else "chipBad") if auto.text else None,
         ])
         self.ik_info.setText(f"  judged with Tier {st.tier} class data")

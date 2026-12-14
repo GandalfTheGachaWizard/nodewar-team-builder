@@ -134,8 +134,15 @@ Data cache: `~/.cache/guildyapper-team-builder/` (Windows: `%LOCALAPPDATA%`). St
 
 ## After the war (War log tab)
 
-- **📋 Copy post-war report**: a short Discord message with the result, guild K/D, top 3 by K/D this war
-  (class ignored, 10+ kills/deaths), K/D against every guild fought, the enemy guild that hurt us most, ball wipes and the next
+- Export both files from Ikusa: the log (`nodewar_2026-12-13.ikusa.json`) and the result CSV
+  (`13.12.2026_nodewar_result.csv`). Keep them in the same folder: opening the log loads the CSV with
+  the same date automatically (the names differ, the dates match). **Latest log** looks in Downloads
+  and Documents/ikusa.
+
+- **📋 Copy post-war report**: a short Discord message with the result, guild K/D, top 3 performers
+  (class ignored, 10+ kills/deaths: K/D 40 % + damage 40 % + CC 20 % from Ikusa's result CSV, or K/D only
+  without it; a Shai can take the 3rd spot for an exceptional war: support per minute alive at or above
+  the bar (default 50k) and no more deaths than the guild median), K/D against every guild fought, the enemy guild that hurt us most, ball wipes and the next
   war's open slots (from the Signups tab). **Result: Auto** reads the fort results that newer Ikusa
   versions log; pick Won / Lost / Liberated by hand when it can't tell. Times are Discord timestamps, so every
   reader sees them in their own timezone (the war is taken to start at 20:00 your time). The

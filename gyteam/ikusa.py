@@ -7,6 +7,7 @@ so class/role come from the roster and the class benchmarks from GuildYapper.
 """
 from __future__ import annotations
 
+import csv
 import hashlib
 import json
 import re
@@ -69,6 +70,9 @@ class War:
     region: str = ""                                  # e.g. "balenos"
     mode: str = ""                                    # "nodewar" / "construction"
     captures: list = field(default_factory=list)      # raw nodewar_fort_captures (newer Ikusa versions)
+    stats: dict = field(default_factory=dict)         # family (casefold) -> CsvStats from Ikusa's result CSV
+    stats_path: Path | None = None
+
 
     @property
     def kills(self) -> int:
@@ -87,12 +91,90 @@ class War:
             return 0.0
 
 
-def latest_log(folder: Path | None = None) -> Path | None:
-    folder = folder or downloads_dir()
+
+@dataclass
+class CsvStats:
+    """One row of Ikusa's '<dd.mm.yyyy>_nodewar_result.csv' export (this war's real numbers)."""
+    name: str
+    cls: str
+    spec: str
+    kills: int
+    deaths: int
+    damage: int
+    cc: int
+    support: int                 # healing / buffs given to allies (Shai)
+    alive_s: int                 # seconds in the war minus seconds dead
+
+    @property
+    def is_shai(self) -> bool:
+        return self.cls.strip().casefold() == "shai"
+
+
+_DATE_PATTERNS = (re.compile(r"(?<!\d)(\d{4})[-._](\d{2})[-._](\d{2})(?!\d)"),     # yyyy-mm-dd
+                  re.compile(r"(?<!\d)(\d{2})[-._](\d{2})[-._](\d{4})(?!\d)"))     # dd-mm-yyyy / dd.mm.yyyy
+
+
+def file_date(name: str) -> date | None:
+    for i, rx in enumerate(_DATE_PATTERNS):
+        m = rx.search(name)
+        if m:
+            a, b, c = (int(x) for x in m.groups())
+            try:
+                return date(a, b, c) if i == 0 else date(c, b, a)
+            except ValueError:
+                continue
+    return None
+
+
+def find_stats_csv(json_path: Path, day: date) -> Path | None:
+    """The Ikusa result CSV next to the log with the same date (names differ, dates match)."""
     try:
-        files = list(folder.glob("*.ikusa.json"))
+        cands = [p for p in json_path.parent.glob("*.csv") if file_date(p.name) == day]
     except OSError:
         return None
+    if not cands:
+        return None
+    # the archive keeps it as <log name>.result.csv; else prefer *nodewar*result*, newest first
+    same = json_path.with_name(json_path.name.replace(".ikusa.json", ".result.csv"))
+    if same in cands:
+        return same
+    if json_path.parent.name == "wars" and json_path.parent.parent == config_dir():
+        return None                          # archive: only the CSV saved with this log
+    return max(cands, key=lambda p: ("result" in p.name.lower(), "nodewar" in p.name.lower(), p.stat().st_mtime))
+
+
+def load_stats_csv(path: Path) -> dict[str, CsvStats]:
+    def i(v):
+        try:
+            return int(float(v or 0))
+        except ValueError:
+            return 0
+    out = {}
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        for r in csv.DictReader(f):
+            name = (r.get("name") or "").strip()
+            if not name:
+                continue
+            out[name.casefold()] = CsvStats(name, r.get("class", ""), r.get("spec", ""), i(r.get("kills")),
+                                            i(r.get("deaths")), i(r.get("damage_dealt")), i(r.get("cc")),
+                                            i(r.get("support")),
+                                            max(0, i(r.get("participation_sec")) - i(r.get("time_dead_sec"))))
+    return out
+
+
+def log_dirs() -> list[Path]:
+    """Where Ikusa exports usually land: Downloads and Documents/ikusa."""
+    home = Path.home()
+    return [downloads_dir(), home / "Documents" / "ikusa", home / "Documents" / "Ikusa"]
+
+
+def latest_log(folder: Path | None = None) -> Path | None:
+    files = []
+    for d in ([folder] if folder else log_dirs()):
+        try:
+            files += list(d.glob("*.ikusa.json"))
+        except OSError:
+            continue
     return max(files, key=lambda p: p.stat().st_mtime) if files else None
 
 
@@ -148,9 +230,16 @@ def load(path: str | Path) -> War:
         date.fromtimestamp(path.stat().st_mtime)
     alliance = (d.get("session_origin") or {}).get("alliance_label", "")
     events.sort(key=lambda e: e.t)
-    return War(path, day, alliance, min(times) if times else "", max(times) if times else "",
-               players, guilds, events, str(d.get("my_region") or ""), str(d.get("war_mode") or ""),
-               list(d.get("nodewar_fort_captures") or []))
+    war = War(path, day, alliance, min(times) if times else "", max(times) if times else "",
+              players, guilds, events, str(d.get("my_region") or ""), str(d.get("war_mode") or ""),
+              list(d.get("nodewar_fort_captures") or []))
+    sp = find_stats_csv(path, day)
+    if sp:
+        try:
+            war.stats, war.stats_path = load_stats_csv(sp), sp
+        except (OSError, ValueError, csv.Error):
+            pass
+    return war
 
 
 def _secs(t: str) -> int | None:
@@ -465,10 +554,15 @@ def archive(war: War) -> Path | None:
     if war.path.parent.resolve() == d.resolve():
         return war.path
     old = next(d.glob(f"*_{h}.ikusa.json"), None)
-    if old:
-        return old
     dst = d / f"{war.day:%Y-%m-%d}_{(war.start or '0').replace(':', '')}_{h}.ikusa.json"
-    shutil.copyfile(war.path, dst)
+    if not old:
+        shutil.copyfile(war.path, dst)
+    else:
+        dst = old
+    if war.stats_path:                       # keep the result CSV with it (stats for the history later)
+        csv_dst = dst.with_name(dst.name.replace(".ikusa.json", ".result.csv"))
+        if not csv_dst.exists():
+            shutil.copyfile(war.stats_path, csv_dst)
     return dst
 
 
@@ -612,11 +706,66 @@ def discord_time(epoch: int | None, style: str = "T", fallback: str = "") -> str
 
 
 # --------------------------------------------------------------------------- post-war report
-def top_performers(a: Analysis, n: int = 3) -> list[PlayerVerdict]:
-    """Pure performance from the Ikusa log, class ignored: highest K/D this war, ties -> more kills.
-    Players with fewer than 10 kills+deaths are skipped (a 3/0 isn't a top performance)."""
-    pool = [v for v in a.players if v.pw.kills + v.pw.deaths >= 10] or list(a.players)
-    return sorted(pool, key=lambda v: (-v.pw.kills / max(1, v.pw.deaths), -v.pw.kills))[:n]
+W_TOP = {"kd": 0.4, "dmg": 0.4, "cc": 0.2}
+SHAI_BAR_K = 50          # default: Shai support per minute alive (thousands) that counts as exceptional
+
+
+def _is_shai(v: PlayerVerdict, war: War) -> bool:
+    st = war.stats.get(v.pw.family.casefold())
+    if st:
+        return st.is_shai
+    return bool(v.s and v.s.p.cls.strip().casefold() == "shai")
+
+
+def shai_rate(st: CsvStats) -> float:
+    """Support (heals/buffs given) per minute alive."""
+    return st.support / max(60, st.alive_s) * 60
+
+
+def top_performers(a: Analysis, n: int = 3, shai_bar_k: float | None = None) -> list[PlayerVerdict]:
+    """This war's best, class ignored. With Ikusa's result CSV: K/D 40 % + damage 40 % + CC 20 %, each
+    ranked among this war's fighters. Without it: highest K/D. Players with fewer than 10 kills+deaths
+    are skipped. Shai are not ranked by combat; with `shai_bar_k` set, a Shai gets a top spot only for an
+    exceptional war: support >= shai_bar_k thousand per minute alive and no more deaths than the
+    guild's median."""
+    war = a.war
+    fighters = [v for v in a.players if not _is_shai(v, war)]
+    pool = [v for v in fighters if v.pw.kills + v.pw.deaths >= 10] or fighters
+    if not pool:
+        return []
+    if war.stats:
+        def stat(v, k):
+            st = war.stats.get(v.pw.family.casefold())
+            if k == "kd":
+                return v.pw.kills / max(1, v.pw.deaths)
+            return (st.damage if k == "dmg" else st.cc) if st else None
+
+        vals = {k: {id(v): stat(v, k) for v in pool} for k in W_TOP}
+
+        def pct(k, v):
+            x = vals[k][id(v)]
+            xs = [y for y in vals[k].values() if y is not None]
+            return 0.0 if x is None or len(xs) < 2 else sum(y < x for y in xs) / (len(xs) - 1)
+
+        ranked = sorted(pool, key=lambda v: (-sum(w * pct(k, v) for k, w in W_TOP.items()), -v.pw.kills))
+    else:
+        ranked = sorted(pool, key=lambda v: (-v.pw.kills / max(1, v.pw.deaths), -v.pw.kills))
+    top = ranked[:n]
+    if shai_bar_k and war.stats:
+        med = statistics.median(v.pw.deaths for v in a.players) if a.players else 0
+        best = None
+        for v in a.players:
+            st = war.stats.get(v.pw.family.casefold())
+            if st and st.is_shai and shai_rate(st) >= shai_bar_k * 1000 and v.pw.deaths <= med:
+                if best is None or shai_rate(st) > best[0]:
+                    best = (shai_rate(st), v)
+        if best:
+            top = ranked[:n - 1] + [best[1]]    # an exceptional Shai takes the last top spot
+    return top
+
+
+def _short(x: float) -> str:
+    return f"{x / 1e6:.2f}M" if x >= 1e6 else f"{x / 1e3:.0f}k" if x >= 1e3 else f"{x:.0f}"
 
 
 def _kd_txt(k: int, d: int) -> str:
@@ -624,7 +773,7 @@ def _kd_txt(k: int, d: int) -> str:
 
 
 def report_text(a: Analysis, result: str = "", next_war: str = "", wipes: list[Wipe] | None = None,
-                guild: str = "") -> str:
+                guild: str = "", shai_bar_k: float | None = None) -> str:
     """Discord summary (markdown + :shortcodes:): result, K/D, top 3, K/D per enemy guild, wipes, next war.
     Times go in `code` so Discord doesn't turn "21:14:20" into an emoji."""
     w = a.war
@@ -640,12 +789,18 @@ def report_text(a: Analysis, result: str = "", next_war: str = "", wipes: list[W
         lines.append(f"{icon} Result: **{main}**" + (f" (*{extra}*)" if extra else ""))
     lines.append(f":bar_chart: Guild K/D:  **{w.kills} / {w.deaths} ({_kd_txt(w.kills, w.deaths)})"
                  + (f" · {len(w.players)} players" if w.players else "") + "**")
-    top = top_performers(a)
+    top = top_performers(a, shai_bar_k=shai_bar_k)
     if top:
         lines += ["", ":star: Top performers:", ""]
         for i, v in enumerate(top, 1):
-            lines.append(f"{i}. **{v.pw.family}** · *{v.pw.kills}/{v.pw.deaths}* "
-                         f"(K/D **{_kd_txt(v.pw.kills, v.pw.deaths)}**)")
+            line = f"{i}. **{v.pw.family}** · *{v.pw.kills}/{v.pw.deaths}* (K/D **{_kd_txt(v.pw.kills, v.pw.deaths)}**)"
+            st = w.stats.get(v.pw.family.casefold())
+            if st and st.is_shai:
+                line = (f"{i}. **{v.pw.family}** (Shai) · *{v.pw.kills}/{v.pw.deaths}* · "
+                        f"`{_short(st.support)} support` · `{_short(shai_rate(st))}/min`")
+            elif st:
+                line += f" · `{_short(st.damage)} dmg` · `{st.cc} CC`"
+            lines.append(line)
     if w.guilds:
         lines.append("")
         g, (k, d) = max(w.guilds.items(), key=lambda kv: (kv[1][1] - kv[1][0], kv[1][1]))
