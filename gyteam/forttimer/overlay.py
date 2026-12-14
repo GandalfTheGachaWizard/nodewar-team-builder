@@ -17,8 +17,8 @@ from pathlib import Path
 
 from PyQt6.QtCore import QSocketNotifier, Qt, QTimer
 from PyQt6.QtGui import QFont, QPixmap
-from PyQt6.QtWidgets import (QApplication, QHBoxLayout, QLabel, QMenu, QPushButton, QSizePolicy, QVBoxLayout,
-                             QWidget)
+from PyQt6.QtWidgets import (QApplication, QHBoxLayout, QLabel, QMenu, QProgressBar, QPushButton, QSizePolicy,
+                             QVBoxLayout, QWidget)
 
 from . import board as B
 from . import ipc, layershell
@@ -51,6 +51,11 @@ QPushButton#scan:hover {{ background: #b0122f; }}
 QMenu {{ background: #191315; color: #f2eded; border: 1px solid #8a0020; }}
 QMenu::item:selected {{ background: #5c0016; }}
 QToolTip {{ background: #191315; color: #f2eded; border: 1px solid #8a0020; }}
+QLabel#hold {{ background: #f0b54a; color: #1a1208; font-weight: 800; border-radius: 4px; padding: 4px 8px; }}
+QLabel#go {{ background: #2f9e5a; color: #ffffff; font-weight: 800; border-radius: 4px; padding: 4px 8px; }}
+QLabel#fail {{ background: #a3263b; color: #ffffff; font-weight: 800; border-radius: 4px; padding: 4px 8px; }}
+QProgressBar {{ background: #2a1a1f; border: none; border-radius: 3px; max-height: 6px; min-height: 6px; }}
+QProgressBar::chunk {{ background: #2f9e5a; border-radius: 3px; }}
 """
 _PLAIN = {"#8a0020": "#2f6fd0", "#ff4d6d": "#7fb0ff", "#c21a3f": "#5a9bff", "#2a1a1f": "#26303d",
           "#5c0016": "#1f4a8f", "#b0122f": "#4b8bf0", "#191315": "#1a1e25", "#b5a5a9": "#a9b0bd",
@@ -165,6 +170,15 @@ class Overlay(QWidget):
         body = QVBoxLayout()
         body.setContentsMargins(10, 0, 10, 0)
         body.setSpacing(3)
+        self.phase = QLabel()              # scan banner: HOLD STILL / you can move / result
+        self.phase.setWordWrap(True)
+        self.phase.setMaximumWidth(420)
+        self.phase.setVisible(False)
+        body.addWidget(self.phase)
+        self.pbar = QProgressBar()
+        self.pbar.setTextVisible(False)
+        self.pbar.setVisible(False)
+        body.addWidget(self.pbar)
         self.table = QLabel()
         self.table.setTextFormat(Qt.TextFormat.RichText)
         self.table.setToolTip(LEGEND)
@@ -310,6 +324,36 @@ class Overlay(QWidget):
         if msg:
             QTimer.singleShot(10000, lambda: self.set_message("") if self.msg == msg else None)
 
+    # ---------------------------------------------------------- scan banner
+    def set_phase(self, kind: str, text: str = "", frac: float | None = None):
+        """kind: hold (amber, don't move) | go (green, you can move; frac = read progress) | done | fail | ''."""
+        self._phase_gen = getattr(self, "_phase_gen", 0) + 1
+        if not kind:
+            self.phase.setVisible(False)
+            self.pbar.setVisible(False)
+            self._fit()
+            return
+        name = {"hold": "hold", "go": "go", "done": "go", "fail": "fail"}[kind]
+        self.phase.setObjectName(name)
+        self.phase.style().unpolish(self.phase)
+        self.phase.style().polish(self.phase)
+        self.phase.setText(text or {"hold": "✋ HOLD STILL · capturing the map",
+                                    "go": "✓ YOU CAN MOVE · reading forts…"}.get(kind, ""))
+        self.phase.setVisible(True)
+        if kind == "hold":
+            self.pbar.setRange(0, 0)             # busy
+            self.pbar.setVisible(True)
+        elif kind == "go":
+            self.pbar.setRange(0, 100)
+            self.pbar.setValue(int(100 * (frac or 0)))
+            self.pbar.setVisible(True)
+        else:
+            self.pbar.setVisible(False)
+            gen = self._phase_gen
+            QTimer.singleShot(4000 if kind == "done" else 8000,
+                              lambda: self.set_phase("") if self._phase_gen == gen else None)
+        self._fit()
+
     # ---------------------------------------------------------- control
     def hide_for_capture(self):
         if self.isVisible():
@@ -359,6 +403,12 @@ class Overlay(QWidget):
             self.refresh()
         elif cmd.startswith("msg "):
             self.set_message(cmd[4:])
+        elif cmd.startswith("phase"):             # phase <kind> [<frac>] [| text]
+            head, _, text = cmd.partition("|")
+            parts = head.split()
+            kind = parts[1] if len(parts) > 1 else ""
+            frac = float(parts[2]) if len(parts) > 2 else None
+            self.set_phase(kind, text.strip(), frac)
         elif cmd == "quit":
             QTimer.singleShot(0, QApplication.quit)
         else:

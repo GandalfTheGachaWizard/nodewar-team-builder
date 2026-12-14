@@ -16,8 +16,8 @@ from PyQt6.QtCore import QObject, QProcess, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QAction, QBrush, QColor, QFont
 from PyQt6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QFileDialog, QGridLayout,
                              QGroupBox, QHBoxLayout, QHeaderView, QInputDialog, QLabel, QMenu, QMessageBox,
-                             QPushButton, QSlider, QSpinBox, QTableWidget, QTableWidgetItem, QVBoxLayout,
-                             QWidget)
+                             QProgressBar, QPushButton, QSlider, QSpinBox, QTableWidget, QTableWidgetItem,
+                             QVBoxLayout, QWidget)
 
 from . import board as B
 from . import ipc, scanner
@@ -54,7 +54,13 @@ def overlay_command() -> tuple[str, list[str]]:
 
 class _Bridge(QObject):
     captured = pyqtSignal()
+    moving = pyqtSignal()
+    progress = pyqtSignal(float)
     done = pyqtSignal(object, str)
+
+
+PHASE_CSS = {"hold": "background:#f0b54a;color:#1a1208;", "go": "background:#2f9e5a;color:#ffffff;",
+             "fail": "background:#a3263b;color:#ffffff;"}
 
 
 class FortTab(QWidget):
@@ -96,6 +102,22 @@ class FortTab(QWidget):
         b.clicked.connect(lambda: self.clear(confirm=True))
         top.addWidget(b)
         lay.addLayout(top)
+
+        # scan banner: amber "hold still" while the map is captured, green "you can move" while reading
+        self.phase = QLabel()
+        self.phase.setVisible(False)
+        self.phase.setMaximumWidth(560)
+        lay.addWidget(self.phase)
+        self.pbar = QProgressBar()
+        self.pbar.setTextVisible(False)
+        self.pbar.setFixedHeight(8)
+        self.pbar.setMaximumWidth(560)
+        self.pbar.setStyleSheet("QProgressBar{background:#2a2a30;border:none;border-radius:4px}"
+                                "QProgressBar::chunk{background:#2f9e5a;border-radius:4px}")
+        self.pbar.setVisible(False)
+        lay.addWidget(self.pbar)
+        self._phase_gen = 0
+        self._sent_frac = -1.0
 
         self.empty_hint = QLabel("No forts yet. Open the world map (M) on the Node War area and click Scan game.")
         self.empty_hint.setObjectName("muted")
@@ -178,6 +200,8 @@ class FortTab(QWidget):
         self.load_controls()
         self.bridge = _Bridge()
         self.bridge.captured.connect(self._after_capture)
+        self.bridge.moving.connect(lambda: self._phase("hold", "✋ HOLD STILL · map still moving"))
+        self.bridge.progress.connect(self._on_progress)
         self.bridge.done.connect(self._scan_done)
         self.server = ipc.make_server(self, "app", self._on_command)
         self.tick = QTimer(self)
@@ -295,24 +319,65 @@ class FortTab(QWidget):
         return "ok"
 
     # ---------------------------------------------------------- scanning
+    # ---------------------------------------------------------- scan banner
+    def _phase(self, kind: str, text: str = "", frac: float | None = None):
+        """Tab + overlay banner. hold = don't move the map; go = captured, reading (frac); done / fail."""
+        self._phase_gen += 1
+        if not kind:
+            self.phase.setVisible(False)
+            self.pbar.setVisible(False)
+            self._send("phase")
+            return
+        css = PHASE_CSS["fail" if kind == "fail" else "hold" if kind == "hold" else "go"]
+        self.phase.setStyleSheet(css + "font-weight:800;font-size:11pt;border-radius:5px;padding:6px 10px;")
+        self.phase.setText(text)
+        self.phase.setVisible(True)
+        if kind == "hold":
+            self.pbar.setRange(0, 0)
+            self.pbar.setVisible(True)
+        elif kind == "go":
+            self.pbar.setRange(0, 100)
+            self.pbar.setValue(int(100 * (frac or 0)))
+            self.pbar.setVisible(True)
+        else:
+            self.pbar.setVisible(False)
+            gen = self._phase_gen
+            QTimer.singleShot(5000 if kind == "done" else 10000,
+                              lambda: self._phase("") if self._phase_gen == gen else None)
+        self._send(f"phase {kind}" + (f" {frac:.2f}" if frac is not None else "") + f" | {text}")
+
+    def _on_progress(self, f: float):
+        if f - self._sent_frac >= 0.05 or f >= 1:     # don't flood the overlay
+            self._sent_frac = f
+            self._phase("go", "✓ YOU CAN MOVE · reading forts…", f)
+
     def scan_game(self):
         if self.busy:
             return
-        self._busy(True, "scanning…")
+        self._busy(True, "")
         overlay_on = self.ov is not None or self.proc is not None
-        self._send("hide")             # keep the overlay out of the screenshot
-        QTimer.singleShot(250 if overlay_on else 0,
-                          lambda: threading.Thread(target=self._worker, daemon=True).start())
+        self._sent_frac = -1.0
+        self._phase("hold", "✋ HOLD STILL · capturing the map")
+        if overlay_on:
+            # show the banner a moment, then hide the overlay for the screenshot
+            QTimer.singleShot(450, lambda: self._send("hide"))
+            QTimer.singleShot(650, lambda: threading.Thread(target=self._worker, daemon=True).start())
+        else:
+            threading.Thread(target=self._worker, daemon=True).start()
 
     def _worker(self):
-        from .capture import capture_game, window_overlaps_game
+        from .capture import capture_still, window_overlaps_game
         from .reader import read_frame
         try:
-            img, desc, t_cap = capture_game()
+            img, desc, t_cap, settled = capture_still(on_moving=self.bridge.moving.emit)
             self.bridge.captured.emit()
             t1 = time.time()
-            res = read_frame(img, scanner.tier_group())
+            res = read_frame(img, scanner.tier_group(), progress=self.bridge.progress.emit)
             out = scanner.Outcome(res, t_cap, time.time() - t1, desc)
+            if not settled:
+                out.notes.append("the map kept moving during the capture, so some names may be missing: "
+                                 "scan again and don't touch the map until the banner turns green")
+            scanner.keep_scan(img, res, t_cap)
             try:
                 if window_overlaps_game():
                     out.notes.append("warning: the app window covers part of the game and was in the "
@@ -345,6 +410,10 @@ class FortTab(QWidget):
 
     def _after_capture(self):
         self._send("show")
+        self._phase("go", "✓ YOU CAN MOVE · reading forts…", 0.0)
+        if not (self.ov is not None or self.proc is not None):
+            from .capture import notify
+            notify("Fort timers", "Map captured: you can move")
 
     def _scan_done(self, b, msg):
         if b is not None:
@@ -355,8 +424,14 @@ class FortTab(QWidget):
             # only problems are worth showing; a good scan just updates the list
             notes = msg.split("\n")[1:] + ([first] if first.startswith("no fort") else [])
             msg = "\n".join(notes)
+            n = first.split(" fort")[0] if " fort(s)" in first else "0"
+            t = first.split(", ")[1].split(" timer")[0] if " timer(s)" in first else "0"
+            self._phase("done" if n != "0" else "fail",
+                        f"✓ Done · {n} fort(s), {t} timer(s) read" if n != "0" else
+                        "No forts found · open the map (M) on the war area and zoom in")
         else:
             self._send("msg " + msg)
+            self._phase("fail", "✗ Scan failed · see the message below")
         self._busy(False, msg)
 
     def _busy(self, on: bool, msg: str):

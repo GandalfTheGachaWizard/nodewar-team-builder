@@ -168,6 +168,38 @@ def capture_game() -> tuple[np.ndarray, str, float]:
     return img, f"{win.get('title', '?')} {w}x{h}", (t0 + t1) / 2
 
 
+STILL_FRACTION = 0.004     # share of pixels that may change between two grabs and still count as "map still"
+
+
+def moved(a: np.ndarray, b: np.ndarray) -> float:
+    """Share of pixels that changed between two frames (downscaled grey, small changes ignored)."""
+    if a.shape != b.shape:
+        return 1.0
+    w = 480
+    h = max(1, int(a.shape[0] * w / a.shape[1]))
+    ga = cv2.resize(cv2.cvtColor(a, cv2.COLOR_BGR2GRAY), (w, h), interpolation=cv2.INTER_AREA)
+    gb = cv2.resize(cv2.cvtColor(b, cv2.COLOR_BGR2GRAY), (w, h), interpolation=cv2.INTER_AREA)
+    return float((cv2.absdiff(ga, gb) > 24).mean())
+
+
+def capture_still(on_moving=None, max_s: float = 4.0, gap: float = 0.12):
+    """Grab until two frames in a row match, so a map that is still panning, zooming or fading its
+    labels in is never read. -> (image, description, capture time, settled). on_moving() is called
+    each time the map was still moving."""
+    img, desc, t = capture_game()
+    t0 = time.time()
+    while True:
+        time.sleep(gap)
+        img2, desc, t2 = capture_game()
+        if moved(img, img2) <= STILL_FRACTION:
+            return img2, desc, t2, True
+        if on_moving:
+            on_moving()
+        img, t = img2, t2
+        if time.time() - t0 > max_s:
+            return img2, desc, t2, False
+
+
 def window_overlaps_game(app_class: str = APP_CLASS) -> bool:
     """True when our app window is visible on top of a non-fullscreen game window (Hyprland only)."""
     if IS_WIN:

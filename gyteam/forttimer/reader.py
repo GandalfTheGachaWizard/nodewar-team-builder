@@ -496,8 +496,10 @@ def read_status(img: np.ndarray, lines: list[Line], territories, aliases: dict |
 
 
 # ------------------------------------------------------------------ main
-def read_frame(img: np.ndarray, group: str | None = None) -> ScanResult:
-    """group = the tier's territory group ("Calpheon/Ulukita" for T2); None = work it out from the labels."""
+def read_frame(img: np.ndarray, group: str | None = None, progress=None) -> ScanResult:
+    """group = the tier's territory group ("Valencia/Edania" for T2); None = work it out from the labels.
+    progress(fraction 0..1) is called as the read goes on (for a progress bar)."""
+    prog = progress or (lambda _f: None)
     H, W = img.shape[:2]
     res = ScanResult(W, H)
     nodes = load_nodes()
@@ -506,6 +508,7 @@ def read_frame(img: np.ndarray, group: str | None = None) -> ScanResult:
 
     hits, lines = find_landmarks(img, nodes)
     res.landmarks = [(n, int(x), int(y)) for n, x, y in hits]
+    prog(0.25)
     res.transform = fit_transform(hits, nodes, tol_px=40 * H / 1440)
     if res.transform:
         remember_scale(res.transform, W, H)
@@ -527,10 +530,14 @@ def read_frame(img: np.ndarray, group: str | None = None) -> ScanResult:
     # tesseract runs as subprocesses, so threads parallelise the per-fort reads
     with ThreadPoolExecutor(max_workers=8) as ex:
         fut_status = ex.submit(read_status, img, lines, territories, fdata.get("aliases", {}))
-        for f in ex.map(_one, find_fort_labels(img)):
+        boxes = find_fort_labels(img)
+        prog(0.3)
+        for i, f in enumerate(ex.map(_one, boxes), 1):
             if f is not None:
                 res.forts.append(f)
+            prog(0.3 + 0.65 * i / len(boxes))
         res.status = fut_status.result()
+    prog(1.0)
 
     # the tier's territory group: chosen, else the one most fort labels name. Forts whose label
     # group was garbled get it too, so a T2 fort is never matched to a T1 site (or the other way).

@@ -121,6 +121,9 @@ Data cache: `~/.cache/guildyapper-team-builder/` (Windows: `%LOCALAPPDATA%`). St
   (`[Guild]'s [Balenos Node Fort]`) and their timers show, then **⌖ Scan game**. Every timer on screen is
   read once and counted down; scan again after panning to add more forts or to refresh. **Clear** at the
   start of a war. Forts whose timer shows **?**, couldn't be read, or sites with no fort are listed too.
+- While scanning, a banner in the tab and the overlay shows when to keep still: amber **✋ HOLD STILL**
+  while the map is captured (the overlay hides for that moment; the app waits until the map has stopped
+  panning/zooming), then green **✓ YOU CAN MOVE** with a progress bar while the forts are read.
 - The last 20 scans (screenshot + what was read) are kept in the fort timer's `scans` folder in the app's
   config folder, so a bad read can be checked afterwards. They stay on your computer.
 - Timing: each end time = the moment of the screenshot + the timer read, so OCR time is already
