@@ -582,74 +582,53 @@ def sparkline(points: list) -> str:
 
 
 # --------------------------------------------------------------------------- post-war report
-W_TOP = {"kd": 0.4, "dmg": 0.4, "ccs": 0.2}
-
-
 def top_performers(a: Analysis, n: int = 3) -> list[PlayerVerdict]:
-    """Pure performance, class ignored: K/D this war + damage, with CCs on top.
-
-    Ikusa logs have no damage or CC, so those are the player's GuildYapper per-war averages. Each stat is
-    ranked among this war's players (0..1) and weighted K/D 40 % · damage 40 % · CC 20 %. Players with
-    fewer than 10 kills+deaths are skipped (a 3/0 isn't a top performance)."""
+    """Pure performance from the Ikusa log, class ignored: highest K/D this war, ties -> more kills.
+    Players with fewer than 10 kills+deaths are skipped (a 3/0 isn't a top performance)."""
     pool = [v for v in a.players if v.pw.kills + v.pw.deaths >= 10] or list(a.players)
-    if not pool:
-        return []
-
-    def kd(v):
-        return v.pw.kills / max(1, v.pw.deaths)
-
-    def stat(v, k):
-        return getattr(v.s.p, k, None) if v.s else None
-
-    vals = {"kd": {id(v): kd(v) for v in pool},
-            "dmg": {id(v): stat(v, "dmg") for v in pool},
-            "ccs": {id(v): stat(v, "ccs") for v in pool}}
-
-    def pct(key, v):
-        x = vals[key][id(v)]
-        xs = [y for y in vals[key].values() if y is not None]
-        if x is None or len(xs) < 2:
-            return 0.0
-        return sum(y < x for y in xs) / (len(xs) - 1)
-
-    return sorted(pool, key=lambda v: (-sum(w * pct(k, v) for k, w in W_TOP.items()), -v.pw.kills))[:n]
+    return sorted(pool, key=lambda v: (-v.pw.kills / max(1, v.pw.deaths), -v.pw.kills))[:n]
 
 
-def _short(x: float) -> str:
-    return f"{x / 1e6:.1f}M" if x >= 1e6 else f"{x / 1e3:.0f}k" if x >= 1e3 else f"{x:.0f}"
+def _kd_txt(k: int, d: int) -> str:
+    return f"{k / max(1, d):.2f}"
 
 
 def report_text(a: Analysis, result: str = "", next_war: str = "", wipes: list[Wipe] | None = None,
                 guild: str = "") -> str:
-    """Short Discord summary: result, K/D, top 3, the guild that hurt us most, wipes, next war's slots."""
+    """Discord summary (markdown + :shortcodes:): result, K/D, top 3, K/D per enemy guild, wipes, next war.
+    Times go in `code` so Discord doesn't turn "21:14:20" into an emoji."""
     w = a.war
-    title = f"**{guild or w.alliance or 'Node war'} · Node War report · {w.day:%a %d %b}"
+    title = f"**{guild or w.alliance or 'Node war'}** · *Node War report* · {w.day:%a %d %b}"
     if w.region:
-        title += f" · {w.region.replace('_', ' ').title()}"
-    lines = [title + "**"]
+        title += f" · **{w.region.replace('_', ' ').title()}**"
+    lines = [title, ""]
     if result:
-        icon = "🏆" if result.lower().startswith("won") else "🛡" if result.lower().startswith("lib") else "⚔"
-        lines.append(f"{icon} Result: **{result}**")
-    lines.append(f"📊 Guild K/D: **{w.kills} / {w.deaths}** ({w.kills / max(1, w.deaths):.2f})"
-                 + (f" · {len(w.players)} players" if w.players else ""))
-    # fighters only (a Shai's score is about not dying, not a "top performer" for the channel)
+        low = result.lower()
+        icon = ":trophy:" if low.startswith("won") else ":shield:" if low.startswith("lib") else "⚔"
+        m = re.match(r"(.*?)\s*\((.*)\)\s*$", result)
+        main, extra = (m.group(1), m.group(2)) if m else (result, "")
+        lines.append(f"{icon} Result: **{main}**" + (f" (*{extra}*)" if extra else ""))
+    lines.append(f":bar_chart: Guild K/D:  **{w.kills} / {w.deaths} ({_kd_txt(w.kills, w.deaths)})"
+                 + (f" · {len(w.players)} players" if w.players else "") + "**")
     top = top_performers(a)
     if top:
-        lines.append("⭐ Top performers:")
+        lines += ["", ":star: Top performers:", ""]
         for i, v in enumerate(top, 1):
-            bits = [f"{v.pw.kills}/{v.pw.deaths} (K/D {v.pw.kills / max(1, v.pw.deaths):.2f})"]
-            if v.s and v.s.p.dmg:
-                bits.append(f"{_short(v.s.p.dmg)} dmg")
-            if v.s and v.s.p.ccs:
-                bits.append(f"{v.s.p.ccs:.0f} CC")
-            lines.append(f"  {i}. **{v.pw.family}** · " + " · ".join(bits))
+            lines.append(f"{i}. **{v.pw.family}** · *{v.pw.kills}/{v.pw.deaths}* "
+                         f"(K/D **{_kd_txt(v.pw.kills, v.pw.deaths)}**)")
     if w.guilds:
+        lines.append("")
         g, (k, d) = max(w.guilds.items(), key=lambda kv: (kv[1][1] - kv[1][0], kv[1][1]))
-        lines.append(f"💀 Hurt us most: **{g}** · {d} of our deaths (we killed {k} of theirs)")
+        lines.append(f":skull: **Hurt us most**: **{g}** · __{d}__ of our deaths (we killed {k} of theirs)")
+        lines.append(":crossed_swords: **K/D per guild**:")
+        for g, (k, d) in sorted(w.guilds.items(), key=lambda kv: -(kv[1][0] + kv[1][1])):
+            mark = ":green_circle:" if k >= d else ":red_circle:"
+            lines.append(f"{mark} **{g}** · *{k}/{d}* (K/D **{_kd_txt(k, d)}**)")
+        lines.append("")
     if wipes:
         worst = max(wipes, key=lambda x: x.size)
-        lines.append(f"🌀 Ball wipes: {len(wipes)} · worst at {worst.clock}, {worst.size} down in "
-                     f"{max(1, worst.end - worst.deaths[0].t)} s" + (f" ({worst.where})" if worst.where else ""))
+        lines.append(f":cyclone: **Ball wipes**: *{len(wipes)}* · worst at `{worst.clock}`, {worst.size} down in "
+                     f"{max(1, worst.end - worst.deaths[0].t)} s" + (f" (*{worst.where}*)" if worst.where else ""))
     if next_war:
-        lines.append(f"📅 {next_war}")
-    return "\n".join(lines)
+        lines.append(f":date: ***{next_war}***")
+    return "\n".join(lines).rstrip()

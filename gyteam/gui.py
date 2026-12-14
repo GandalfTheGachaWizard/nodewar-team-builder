@@ -1243,7 +1243,7 @@ class Main(QMainWindow):
         rep.addWidget(self.ik_result)
         b = QPushButton("📋 Copy post-war report")
         b.setObjectName("accent")
-        b.setToolTip("Short Discord summary: result, guild K/D, top 3, the enemy guild that hurt us most,\n"
+        b.setToolTip("Short Discord summary: result, guild K/D, top 3 by K/D, K/D per enemy guild,\n"
                      "ball wipes and the next war's open slots. Paste it into your war channel.")
         b.clicked.connect(self.copy_war_report)
         rep.addWidget(b)
@@ -1551,7 +1551,7 @@ class Main(QMainWindow):
             return f"{head}: {st.size} slots, sign up!"
         signed = sum(1 for v in status.values() if v == su.SIGNED)
         open_ = max(0, st.size - signed)
-        return (f"{head}: **{open_} open slots** ({signed}/{st.size} signed up)" if open_ else
+        return (f"{head}: {open_} open slots ({signed}/{st.size} signed up)" if open_ else
                 f"{head}: full ({signed}/{st.size} signed up), sign up for the bench!")
 
     def copy_war_report(self):
