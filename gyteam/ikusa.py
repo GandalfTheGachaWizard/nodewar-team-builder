@@ -104,6 +104,7 @@ class CsvStats:
     cc: int
     support: int                 # healing / buffs given to allies (Shai)
     alive_s: int                 # seconds in the war minus seconds dead
+    dead_s: int = 0
 
     @property
     def is_shai(self) -> bool:
@@ -158,7 +159,8 @@ def load_stats_csv(path: Path) -> dict[str, CsvStats]:
             out[name.casefold()] = CsvStats(name, r.get("class", ""), r.get("spec", ""), i(r.get("kills")),
                                             i(r.get("deaths")), i(r.get("damage_dealt")), i(r.get("cc")),
                                             i(r.get("support")),
-                                            max(0, i(r.get("participation_sec")) - i(r.get("time_dead_sec"))))
+                                            max(0, i(r.get("participation_sec")) - i(r.get("time_dead_sec"))),
+                                            i(r.get("time_dead_sec")))
     return out
 
 
@@ -242,6 +244,10 @@ def load(path: str | Path) -> War:
     return war
 
 
+def _part_s(c) -> int:
+    return c.alive_s + c.dead_s
+
+
 def _secs(t: str) -> int | None:
     m = re.fullmatch(r"(\d{1,2}):(\d{2}):(\d{2})", t or "")
     return int(m.group(1)) * 3600 + int(m.group(2)) * 60 + int(m.group(3)) if m else None
@@ -294,6 +300,11 @@ def _class_kd(s: Scored | None, fallback: float) -> float:
 def analyse(war: War, scored: list[Scored], meta: MetaModel, st: Settings, recruit: bool = True) -> Analysis:
     """Judge each player against the GuildYapper average for their own class/spec.
 
+    With Ikusa's result CSV (damage / CC / support this war) the war part uses those real numbers:
+      attackers  45 % damage + 35 % K/D + 20 % CC     Shai/support  60 % support + 25 % K/D + 15 % CC
+    each as a ratio to the class average per war (scaled down for players who were in only part of the war),
+    and score = 85 % this war + 15 % GuildYapper stats. Without the CSV it works as below.
+
     war index  = (war K/D / class-average K/D) / war difficulty, where difficulty = team K/D this war
                  / the K/D the classes that showed up normally get (so a lost war doesn't make
                  everyone 'bad'). Shai have a very low class K/D, so this mostly measures deaths.
@@ -309,18 +320,62 @@ def analyse(war: War, scored: list[Scored], meta: MetaModel, st: Settings, recru
     expected = statistics.mean(_class_kd(s, med_kd) for s in present) if present else med_kd
     difficulty = max(0.2, team_kd / expected) if expected else 1.0
 
+    # Ikusa result CSV: this war's real damage / CC / support, compared with the class average per war
+    full_s = max((c.alive_s for c in war.stats.values()), default=0) if war.stats else 0
+    full_s = max(full_s, max((_part_s(c) for c in war.stats.values()), default=0))
+
+    def role_median(key: str, support: bool) -> float:
+        xs = [getattr(c, key) for c in war.stats.values() if c.is_shai == support and getattr(c, key) > 0]
+        return statistics.median(xs) if xs else 0.0
+
     verdicts = []
     for pw in war.players.values():
         s = by_name.get(pw.family.lower())
-        ckd = _class_kd(s, med_kd)
+        cs = war.stats.get(pw.family.casefold())
+        cm = (meta.lookup(cs.cls, cs.spec) if cs and meta.ok else None) or (s.meta if s else None)
+        ckd = cm.per_war["kd"] if cm and cm.per_war.get("kd") else _class_kd(s, med_kd)
         own_kd = (pw.kills + 1) / (pw.deaths + 1)
         war_idx = min(2.5, own_kd / ckd / difficulty)
         fights = pw.kills + pw.deaths
         conf = min(1.0, fights / 15)                     # few fights -> pulled toward average
         war_idx = 1 + conf * (war_idx - 1)
-        cls = s.p.class_spec if s else "unknown class"
+        cls = f"{cs.cls} ({cs.spec})" if cs else s.p.class_spec if s else "unknown class"
         why = [f"war K/D {pw.kd:.2f} ({pw.kills}/{pw.deaths}) vs {cls} avg {ckd:.2f}"]
-        if s and s.p.wars > 0:
+        if cs:
+            support = cs.is_shai or bool(cm and cm.role == "support")
+            frac = min(1.0, max(0.3, _part_s(cs) / full_s)) if full_s else 1.0   # joined late / left early
+
+            def idx(val, key, attr):
+                ref = (cm.per_war.get(key) if cm else None) or role_median(attr, support)
+                return (min(2.5, val / (ref * frac)), ref) if ref else (1.0, 0)
+
+            d_i, d_ref = idx(cs.damage, "damage", "damage")
+            c_i, c_ref = idx(cs.cc, "ccs", "cc")
+            h_i, h_ref = idx(cs.support, "allyHeal", "support")
+            if support:
+                combined = 0.60 * h_i + 0.25 * war_idx + 0.15 * c_i
+                parts = [f"support {_short(cs.support)} = {h_i * 100:.0f}% of class avg {_short(h_ref)}",
+                         f"CC {cs.cc} = {c_i * 100:.0f}%", f"K/D part {war_idx * 100:.0f}%"]
+            else:
+                combined = 0.45 * d_i + 0.35 * war_idx + 0.20 * c_i
+                parts = [f"damage {_short(cs.damage)} = {d_i * 100:.0f}% of class avg {_short(d_ref)}",
+                         f"CC {cs.cc} = {c_i * 100:.0f}% of {c_ref:.0f}", f"K/D part {war_idx * 100:.0f}%"]
+                # heals/buffs above their class average count too (Guardian, Wizard, Witch... playing support)
+                with_heal = 0.35 * d_i + 0.30 * war_idx + 0.15 * c_i + 0.20 * h_i
+                if h_ref and with_heal > combined:
+                    combined = with_heal
+                    parts.append(f"support {_short(cs.support)} = {h_i * 100:.0f}% of class avg counted (20 %)")
+            if frac < 0.95:
+                parts.append(f"in the war {frac * 100:.0f}% of the time (expected scaled)")
+            why = [f"this war (Ikusa stats): " + ", ".join(parts)] + why[:1]
+            war_idx = combined
+            if s and s.p.wars > 0:
+                stats_idx = min(2.0, s.perf / 0.5)
+                score = 0.85 * war_idx + 0.15 * stats_idx
+                why.append(f"GuildYapper stats {s.perf * 100:.0f}/100 (15 %)")
+            else:
+                score = war_idx
+        elif s and s.p.wars > 0:
             stats_idx = min(2.0, s.perf / 0.5)
             score = W_WAR * war_idx + W_STATS * stats_idx
             why.append(f"GuildYapper stats {s.perf * 100:.0f}/100 vs class (50 = class avg)")

@@ -1345,15 +1345,13 @@ class Main(QMainWindow):
         left = QWidget()
         lv = QVBoxLayout(left)
         lv.setContentsMargins(0, 0, 0, 0)
-        hint = QLabel("Score 100 = exactly their class average: 60 % this war's K/D vs the GuildYapper "
-                      "class/spec average (adjusted for how hard the war was) + 40 % their GuildYapper "
-                      "stats vs class (damage first). ≥120 above average, ≤80 underperformed.")
+        self.ik_hint = hint = QLabel()
         hint.setObjectName("muted")
         hint.setWordWrap(True)
         lv.addWidget(hint)
-        self.ik_tbl = make_table(["Player", "Class", "Role", "Kills", "Deaths", "War K/D", "Class K/D",
-                                  "GY stats", "Score", "Verdict", "Details"])
-        for i, wd in enumerate([140, 190, 75, 50, 55, 62, 70, 64, 56, 135]):
+        self.ik_tbl = make_table(["Player", "Class", "Role", "Kills", "Deaths", "War K/D", "Damage", "CC",
+                                  "Support", "Class K/D", "GY stats", "Score", "Verdict", "Details"])
+        for i, wd in enumerate([140, 190, 75, 50, 55, 62, 70, 50, 70, 70, 64, 56, 135]):
             self.ik_tbl.setColumnWidth(i, wd)
         lv.addWidget(self.ik_tbl, 1)
         sp.addWidget(left)
@@ -1400,12 +1398,14 @@ class Main(QMainWindow):
         while self.ik_chips.count():
             it = self.ik_chips.takeAt(0)
             if it.widget():
+                it.widget().hide()               # deleteLater only runs on the next event-loop pass
                 it.widget().deleteLater()
         for c in chips:
             if c:
-                lab = QLabel(c[0])
+                lab = QLabel(c[0], self.ik_page if hasattr(self, "ik_page") else None)
                 lab.setObjectName(c[1])
                 self.ik_chips.addWidget(lab)
+                lab.show()
 
     def _report_page(self):
         w = QWidget()
@@ -1895,6 +1895,16 @@ class Main(QMainWindow):
         ])
         self.ik_info.setText(f"  judged with Tier {st.tier} class data")
         self.ik_info.setToolTip(f"{war.path}\n{war.start}–{war.end} (Ikusa clock) · {war.alliance or '?'}")
+        self.ik_hint.setText(
+            "Score 100 = their class average. Judged on this war's Ikusa stats vs the GuildYapper class/spec "
+            "average per war: attackers 45 % damage + 35 % K/D (adjusted for how hard the war was) + 20 % CC "
+            "(heals/buffs count 20 % when that helps); "
+            "Shai 60 % support + 25 % K/D + 15 % CC; then 85 % this war + 15 % GuildYapper stats. "
+            "≥120 above average, ≤80 underperformed." if war.stats else
+            "Score 100 = exactly their class average: 60 % this war's K/D vs the GuildYapper class/spec average "
+            "(adjusted for how hard the war was) + 40 % their GuildYapper stats vs class (damage first). "
+            "≥120 above average, ≤80 underperformed. Put Ikusa's result CSV next to the log to judge on this "
+            "war's damage, CC and support.")
 
         vcol = {ikusa.ABOVE: "#7fe0a0", ikusa.AVERAGE: "#f2eded", ikusa.BELOW: "#ff8a8a"}
         t = self.ik_tbl
@@ -1902,18 +1912,24 @@ class Main(QMainWindow):
         for r, v in enumerate(a.players):
             s, pw = v.s, v.pw
             t.setItem(r, 0, item(pw.family, player_tip(s) if s else "Not in the roster CSV", bold=True))
-            t.setItem(r, 1, item(s.p.class_spec if s else "?", icon=class_icon(s.meta) if s else None))
+            csr = war.stats.get(pw.family.casefold())
+            t.setItem(r, 1, item(s.p.class_spec if s else f"{csr.cls} ({csr.spec})" if csr else "?",
+                                 icon=class_icon(s.meta) if s else None))
             t.setItem(r, 2, item(s.role if s else "", color=ROLE_COLORS.get(s.role) if s else None))
             t.setItem(r, 3, num(str(pw.kills), pw.kills))
             t.setItem(r, 4, num(str(pw.deaths), pw.deaths))
             t.setItem(r, 5, num(f"{pw.kd:.2f}", pw.kd))
+            cs = war.stats.get(pw.family.casefold())
+            for c, val in ((6, cs.damage if cs else None), (7, cs.cc if cs else None),
+                           (8, cs.support if cs else None)):
+                t.setItem(r, c, num(ikusa._short(val) if val is not None else "–", val if val is not None else -1))
             ckd = s.meta.per_war.get("kd") if s and s.meta else None
-            t.setItem(r, 6, num(f"{ckd:.2f}" if ckd else "–", ckd or 0))
+            t.setItem(r, 9, num(f"{ckd:.2f}" if ckd else "–", ckd or 0))
             gs = s.perf * 100 if s and s.p.wars > 0 else None
-            t.setItem(r, 7, num(f"{gs:.0f}" if gs is not None else "–", gs or 0))
-            t.setItem(r, 8, num(f"{v.score * 100:.0f}", v.score, vcol[v.verdict]))
-            t.setItem(r, 9, item(v.verdict, v.why, color=vcol[v.verdict], bold=v.verdict != ikusa.AVERAGE))
-            t.setItem(r, 10, item(v.why, v.why))
+            t.setItem(r, 10, num(f"{gs:.0f}" if gs is not None else "–", gs or 0))
+            t.setItem(r, 11, num(f"{v.score * 100:.0f}", v.score, vcol[v.verdict]))
+            t.setItem(r, 12, item(v.verdict, v.why, color=vcol[v.verdict], bold=v.verdict != ikusa.AVERAGE))
+            t.setItem(r, 13, item(v.why, v.why))
         t.setSortingEnabled(True)
 
         n_above = sum(v.verdict == ikusa.ABOVE for v in a.players)

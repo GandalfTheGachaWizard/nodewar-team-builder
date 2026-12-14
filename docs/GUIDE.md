@@ -147,6 +147,10 @@ Data cache: `~/.cache/guildyapper-team-builder/` (Windows: `%LOCALAPPDATA%`). St
   versions log; pick Won / Lost / Liberated by hand when it can't tell. Times are Discord timestamps, so every
   reader sees them in their own timezone (the war is taken to start at 20:00 your time). The
   **Post-war report** tab shows a Discord-style preview (or the raw text) before you copy.
+- **This war's verdicts** use the Ikusa result CSV when it's there: damage, CC and support this war
+  vs the class average per war (attackers 45 % damage + 35 % K/D + 20 % CC, heals counted when above
+  class average; Shai 60 % support + 25 % K/D + 15 % CC), scaled for players who were in only part of
+  the war, then 85 % this war + 15 % GuildYapper stats. Damage, CC and Support columns show the numbers.
 - **Ball wipes**: moments when 6+ of us died within 10 s (both adjustable). For each wipe: time, where,
   who died first (yellow = died alone seconds before the rest: overextended or a bad engage), which
   enemy players got the kills, how many we killed back, and whether the BSR targets were alive
