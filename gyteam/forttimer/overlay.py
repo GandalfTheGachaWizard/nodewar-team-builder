@@ -28,13 +28,10 @@ APP_DIR = Path(__file__).resolve().parent.parent
 
 COLORS = {"timer": "#f2eded", "ended": "#7d6a6f", "?": "#f0b54a", "unread": "#f0b54a",
           "unseen": "#7d6a6f", "empty": "#5a4a4f"}
-STATE_TEXT = {"ended": "ended", "?": "<b>?</b> no timer", "unread": "timer not read",
-              "empty": "no fort", "unseen": "not scanned"}
-LEGEND = ("timer: counting down from the value read on the map (✎ = set by hand)\n"
-          "? no timer: the game shows '?' (end time hidden)\n"
-          "timer not read: fort found but its timer was covered; Scan again\n"
-          "not scanned: fort site was off-screen in every scan\n"
-          "no fort: site was on screen and had no fort label")
+STATE_TEXT = {"ended": "ended", "?": "<b>?</b>", "unread": "not read", "empty": "no fort", "unseen": "not scanned"}
+LEGEND = ("Time left, counting down from the value read on the map (✎ = set by hand)\n"
+          "? = the game hides this fort's end time\n"
+          "not read = fort found but its timer was covered; Scan again")
 
 # Cotton palette; the licensed look swaps these through _PLAIN (same mapping as the main window)
 _STYLE = """
@@ -91,11 +88,9 @@ def time_color(rem: float) -> str:
     return COLORS["timer"]
 
 
-def board_html(rows, show_empty=True, cotton=True) -> str:
+def board_html(rows, cotton=True) -> str:
     html = ["<table cellspacing=0 cellpadding=1>"]
     for r in rows:
-        if not show_empty and r.state in ("empty", "unseen"):
-            continue
         col = color(COLORS[r.state], cotton)
         if r.state == "timer":
             col = color(time_color(r.remaining), cotton)
@@ -170,10 +165,6 @@ class Overlay(QWidget):
         body = QVBoxLayout()
         body.setContentsMargins(10, 0, 10, 0)
         body.setSpacing(3)
-        self.summary = QLabel()
-        self.summary.setObjectName("sub")
-        self.summary.setTextFormat(Qt.TextFormat.PlainText)
-        body.addWidget(self.summary)
         self.table = QLabel()
         self.table.setTextFormat(Qt.TextFormat.RichText)
         self.table.setToolTip(LEGEND)
@@ -292,17 +283,11 @@ class Overlay(QWidget):
         if mt != self._mtime:
             self._mtime = mt
             self.board = B.load_board()
-        now = time.time()
-        rows = B.rows(self.board, now)
-        summ = B.summary(self.board, now)
-        self.summary.setText("\n".join(summ) if summ else "No forts yet: open the map (M) and press Scan")
-        self.table.setText(board_html(rows, not self.s.get("overlay_hide_empty"), self.cotton) if rows else "")
-        self.table.setVisible(bool(rows))
-        msg = self.msg
-        if not msg and self.board.get("scanned_at"):
-            ago = int(now - self.board["scanned_at"])
-            msg = f"last scan {ago // 60}m {ago % 60:02d}s ago"
-        self.status.setText(msg)
+        rows = B.rows(self.board, time.time())
+        self.table.setText(board_html(rows, self.cotton) if rows else
+                           f"<font color='{color('#b5a5a9', self.cotton)}'>Open the map (M) and press Scan</font>")
+        self.status.setText(self.msg)            # only errors (scan failed, app not reachable)
+        self.status.setVisible(bool(self.msg))
         self._fit()
         QTimer.singleShot(0, self._fit)        # again once Qt has re-measured the new text
 
@@ -317,6 +302,9 @@ class Overlay(QWidget):
             self.resize(hint)
 
     def set_message(self, msg: str):
+        """Errors only; normal scan results aren't shown in the overlay."""
+        if msg and not re.search(r"fail|error|not found|not reachable|black", msg, re.I):
+            msg = ""
         self.msg = msg
         self.refresh()
         if msg:

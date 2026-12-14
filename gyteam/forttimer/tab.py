@@ -25,7 +25,7 @@ from . import settings as S
 from .overlay import COLORS, LEGEND, Overlay, color, is_cotton, time_color, wants_subprocess
 
 APP_DIR = Path(__file__).resolve().parent.parent          # .../gyteam
-STATE_TEXT = {"timer": "", "ended": "ended", "?": "? no timer", "unread": "timer not read",
+STATE_TEXT = {"timer": "", "ended": "ended", "?": "?", "unread": "not read",
               "empty": "no fort", "unseen": "not scanned"}
 COLS = ["Node", "Time left"]
 
@@ -97,11 +97,9 @@ class FortTab(QWidget):
         top.addWidget(b)
         lay.addLayout(top)
 
-        self.summary = QLabel()
-        self.summary.setStyleSheet("font-weight:600;font-size:11pt")
-        self.summary.setTextFormat(Qt.TextFormat.PlainText)
-        self.summary.setWordWrap(True)
-        lay.addWidget(self.summary)
+        self.empty_hint = QLabel("No forts yet. Open the world map (M) on the Node War area and click Scan game.")
+        self.empty_hint.setObjectName("muted")
+        lay.addWidget(self.empty_hint)
 
         self.table = QTableWidget(0, len(COLS))
         self.table.setHorizontalHeaderLabels(COLS)
@@ -147,9 +145,14 @@ class FortTab(QWidget):
         self.opacity.setRange(20, 100)
         self.opacity.setToolTip("Overlay background opacity")
         self.opacity.valueChanged.connect(lambda v: self._overlay_opt(opacity=v / 100))
-        self.cb_hide_empty = QCheckBox("Overlay: only forts")
-        self.cb_hide_empty.setToolTip("Hide 'no fort' and 'not scanned' rows in the overlay")
-        self.cb_hide_empty.toggled.connect(lambda v: self._overlay_opt(overlay_hide_empty=v))
+        self.tier = QComboBox()
+        for key, label in (("auto", "Auto (from the fort labels)"), ("T1", "T1 · Balenos / Serendia"),
+                           ("T2", "T2 · Calpheon / Ulukita"), ("Unlimited", "Unlimited · Valencia / Edania")):
+            self.tier.addItem(label, key)
+        self.tier.setToolTip("Which Node War tier you scan. Auto reads it from the fort labels; picking it\n"
+                             "makes sure a fort is never matched to a site of another tier.")
+        self.tier.currentIndexChanged.connect(lambda _: self._overlay_opt(tier=self.tier.currentData()))
+        self.tier.setMaximumWidth(260)
         hint = QLabel("Drag the overlay by its title bar to move it; right-click it for corner and text size. "
                       "The game must be in Borderless or Windowed mode for the overlay and live scans.")
         hint.setObjectName("muted")
@@ -162,7 +165,7 @@ class FortTab(QWidget):
                                 (QLabel("Overlay corner"), 1, 0, 1, 1), (self.corner, 1, 1, 1, 1),
                                 (QLabel("Text size"), 1, 2, 1, 1), (self.font_pt, 1, 3, 1, 1),
                                 (QLabel("Overlay background"), 2, 0, 1, 1), (self.opacity, 2, 1, 1, 1),
-                                (self.cb_hide_empty, 2, 2, 1, 2), (hint, 3, 0, 1, 4)]:
+                                (QLabel("Tier"), 2, 2, 1, 1), (self.tier, 2, 3, 1, 1), (hint, 3, 0, 1, 4)]:
             g.addWidget(w, r, c, rs, cs)
         lay.addWidget(box)
 
@@ -187,7 +190,7 @@ class FortTab(QWidget):
     # ---------------------------------------------------------- options
     def load_controls(self):
         self.s = S.load()
-        ws = (self.cb_overlay, self.cb_inapp, self.corner, self.font_pt, self.opacity, self.cb_hide_empty)
+        ws = (self.cb_overlay, self.cb_inapp, self.corner, self.font_pt, self.opacity, self.tier)
         for w in ws:
             w.blockSignals(True)
         self.cb_overlay.setChecked(bool(self.s.get("show_overlay")))
@@ -195,7 +198,7 @@ class FortTab(QWidget):
         self.corner.setCurrentText(self.s.get("corner", "top-left"))
         self.font_pt.setValue(int(self.s.get("font_pt", 10)))
         self.opacity.setValue(int(float(self.s.get("opacity", 0.9)) * 100))
-        self.cb_hide_empty.setChecked(bool(self.s.get("overlay_hide_empty")))
+        self.tier.setCurrentIndex(max(0, self.tier.findData(self.s.get("tier", "auto"))))
         for w in ws:
             w.blockSignals(False)
         self._apply_inapp()
@@ -308,7 +311,7 @@ class FortTab(QWidget):
             img, desc, t_cap = capture_game()
             self.bridge.captured.emit()
             t1 = time.time()
-            res = read_frame(img)
+            res = read_frame(img, scanner.tier_group())
             out = scanner.Outcome(res, t_cap, time.time() - t1, desc)
             try:
                 if window_overlaps_game():
@@ -348,13 +351,13 @@ class FortTab(QWidget):
             self.board = b
             self._mtime = self._board_mtime()
             self._sig = None
-            self._send("msg " + msg.split("\n")[0])
-            msg = "\n".join(msg.split("\n")[1:])      # counts are in the "Last scan" line
+            first = msg.split("\n")[0]
+            # only problems are worth showing; a good scan just updates the list
+            notes = msg.split("\n")[1:] + ([first] if first.startswith("no fort") else [])
+            msg = "\n".join(notes)
         else:
             self._send("msg " + msg)
         self._busy(False, msg)
-        if self.main is not None and b is not None:
-            self.main.status.showMessage("Fort timers: " + ("; ".join(B.summary(b)) or "no forts found"), 8000)
 
     def _busy(self, on: bool, msg: str):
         self.busy = on
@@ -440,24 +443,10 @@ class FortTab(QWidget):
             self._sig = None
         now = time.time()
         rows = B.rows(self.board, now)
-        summ = B.summary(self.board, now)
-        self.summary.setText("\n".join(summ) if summ else
-                             "No forts yet. Open the world map (M) on the Node War area and click Scan game.")
+        self.empty_hint.setVisible(not rows)
         if self.s.get("show_in_app") and self.isVisible():
             self._fill(rows, now)
-        st = []
-        if self.msg:
-            st.append(self.msg)
-        ls = self.board.get("last_scan")
-        if ls and not self.busy:
-            ago = int(now - ls["captured_at"])
-            lst = (f"Last scan {time.strftime('%H:%M:%S', time.localtime(ls['captured_at']))} "
-                   f"({ago // 60}m {ago % 60:02d}s ago) · {ls['forts']} fort(s), {ls['timers']} timer(s) read · "
-                   f"OCR took {ls['ocr_s']:.1f} s, already subtracted")
-            if not ls["forts"]:
-                lst += "\nNo fort labels found: open the world map (M) on the war area and zoom in."
-            st.append(lst)
-        self.status.setText("\n".join(dict.fromkeys(st)))
+        self.status.setText(self.msg)
 
     def _fill(self, rows, now):
         cotton = is_cotton()

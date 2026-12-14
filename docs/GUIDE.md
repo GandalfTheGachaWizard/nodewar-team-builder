@@ -110,6 +110,10 @@ Data cache: `~/.cache/guildyapper-team-builder/` (Windows: `%LOCALAPPDATA%`). St
 
 ## Fort timers
 
+- Works on every tier: T1 (Balenos/Serendia), **T2 (Calpheon/Ulukita)** and Unlimited (Valencia/Edania).
+  **Tier** in Display is Auto (read from the fort labels) or picked by hand. Weeks where the Mediah lord
+  picks Construction mode have no fort timers (forts are destroyed instead), so there is nothing to read.
+- The list and the overlay show only the node and the time left.
 - **Fort timers** tab: in game press **M**, zoom in on the Node War area until the fort labels
   (`[Guild]'s [Balenos Node Fort]`) and their timers show, then **⌖ Scan game**. Every timer on screen is
   read once and counted down; scan again after panning to add more forts or to refresh. **Clear** at the
@@ -127,4 +131,19 @@ Data cache: `~/.cache/guildyapper-team-builder/` (Windows: `%LOCALAPPDATA%`). St
 - Read-only: it only takes screenshots of the game window. No input, memory reads or game files.
 - Fort site lists: copy `gyteam/forttimer/data/forts.json` to the config dir's `forttimer/forts.json`
   and edit it (e.g. after a patch).
+
+## After the war (War log tab)
+
+- **📋 Copy post-war report**: a short Discord message with the result, guild K/D, top 3 fighters
+  (ranked on this war, class adjusted), the enemy guild that hurt us most, ball wipes and the next
+  war's open slots (from the Signups tab). **Result: Auto** reads the fort results that newer Ikusa
+  versions log; pick Won / Lost / Liberated by hand when it can't tell.
+- **Ball wipes**: moments when 6+ of us died within 10 s (both adjustable). For each wipe: time, where,
+  who died first (yellow = died alone seconds before the rest: overextended or a bad engage), which
+  enemy players got the kills, how many we killed back, and whether the BSR targets were alive
+  (✔ alive, ✖ died in it, ☠ already dead). Click a row for the full death order.
+- **History**: every log you open is saved (Import Ikusa logs… adds old ones). Per player over the
+  last 5–10 wars: a trend bar per war, average, last war, Improving / Steady / Dropping off, and K/D
+  against strong guilds (who beat us that war) vs weak ones, flagging players who only do well against
+  weak guilds or keep missing wars.
 

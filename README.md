@@ -50,7 +50,10 @@
 | 🔄 | **Substitutions** | Mark someone Away (right-click) and the best replacement is swapped in automatically; a 3-deep backup plan for every starter. |
 | 💬 | **Copy for Discord** | Main platoon by role, Flex, Defense, BSR targets, swaps, who to invite, bench, formatted for Discord. |
 | 🔥 | **BSR targets** | Names who the team feeds Black Spirit's Rage to: the best rage classes (Succession Berserker, Awakening Valkyrie, Succession Corsair, Seraph…), strongest player first. Shown in the Team tab and the Discord text. |
-| ⏱ | **Fort timers** | Open the world map, press **Scan game**: every enemy fort timer on screen is read once (OCR) and counted down in the tab and in a Cotton-themed in-game overlay. Hotkey: `gyteam fort-scan`. |
+| ⏱ | **Fort timers** | Open the world map, press **Scan game**: every enemy fort timer on screen (T1, T2 or Unlimited) is read once (OCR) and counted down in the tab and in a Cotton-themed in-game overlay. Hotkey: `gyteam fort-scan`. |
+| 📋 | **Post-war report** | One click copies a Discord summary: result, guild K/D, top 3, the guild that hurt you most, next war's open slots. |
+| 🌀 | **Ball wipes** | Finds the seconds where many of you died at once: who died first, who got the kills, were the BSR targets alive. |
+| 📈 | **War history** | Saves every Ikusa log; per-player trend over the last 5–10 wars, and K/D vs strong vs weak guilds. |
 | 📊 | **Roster & class meta** | Every member with value, rating, avg damage, CC, healing, ally heal, K/D, attendance and gear. Class ratings are 50 % tier list + 50 % measured capped-war performance. |
 | ⚔️ | **War log (Ikusa)** | Load an Ikusa `*.ikusa.json` session: who did better than their class average, who underperformed, role and class K/D, enemy breakdown and which classes to recruit. |
 | 🖥 | **CLI** | Everything headless: `python -m gyteam --cli roster.csv --signups post.png`. |

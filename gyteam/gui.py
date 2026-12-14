@@ -13,7 +13,7 @@ from PyQt6.QtGui import (QAction, QBrush, QColor, QDesktopServices, QIcon, QImag
 from PyQt6.QtWidgets import (
     QDialog, QAbstractItemView, QAbstractScrollArea, QApplication, QButtonGroup, QCheckBox, QComboBox, QDateEdit, QFileDialog,
     QFrame, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMainWindow, QMenu,
-    QMessageBox, QProgressBar, QPushButton, QSlider, QSpinBox, QSplitter, QStyledItemDelegate,
+    QMessageBox, QProgressBar, QPushButton, QScrollArea, QSlider, QSpinBox, QSplitter, QStyledItemDelegate,
     QTableWidget, QTableWidgetItem, QTabWidget, QTextEdit, QVBoxLayout, QWidget)
 
 from . import __version__
@@ -1232,6 +1232,26 @@ class Main(QMainWindow):
         top.addWidget(b)
         v.addLayout(top)
 
+        rep = QHBoxLayout()
+        rep.addWidget(QLabel("Result:"))
+        self.ik_result = QComboBox()
+        self.ik_result.setToolTip("Auto reads the fort results from the Ikusa log (newer Ikusa versions);\n"
+                                  "pick one by hand if it can't tell.")
+        for txt in ("Auto", "Won", "Lost", "Liberated (no winner)", "Leave out"):
+            self.ik_result.addItem(txt)
+        self.ik_result.setMinimumWidth(260)
+        rep.addWidget(self.ik_result)
+        b = QPushButton("📋 Copy post-war report")
+        b.setObjectName("accent")
+        b.setToolTip("Short Discord summary: result, guild K/D, top 3, the enemy guild that hurt us most,\n"
+                     "ball wipes and the next war's open slots. Paste it into your war channel.")
+        b.clicked.connect(self.copy_war_report)
+        rep.addWidget(b)
+        rep.addStretch(1)
+        v.addLayout(rep)
+
+        self.ik_tabs = QTabWidget()
+        v.addWidget(self.ik_tabs, 1)
         sp = QSplitter()
         left = QWidget()
         lv = QVBoxLayout(left)
@@ -1275,12 +1295,282 @@ class Main(QMainWindow):
         right.addTab(self.ik_guilds, "Enemies")
         sp.addWidget(right)
         sp.setSizes([900, 600])
-        v.addWidget(sp, 1)
+        self.ik_tabs.addTab(sp, "This war")
+        self.ik_tabs.addTab(self._wipes_page(), "Ball wipes")
+        self.ik_tabs.addTab(self._history_page(), "History")
+        self.ik_tabs.currentChanged.connect(lambda _: self._render_history())
         self.ik_page = w
         self.war = None
         p = self.cfg.get("ikusa")
         self._startup_ikusa = Path(p) if p and Path(p).exists() else ikusa.latest_log()
         return w
+
+    # ---------------------------------------------------------------- ball wipes / history / report
+    def _wipes_page(self):
+        w = QWidget()
+        v = QVBoxLayout(w)
+        row = QHBoxLayout()
+        row.addWidget(QLabel("A wipe ="))
+        self.wipe_n = QSpinBox()
+        self.wipe_n.setRange(3, 30)
+        self.wipe_n.setValue(int(self.cfg.get("wipe_n", 6)))
+        self.wipe_n.setSuffix(" or more of us dead")
+        row.addWidget(self.wipe_n)
+        row.addWidget(QLabel("within"))
+        self.wipe_s = QSpinBox()
+        self.wipe_s.setRange(3, 30)
+        self.wipe_s.setValue(int(self.cfg.get("wipe_s", 10)))
+        self.wipe_s.setSuffix(" s")
+        row.addWidget(self.wipe_s)
+        for sb in (self.wipe_n, self.wipe_s):
+            sb.valueChanged.connect(lambda _: self._render_wipes())
+        self.wipe_info = QLabel()
+        self.wipe_info.setObjectName("muted")
+        row.addWidget(self.wipe_info, 1)
+        v.addLayout(row)
+        self.wipe_tbl = make_table(["Time", "Down", "Over", "We killed", "Where", "Died first", "Top killers",
+                                    "Hurt by", "BSR targets"])
+        for i, wd in enumerate([70, 50, 50, 70, 140, 330, 300, 210]):
+            self.wipe_tbl.setColumnWidth(i, wd)
+        self.wipe_tbl.itemSelectionChanged.connect(self._wipe_detail)
+        v.addWidget(self.wipe_tbl, 2)
+        self.wipe_text = QLabel("Select a wipe to see the death order.")
+        self.wipe_text.setObjectName("muted")
+        self.wipe_text.setTextFormat(Qt.TextFormat.RichText)
+        self.wipe_text.setWordWrap(True)
+        self.wipe_text.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
+        sc = QScrollArea()
+        sc.setWidgetResizable(True)
+        sc.setWidget(self.wipe_text)
+        v.addWidget(sc, 1)
+        self.wipes = []
+        return w
+
+    def _render_wipes(self):
+        t = self.wipe_tbl
+        t.setSortingEnabled(False)
+        t.setRowCount(0)
+        self.cfg["wipe_n"], self.cfg["wipe_s"] = self.wipe_n.value(), self.wipe_s.value()
+        war = self.war
+        if not war:
+            self.wipes = []
+            self.wipe_info.setText("No Ikusa log loaded.")
+            return
+        scored = self.res.scored if self.res else []
+        by = {s.p.name.casefold(): s for s in scored}
+        self.wipes = ikusa.find_wipes(war, scored, self.wipe_n.value(), self.wipe_s.value(),
+                                      max(1, self.bsrn.value()))
+        lost = sum(w.size for w in self.wipes)
+        self.wipe_info.setText(
+            f"  {len(self.wipes)} wipes · {lost} of our {war.deaths} deaths "
+            f"({lost / max(1, war.deaths) * 100:.0f} %) happened in them" if self.wipes else
+            "  No wipes with these settings.")
+
+        def who(fam):
+            s = by.get(fam.casefold())
+            return f"{fam} ({s.p.class_spec})" if s else fam
+
+        t.setRowCount(len(self.wipes))
+        for r, wp in enumerate(self.wipes):
+            span = max(1, wp.end - wp.deaths[0].t)
+            t.setItem(r, 0, item(wp.clock, bold=True))
+            t.setItem(r, 1, num(str(wp.size), wp.size, "#ff8a8a" if wp.size >= 10 else None))
+            t.setItem(r, 2, num(f"{span} s", span))
+            t.setItem(r, 3, num(str(wp.kills), wp.kills, "#7fe0a0" if wp.kills >= wp.size else None))
+            t.setItem(r, 4, item(wp.where or "–"))
+            first = wp.deaths[0]
+            ftxt = who(first.family)
+            tip = f"{first.clock} {first.family} killed by {first.enemy} [{first.guild}]"
+            col = None
+            if wp.lead and wp.lead_gap >= 3:
+                ftxt += f" · {wp.lead_gap} s early"
+                tip += (f"\nDied {wp.lead_gap} s before the rest of the ball: overextended, "
+                        "engaged alone, or got caught out of position.")
+                col = "#ffd27f"
+            t.setItem(r, 5, item(ftxt, tip, color=col))
+            kt = ", ".join(f"{e} ×{n}" for e, g, n in wp.killers[:3])
+            t.setItem(r, 6, item(kt, "\n".join(f"{e} [{g}]: {n}" for e, g, n in wp.killers)))
+            t.setItem(r, 7, item(", ".join(f"{g} ({n})" for g, n in wp.guilds[:2])))
+            bt = []
+            for fam, stt in wp.bsr:
+                icon = "✖" if stt.startswith("died") else "☠" if stt.startswith("already") else "✔"
+                bt.append(f"{icon} {fam}")
+            bad = any(not stt.startswith("alive") for _, stt in wp.bsr)
+            t.setItem(r, 8, item("  ".join(bt) or "–", "\n".join(f"{f}: {s}" for f, s in wp.bsr) or
+                                 "No rage-class players in this war", color="#ff8a8a" if bad else "#7fe0a0"))
+        t.setSortingEnabled(True)
+        if self.wipes:
+            t.selectRow(0)
+
+    def _wipe_detail(self):
+        rows = self.wipe_tbl.selectionModel().selectedRows()
+        if not rows or not self.wipes:
+            return
+        clock = self.wipe_tbl.item(rows[0].row(), 0).text()
+        wp = next((w for w in self.wipes if w.clock == clock), None)
+        if not wp:
+            return
+        by = {s.p.name.casefold(): s for s in (self.res.scored if self.res else [])}
+        t0 = wp.deaths[0].t
+        lines = [f"<b>Wipe at {wp.clock}</b>" + (f" · {wp.where}" if wp.where else "")
+                 + f" · {wp.size} down, we killed {wp.kills} in the same seconds"]
+        for i, e in enumerate(wp.deaths, 1):
+            s = by.get(e.family.casefold())
+            cls = f" <span style='color:#a8979b'>({s.p.class_spec})</span>" if s else ""
+            lines.append(f"{i}. <b>+{e.t - t0}s</b> {e.family}{cls} ← {e.enemy} "
+                         f"<span style='color:#a8979b'>[{e.guild}]</span>")
+        if wp.bsr:
+            lines.append("<br><b>BSR targets at the wipe</b>: " +
+                         " · ".join(f"{f}: {s}" for f, s in wp.bsr))
+        self.wipe_text.setText("<br>".join(lines))
+
+    def _history_page(self):
+        w = QWidget()
+        v = QVBoxLayout(w)
+        row = QHBoxLayout()
+        row.addWidget(QLabel("Last"))
+        self.hist_n = QSpinBox()
+        self.hist_n.setRange(2, 20)
+        self.hist_n.setValue(int(self.cfg.get("history_n", 8)))
+        self.hist_n.setSuffix(" wars")
+        self.hist_n.valueChanged.connect(lambda _: self._render_history(force=True))
+        row.addWidget(self.hist_n)
+        b = QPushButton("Import Ikusa logs…")
+        b.setToolTip("Add older *.ikusa.json files to the history (every log you open is saved automatically)")
+        b.clicked.connect(self.import_wars)
+        row.addWidget(b)
+        b = QPushButton("Open folder")
+        b.setToolTip("The saved war logs; delete a file there to drop a war from the history")
+        b.clicked.connect(lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(ikusa.archive_dir()))))
+        row.addWidget(b)
+        self.hist_info = QLabel()
+        self.hist_info.setObjectName("muted")
+        self.hist_info.setWordWrap(True)
+        row.addWidget(self.hist_info, 1)
+        v.addLayout(row)
+        hint = QLabel("War score 100 = their class average that war (adjusted for how hard the war was). "
+                      "Trend bars run oldest → newest, · = didn't play. Strong guilds = guilds that won the "
+                      "exchange against us that war; weak = guilds we beat clearly.")
+        hint.setObjectName("muted")
+        hint.setWordWrap(True)
+        v.addWidget(hint)
+        self.hist_tbl = make_table(["Player", "Class", "Wars", "Trend", "Avg", "Last", "Change",
+                                    "K/D vs strong", "K/D vs weak", "Note"])
+        for i, wd in enumerate([140, 190, 50, 120, 50, 50, 105, 95, 90]):
+            self.hist_tbl.setColumnWidth(i, wd)
+        v.addWidget(self.hist_tbl, 1)
+        self._hist_key = None
+        return w
+
+    def _render_history(self, force: bool = False):
+        if not hasattr(self, "hist_tbl") or self.ik_tabs.currentIndex() != 2:
+            return
+        n = self.hist_n.value()
+        self.cfg["history_n"] = n
+        files = sorted(p.name for p in ikusa.archive_dir().glob("*.ikusa.json"))
+        key = (tuple(files), n, id(self.res), self.tier())
+        if key == self._hist_key and not force:
+            return
+        self._hist_key = key
+        t = self.hist_tbl
+        t.setSortingEnabled(False)
+        t.setRowCount(0)
+        wars = ikusa.archived(n)
+        if not wars:
+            self.hist_info.setText("  No wars saved yet: open an Ikusa log (it's saved here automatically) "
+                                   "or Import Ikusa logs….")
+            return
+        meta = gy.MetaModel(self.data, self.tier())
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        try:
+            trs = ikusa.trends(wars, self.res.scored if self.res else [], meta, self.settings())
+        finally:
+            QApplication.restoreOverrideCursor()
+        self.hist_info.setText(f"  {len(wars)} wars: " + ", ".join(f"{w.day:%d %b}" for w in wars)
+                               + f"  ·  {len(files)} saved in total")
+        lab_col = {"Improving": "#7fe0a0", "Dropping off": "#ff8a8a", "Steady": "#f2eded", "New": "#a8979b"}
+        t.setRowCount(len(trs))
+        for r, tr in enumerate(trs):
+            s = tr.s
+            t.setItem(r, 0, item(tr.family, player_tip(s) if s else "Not in the roster CSV", bold=True))
+            t.setItem(r, 1, item(s.p.class_spec if s else "?", icon=class_icon(s.meta) if s and s.meta else None))
+            t.setItem(r, 2, num(f"{tr.attended}/{len(wars)}", tr.attended))
+            tip = "\n".join(f"{d:%a %d %b}: " + (f"score {p * 100:.0f} · K/D {k:.2f}" if p is not None else "—")
+                            for d, p, k in zip(tr.days, tr.points, tr.kd))
+            sp_it = item(ikusa.sparkline(tr.points), tip)
+            f = sp_it.font()
+            f.setPointSize(f.pointSize() + 3)
+            sp_it.setFont(f)
+            t.setItem(r, 3, sp_it)
+            t.setItem(r, 4, num(f"{tr.avg * 100:.0f}", tr.avg))
+            last = next((p for p in reversed(tr.points) if p is not None), None)
+            t.setItem(r, 5, num(f"{last * 100:.0f}" if last is not None else "–", last or 0))
+            arrow = {"Improving": "↑ ", "Dropping off": "↓ ", "Steady": "→ "}.get(tr.label, "")
+            t.setItem(r, 6, item(arrow + tr.label, f"{tr.slope * 100:+.0f} score per war",
+                                 color=lab_col[tr.label], bold=tr.label in ("Improving", "Dropping off")))
+            for c, (k, d) in ((7, tr.strong), (8, tr.weak)):
+                kd = k / d if d else float(k)
+                t.setItem(r, c, num(f"{kd:.2f}" if k + d else "–", kd if k + d else -1,
+                                    None if k + d < 8 else "#7fe0a0" if kd >= 1 else "#ff8a8a"))
+                t.item(r, c).setToolTip(f"{k} kills / {d} deaths")
+            t.setItem(r, 9, item(tr.note, tr.note, color="#ffd27f" if tr.note else None))
+        t.setSortingEnabled(True)
+
+    def import_wars(self):
+        paths, _ = QFileDialog.getOpenFileNames(self, "Import Ikusa node war logs", str(Path.home() / "Downloads"),
+                                                "Ikusa logs (*.ikusa.json *.json);;All files (*)")
+        added, bad = 0, []
+        for p in paths:
+            try:
+                war = ikusa.load(p)
+            except Exception as e:  # noqa: BLE001
+                bad.append(f"{Path(p).name}: {e}")
+                continue
+            if not self._guild_allowed("Ikusa war log", guildcheck.ikusa_foreign, war,
+                                       [pl.name for pl in self.players]):
+                continue
+            if ikusa.archive(war):
+                added += 1
+        if bad:
+            QMessageBox.warning(self, "Some logs were skipped", "\n".join(bad))
+        if paths:
+            self.status.showMessage(f"{added} war log(s) in the history", 6000)
+            self.ik_tabs.setCurrentIndex(2)
+            self._render_history(force=True)
+
+    def _auto_result(self) -> ikusa.WarResult:
+        cur = lic.current()
+        return ikusa.war_result(self.war, cur.guild if cur else guildcheck.HOME) if self.war else \
+            ikusa.WarResult("", "")
+
+    def _next_war_line(self) -> str:
+        st = self.settings()
+        status = self.cfg.get("signups", {}).get("status", {})
+        head = f"Next war {st.war_date:%a %d %b} (T{st.tier})"
+        if not status:
+            return f"{head}: {st.size} slots, sign up!"
+        signed = sum(1 for v in status.values() if v == su.SIGNED)
+        open_ = max(0, st.size - signed)
+        return (f"{head}: **{open_} open slots** ({signed}/{st.size} signed up)" if open_ else
+                f"{head}: full ({signed}/{st.size} signed up), sign up for the bench!")
+
+    def copy_war_report(self):
+        if not self.war:
+            QMessageBox.information(self, "No war log", "Open an Ikusa log first.")
+            return
+        st = self.settings()
+        meta = gy.MetaModel(self.data, st.tier)
+        a = ikusa.analyse(self.war, self.res.scored if self.res else [], meta, st, recruit=False)
+        pick = self.ik_result.currentIndex()
+        result = {0: self._auto_result().text, 1: "Won", 2: "Lost", 3: "Liberated (no winner)", 4: ""}[pick]
+        cur = lic.current()
+        txt = ikusa.report_text(a, result, self._next_war_line(), self.wipes,
+                                cur.guild if cur else guildcheck.HOME)
+        QApplication.clipboard().setText(txt)
+        self.status.showMessage("Post-war report copied: paste it into Discord", 8000)
+        if pick == 0 and not result:
+            self.status.showMessage("Report copied without a result: the log has no fort results, "
+                                    "pick Won/Lost to include it", 10000)
 
     def apply_branding(self):
         """Cotton branding + theme, or the neutral look when a valid key is active."""
@@ -1341,6 +1631,10 @@ class Main(QMainWindow):
             return
         self.war = war
         self.cfg["ikusa"] = str(path)
+        try:
+            ikusa.archive(war)            # every opened war goes into the History
+        except OSError:
+            pass
         if switch:
             self.tabs.setCurrentWidget(self.ik_page)
         self.rebuild()
@@ -1353,7 +1647,11 @@ class Main(QMainWindow):
         if not war:
             self.ik_info.setText("No Ikusa log loaded: Open Ikusa log… (*.ikusa.json)")
             self.ik_notes.setText("")
+            self._render_wipes()
+            self._render_history()
             return
+        auto = self._auto_result()
+        self.ik_result.setItemText(0, f"Auto: {auto.text}" if auto.text else "Auto: unknown (log has no fort results)")
         st = self.settings()
         scored = self.res.scored if self.res else []
         a = ikusa.analyse(war, scored, meta, st)
@@ -1433,6 +1731,8 @@ class Main(QMainWindow):
             t.setItem(r, 3, num(f"{k / d if d else k:.2f}", k / d if d else k,
                                 "#7fe0a0" if k >= d else "#ff8a8a"))
         t.setSortingEnabled(True)
+        self._render_wipes()
+        self._render_history()
 
     # ---------------------------------------------------------------- data
     def tier(self) -> int:

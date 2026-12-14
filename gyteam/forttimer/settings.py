@@ -19,7 +19,7 @@ DEFAULTS = {
     "opacity": 0.9,             # overlay background alpha
     "font_pt": 10,
     "monitor": "",              # "" = the game's monitor
-    "overlay_hide_empty": False,  # overlay: hide "no fort"/"not scanned" rows
+    "tier": "auto",             # auto | T1 | T2 | Unlimited (reader.TIERS)
 }
 
 

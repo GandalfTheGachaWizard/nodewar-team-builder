@@ -42,11 +42,17 @@ class Outcome:
         return "\n".join([msg] + self.notes + list(self.result.notes))
 
 
+def tier_group() -> str | None:
+    from . import settings as S
+    from .reader import TIERS
+    return TIERS.get(S.load().get("tier", "auto"))
+
+
 def scan_game() -> Outcome:
     from .capture import capture_game
     img, desc, t_cap = capture_game()
     t1 = time.time()
-    res = read_frame(img)
+    res = read_frame(img, tier_group())
     return Outcome(res, t_cap, time.time() - t1, desc)
 
 
@@ -65,7 +71,7 @@ def scan_image(path: str, now: float | None = None) -> Outcome:
         cap = now
         notes.append("old file: its timers are counted from now, not from when it was taken")
     t1 = time.time()
-    res = read_file(path)
+    res = read_file(path, tier_group())
     return Outcome(res, cap, time.time() - t1, os.path.basename(path), notes)
 
 

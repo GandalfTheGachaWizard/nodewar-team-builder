@@ -135,7 +135,9 @@ def active_territories(board: dict) -> list[str]:
     return terrs
 
 
-def rows(board: dict, now: float | None = None) -> list[Row]:
+def rows(board: dict, now: float | None = None, sites: bool = False) -> list[Row]:
+    """Forts on the board, soonest first. sites=True adds the tier's other fort sites
+    ("no fort" / "not scanned")."""
     now = time.time() if now is None else now
     out = []
     for key, v in board.get("forts", {}).items():
@@ -148,6 +150,10 @@ def rows(board: dict, now: float | None = None) -> list[Row]:
         else:
             out.append(Row(name, v.get("territory", ""), v.get("guild", ""),
                            "?" if v.get("unknown") else "unread", None, **extra))
+    if not sites:
+        order = {"timer": 0, "ended": 1, "?": 2, "unread": 3}
+        out.sort(key=lambda r: (order[r.state], r.remaining if r.remaining is not None else 0, r.site))
+        return out
     # the other fort sites of the territories in play
     fdata = load_forts()
     seen = {r.site for r in out}
@@ -163,7 +169,7 @@ def rows(board: dict, now: float | None = None) -> list[Row]:
 
 def summary(board: dict, now: float | None = None) -> list[str]:
     """One line per territory in play: ongoing count vs forts with a timer."""
-    rs = rows(board, now)
+    rs = rows(board, now, sites=True)
     status = board.get("status", {})
     lines = []
     terrs = active_territories(board)

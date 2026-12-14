@@ -134,8 +134,6 @@ def fort_cli(argv) -> int:
         return om()
 
     def show(b):
-        for line in B.summary(b):
-            print(line)
         for r in B.rows(b):
             right = {"timer": B.fmt_remaining(r.remaining), "ended": "ended", "?": "? (no timer)",
                      "unread": "timer not read", "unseen": "not scanned", "empty": "no fort"}[r.state]

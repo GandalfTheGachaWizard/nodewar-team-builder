@@ -31,6 +31,8 @@ DATA = Path(__file__).resolve().parent / "data"
 
 TIMER_RE = re.compile(r"^(?:(\d{1,2})m)?(\d{1,2})s$")
 GROUPS = ["Balenos/Serendia", "Calpheon/Ulukita", "Valencia/Edania"]
+# NA/EU gear-score tiers (Adventurer's Guide, Node War page, Dec 2026). "auto" = read from the fort labels.
+TIERS = {"auto": None, "T1": "Balenos/Serendia", "T2": "Calpheon/Ulukita", "Unlimited": "Valencia/Edania"}
 
 
 # ------------------------------------------------------------------ data
@@ -419,7 +421,8 @@ def read_status(img: np.ndarray, lines: list[Line], territories) -> dict:
 
 
 # ------------------------------------------------------------------ main
-def read_frame(img: np.ndarray) -> ScanResult:
+def read_frame(img: np.ndarray, group: str | None = None) -> ScanResult:
+    """group = the tier's territory group ("Calpheon/Ulukita" for T2); None = work it out from the labels."""
     H, W = img.shape[:2]
     res = ScanResult(W, H)
     nodes = load_nodes()
@@ -446,6 +449,17 @@ def read_frame(img: np.ndarray) -> ScanResult:
             if f is not None:
                 res.forts.append(f)
         res.status = fut_status.result()
+
+    # the tier's territory group: chosen, else the one most fort labels name. Forts whose label
+    # group was garbled get it too, so a T2 fort is never matched to a T1 site (or the other way).
+    if not group:
+        seen = Counter(f.group for f in res.forts if f.group)
+        group = seen.most_common(1)[0][0] if seen else None
+    tier_terrs = set(fdata["groups"].get(group, [])) if group else set()
+    if tier_terrs:
+        territories = {t: s for t, s in territories.items() if t in tier_terrs}
+        for f in res.forts:
+            f.group = f.group or group
 
     # match forts to fort sites
     t = res.transform
@@ -484,8 +498,8 @@ def read_frame(img: np.ndarray) -> ScanResult:
     return res
 
 
-def read_file(path) -> ScanResult:
+def read_file(path, group: str | None = None) -> ScanResult:
     img = cv2.imread(str(path), cv2.IMREAD_COLOR)
     if img is None:
         raise FileNotFoundError(path)
-    return read_frame(img)
+    return read_frame(img, group)
