@@ -991,6 +991,12 @@ class Main(QMainWindow):
         g.addWidget(self.comp)
         g.addStretch(1)
 
+        # the war date is today on every start, and follows the calendar while the app stays open
+        # (unless it was changed by hand)
+        self._auto_date = QDate.currentDate()
+        self._date_timer = QTimer(self)
+        self._date_timer.timeout.connect(self._follow_today)
+        self._date_timer.start(60_000)
         for w, sig in ((self.size, "valueChanged"), (self.date, "dateChanged"), (self.weight, "valueChanged"),
                        (self.shai, "valueChanged"), (self.maxsame, "valueChanged"),
                        (self.comp, "valueChanged"), (self.flex, "valueChanged"),
@@ -1389,8 +1395,11 @@ class Main(QMainWindow):
         self.ik_tabs.currentChanged.connect(lambda _: self._render_history())
         self.ik_page = w
         self.war = None
+        # start on the newest war log (today's once it is exported), not the one opened last time
         p = self.cfg.get("ikusa")
-        self._startup_ikusa = Path(p) if p and Path(p).exists() else ikusa.latest_log()
+        cands = [c for c in (ikusa.latest_log(), Path(p) if p else None) if c and c.exists()]
+        self._startup_ikusa = max(cands, key=lambda c: (ikusa.file_date(c.name) or date.min, c.stat().st_mtime)) \
+            if cands else None
         return w
 
     # ---------------------------------------------------------------- ball wipes / history / report
@@ -1773,6 +1782,13 @@ class Main(QMainWindow):
         cur = lic.current()
         return ikusa.war_result(self.war, cur.guild if cur else guildcheck.HOME) if self.war else \
             ikusa.WarResult("", "")
+
+    def _follow_today(self):
+        today = QDate.currentDate()
+        if today != self._auto_date:
+            if self.date.date() == self._auto_date:
+                self.date.setDate(today)
+            self._auto_date = today
 
     def _next_war_line(self) -> str:
         st = self.settings()

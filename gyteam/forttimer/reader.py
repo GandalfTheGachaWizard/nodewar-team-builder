@@ -189,15 +189,22 @@ def parse_label(text: str) -> tuple[str, str, bool]:
     return guild, group, is_fort
 
 
+# most reliable settings first, so the usual case ends after 2-3 reads
+_VOTE_TRIES = [(sc, t) for t in (150, 170, 120, 190, 210) for sc in (3, 4, 5)]
+
+
 def _vote_timer(gray: np.ndarray):
-    """Re-read a tight timer crop at several scales/thresholds and vote."""
+    """Re-read a tight timer crop at several scales/thresholds and vote. Stops early once two reads
+    agree and none disagree (each read starts tesseract, so this is most of a scan's time); a crop
+    that reads differently gets the full set of reads."""
     votes = Counter()
-    for sc in (3, 4, 5):
-        for t in (120, 150, 170, 190, 210):     # 120: small UI text (1080p / small UI scale) reads cleaner
-            txt = "".join(wd.text for wd in _ocr_bin(gray, t, sc, 7, "0123456789ms?"))
-            v = _parse_timer(txt)
-            if v is not None:
-                votes[v] += 1
+    for sc, t in _VOTE_TRIES:
+        txt = "".join(wd.text for wd in _ocr_bin(gray, t, sc, 7, "0123456789ms?"))
+        v = _parse_timer(txt)
+        if v is not None:
+            votes[v] += 1
+            if len(votes) == 1 and votes[v] >= 2:
+                break
     return votes.most_common(1)[0][0] if votes else None
 
 
@@ -315,9 +322,9 @@ def read_timer(img: np.ndarray, box) -> tuple[int | None, bool]:
     Three independent locators; a timer needs one clean read, ties go to the
     most frequent value. -> (seconds or None, is_question_mark)"""
     gv, qshape = _timer_geom(img, box)
-    reads = Counter()
     if isinstance(gv, int):
-        reads[gv] += 2
+        return gv, False        # a clean agreed read over the label: the other locators only cost time
+    reads = Counter()
     for v in _timer_glyphs(img, box):
         reads[v] += 1
     for v in _timer_lines(img, box):
@@ -506,18 +513,6 @@ def read_frame(img: np.ndarray, group: str | None = None, progress=None) -> Scan
     fdata = load_forts()
     territories = fdata["territories"]
 
-    hits, lines = find_landmarks(img, nodes)
-    res.landmarks = [(n, int(x), int(y)) for n, x, y in hits]
-    prog(0.25)
-    res.transform = fit_transform(hits, nodes, tol_px=40 * H / 1440)
-    if res.transform:
-        remember_scale(res.transform, W, H)
-    else:
-        res.transform = transform_from_scale(hits, nodes, W, H, tol_px=40 * H / 1440)
-        if res.transform:
-            res.notes.append(f"map position from {len(res.transform.inliers)} node name(s) + the zoom of an "
-                             "earlier scan; keep the zoom the same or show more node names if a fort looks wrong")
-
     def _one(box):
         text = read_label(img, box)
         guild, group, is_fort = parse_label(text)
@@ -527,17 +522,32 @@ def read_frame(img: np.ndarray, group: str | None = None, progress=None) -> Scan
         secs, unk = read_timer(img, box)
         return Fort(int(x + w / 2), int(y + h / 2), w, h, text, guild, group, secs, unk)
 
-    # tesseract runs as subprocesses, so threads parallelise the per-fort reads
+    # tesseract runs as subprocesses, so threads run the node-name read, the status widget and every
+    # fort's label + timer at the same time
     with ThreadPoolExecutor(max_workers=8) as ex:
-        fut_status = ex.submit(read_status, img, lines, territories, fdata.get("aliases", {}))
+        fut_lm = ex.submit(find_landmarks, img, nodes)
         boxes = find_fort_labels(img)
+        futs = [ex.submit(_one, b) for b in boxes]
+        hits, lines = fut_lm.result()
+        fut_status = ex.submit(read_status, img, lines, territories, fdata.get("aliases", {}))
         prog(0.3)
-        for i, f in enumerate(ex.map(_one, boxes), 1):
+        for i, fu in enumerate(futs, 1):
+            f = fu.result()
             if f is not None:
                 res.forts.append(f)
             prog(0.3 + 0.65 * i / len(boxes))
         res.status = fut_status.result()
     prog(1.0)
+
+    res.landmarks = [(n, int(x), int(y)) for n, x, y in hits]
+    res.transform = fit_transform(hits, nodes, tol_px=40 * H / 1440)
+    if res.transform:
+        remember_scale(res.transform, W, H)
+    else:
+        res.transform = transform_from_scale(hits, nodes, W, H, tol_px=40 * H / 1440)
+        if res.transform:
+            res.notes.append(f"map position from {len(res.transform.inliers)} node name(s) + the zoom of an "
+                             "earlier scan; keep the zoom the same or show more node names if a fort looks wrong")
 
     # the tier's territory group: chosen, else the one most fort labels name. Forts whose label
     # group was garbled get it too, so a T2 fort is never matched to a T1 site (or the other way).
