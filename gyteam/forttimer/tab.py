@@ -54,7 +54,6 @@ def overlay_command() -> tuple[str, list[str]]:
 
 class _Bridge(QObject):
     captured = pyqtSignal()
-    moving = pyqtSignal()
     progress = pyqtSignal(float)
     done = pyqtSignal(object, str)
 
@@ -200,7 +199,6 @@ class FortTab(QWidget):
         self.load_controls()
         self.bridge = _Bridge()
         self.bridge.captured.connect(self._after_capture)
-        self.bridge.moving.connect(lambda: self._phase("hold", "✋ HOLD STILL · map still moving"))
         self.bridge.progress.connect(self._on_progress)
         self.bridge.done.connect(self._scan_done)
         self.server = ipc.make_server(self, "app", self._on_command)
@@ -366,17 +364,14 @@ class FortTab(QWidget):
             threading.Thread(target=self._worker, daemon=True).start()
 
     def _worker(self):
-        from .capture import capture_still, window_overlaps_game
+        from .capture import capture_game, window_overlaps_game
         from .reader import read_frame
         try:
-            img, desc, t_cap, settled = capture_still(on_moving=self.bridge.moving.emit)
+            img, desc, t_cap = capture_game()        # one screenshot, taken right away
             self.bridge.captured.emit()
             t1 = time.time()
             res = read_frame(img, scanner.tier_group(), progress=self.bridge.progress.emit)
             out = scanner.Outcome(res, t_cap, time.time() - t1, desc)
-            if not settled:
-                out.notes.append("the map kept moving during the capture, so some names may be missing: "
-                                 "scan again and don't touch the map until the banner turns green")
             scanner.keep_scan(img, res, t_cap)
             try:
                 if window_overlaps_game():

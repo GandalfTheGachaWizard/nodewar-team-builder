@@ -79,13 +79,11 @@ def keep_scan(img, res: ScanResult, t_cap: float):
 
 
 def scan_game() -> Outcome:
-    from .capture import capture_still
-    img, desc, t_cap, settled = capture_still()
+    from .capture import capture_game
+    img, desc, t_cap = capture_game()
     t1 = time.time()
     res = read_frame(img, tier_group())
     out = Outcome(res, t_cap, time.time() - t1, desc)
-    if not settled:
-        out.notes.append("the map kept moving during the capture; scan again holding still")
     keep_scan(img, res, t_cap)
     return out
 
