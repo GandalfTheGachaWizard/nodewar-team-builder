@@ -193,12 +193,15 @@ def _vote_timer(gray: np.ndarray):
     """Re-read a tight timer crop at several scales/thresholds and vote."""
     votes = Counter()
     for sc in (3, 4, 5):
-        for t in (150, 170, 190, 210):
+        for t in (120, 150, 170, 190, 210):     # 120: small UI text (1080p / small UI scale) reads cleaner
             txt = "".join(wd.text for wd in _ocr_bin(gray, t, sc, 7, "0123456789ms?"))
             v = _parse_timer(txt)
             if v is not None:
                 votes[v] += 1
     return votes.most_common(1)[0][0] if votes else None
+
+
+_TIMER_LOOSE = re.compile(r"^(\d{1,2})m(\d{1,3})s?$")
 
 
 def _parse_timer(txt: str):
@@ -207,7 +210,17 @@ def _parse_timer(txt: str):
         return "?"
     m = TIMER_RE.match(txt)
     if not m:
-        return None
+        # small text: the final "s" is often read as 5 or 9 ("12m355", "12m359s") or dropped ("12m35")
+        lm = _TIMER_LOOSE.match(txt)
+        if not lm:
+            return None
+        sec = lm.group(2)
+        if len(sec) == 3 and sec[-1] in "59":
+            sec = sec[:-1]
+        if len(sec) > 2:
+            return None
+        mins, secs = int(lm.group(1)), int(sec)
+        return mins * 60 + secs if secs < 60 and mins <= 60 else None
     mins, secs = int(m.group(1) or 0), int(m.group(2))
     if secs >= 60 or mins > 60:
         return None
