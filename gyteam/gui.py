@@ -2,12 +2,13 @@
 from __future__ import annotations
 
 import json
+import locale
 import re
 import sys
 from datetime import date, datetime
 from pathlib import Path
 
-from PyQt6.QtCore import QDate, QObject, QSize, Qt, QThread, QTimer, QUrl, pyqtSignal
+from PyQt6.QtCore import QDate, QLocale, QObject, QSize, Qt, QThread, QTimer, QUrl, pyqtSignal
 from PyQt6.QtGui import (QAction, QBrush, QColor, QDesktopServices, QIcon, QImage, QKeySequence, QPainter,
                          QPixmap, QShortcut)
 from PyQt6.QtWidgets import (
@@ -53,6 +54,15 @@ QPushButton#accent:hover { background: #a3102e; }
 QComboBox, QSpinBox, QDateEdit, QLineEdit { background: #1d1517; border: 1px solid #4a2a32;
                border-radius: 5px; padding: 4px 6px; }
 QLabel#muted { color: #a8979b; }
+QLabel#chip { background: #1f171a; border: 1px solid #3a2329; border-radius: 11px; padding: 3px 11px;
+              color: #d6c4c8; }
+QLabel#chipGood { background: #15281d; border: 1px solid #2f7a4c; border-radius: 11px; padding: 3px 11px;
+                  color: #7fe0a0; font-weight: 700; }
+QLabel#chipBad { background: #2e1418; border: 1px solid #8a2a3a; border-radius: 11px; padding: 3px 11px;
+                 color: #ff8a8a; font-weight: 700; }
+QLabel#section { font-size: 11pt; font-weight: 700; }
+QFrame#card QLabel { background: transparent; }
+QTextEdit#preview { font-family: "DejaVu Sans Mono", "Consolas", monospace; font-size: 9.5pt; padding: 6px; }
 QLabel#title { font-size: 15pt; font-weight: 700; }
 QFrame#card { background: #1c1517; border: 1px solid #3a2329; border-radius: 8px; }
 QTextEdit { background: #191315; border: 1px solid #3a2329; border-radius: 6px; }
@@ -321,6 +331,82 @@ def tier_item(meta) -> QTableWidgetItem:
     if meta and meta.tier_note:
         it.setToolTip(meta.tier_note)
     return it
+
+
+_SHORTCODES = {"bar_chart": "📊", "star": "⭐", "skull": "💀", "crossed_swords": "⚔️", "red_circle": "🔴",
+               "green_circle": "🟢", "cyclone": "🌀", "date": "📅", "trophy": "🏆", "shield": "🛡️"}
+
+
+def discord_html(md: str) -> str:
+    """Rough Discord rendering of the report for the preview: markdown, :emoji: and <t:…> timestamps
+    (shown in this computer's timezone, as Discord shows them to you)."""
+    import html as _h
+
+    def ts(m):
+        dt = datetime.fromtimestamp(int(m.group(1)))
+        st = m.group(2) or "f"
+        if st == "R":
+            d = (dt - datetime.now()).total_seconds()
+            days, hrs, mins = int(abs(d) // 86400), int(abs(d) % 86400 // 3600), int(abs(d) % 3600 // 60)
+            n, unit = (days, "day") if days else (hrs, "hour") if hrs else (max(1, mins), "minute")
+            span = f"{n} {unit}{'s' if n != 1 else ''}"
+            txt = f"in {span}" if d > 0 else f"{span} ago"
+        elif st == "T":
+            txt = dt.strftime("%H:%M:%S")
+        elif st == "t":
+            txt = dt.strftime("%H:%M")
+        elif st == "F":
+            txt = dt.strftime("%A, %d %B %Y %H:%M")
+        else:
+            txt = dt.strftime("%d %B %Y %H:%M")
+        return f"<span style='background:#3f4147;border-radius:3px'>&nbsp;{txt}&nbsp;</span>"
+
+    out = []
+    for line in md.split("\n"):
+        t = _h.escape(line, quote=False)
+        t = re.sub(r"&lt;t:(\d+)(?::([tTdDfFR]))?&gt;", ts, t)
+        t = re.sub(r":([a-z_]+):", lambda m: _SHORTCODES.get(m.group(1), m.group(0)), t)
+        t = re.sub(r"`([^`]+)`", r"<span style='background:#2b2d31;font-family:monospace'>&nbsp;\1&nbsp;</span>", t)
+        t = re.sub(r"\*\*\*(.+?)\*\*\*", r"<b><i>\1</i></b>", t)
+        t = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", t)
+        t = re.sub(r"__(.+?)__", r"<u>\1</u>", t)
+        t = re.sub(r"\*(.+?)\*", r"<i>\1</i>", t)
+        out.append(t or "&nbsp;")
+    return ("<div style='line-height:140%'>" + "<br>".join(out) + "</div>")
+
+
+def spark_label(points: list, tip: str = "") -> QLabel:
+    """Bar per war (oldest -> newest): height = war score (100 = class average, dashed line),
+    green >= 120, red <= 80; a dot = didn't play."""
+    n = max(1, len(points))
+    bw, gap, h = 14, 4, 26
+    pm = QPixmap(n * (bw + gap) + 4, h)
+    pm.fill(Qt.GlobalColor.transparent)
+    p = QPainter(pm)
+    p.setRenderHint(QPainter.RenderHint.Antialiasing)
+    mid = h - 2 - int((h - 4) * 0.5)
+    pen = p.pen()
+    pen.setColor(QColor("#6b5a5f"))
+    pen.setStyle(Qt.PenStyle.DashLine)
+    p.setPen(pen)
+    p.drawLine(0, mid, pm.width(), mid)
+    p.setPen(Qt.PenStyle.NoPen)
+    for i, v in enumerate(points):
+        x = 2 + i * (bw + gap)
+        if v is None:
+            p.setBrush(QColor("#5a4a4f"))
+            p.drawEllipse(x + bw // 2 - 2, h - 6, 4, 4)
+            continue
+        bh = max(3, int((h - 4) * min(2.0, v) / 2.0))
+        p.setBrush(QColor("#7fe0a0" if v >= 1.2 else "#ff8a8a" if v <= 0.8 else "#d6c4c8"))
+        p.drawRoundedRect(x, h - 2 - bh, bw, bh, 2, 2)
+    p.end()
+    lab = QLabel()
+    lab.setPixmap(pm)
+    lab.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    lab.setToolTip(tip)
+    lab.setStyleSheet("background: transparent;")
+    return lab
 
 
 def player_tip(s: Scored) -> str:
@@ -655,8 +741,18 @@ class RecommendDialog(QDialog):
 
 # --------------------------------------------------------------------------- main window
 
+def english_dates():
+    """Dates/times in English whatever the system language (Qt switches Python to the system locale)."""
+    try:
+        locale.setlocale(locale.LC_TIME, "C")
+    except locale.Error:
+        pass
+    QLocale.setDefault(QLocale(QLocale.Language.English, QLocale.Country.UnitedKingdom))
+
+
 class Main(QMainWindow):
     def __init__(self, csv_path: str | None = None):
+        english_dates()
         super().__init__()
         self.setWindowTitle("Cotton · Node War Team Builder")
         self.resize(1440, 880)
@@ -1219,9 +1315,12 @@ class Main(QMainWindow):
         lab = QLabel("Node war review")
         lab.setStyleSheet("font-size:12pt;font-weight:700")
         top.addWidget(lab)
+        top.addSpacing(10)
+        self.ik_chips = QHBoxLayout()
+        self.ik_chips.setSpacing(6)
+        top.addLayout(self.ik_chips)
         self.ik_info = QLabel("No Ikusa log loaded.")
         self.ik_info.setObjectName("muted")
-        self.ik_info.setWordWrap(True)
         top.addWidget(self.ik_info, 1)
         b = QPushButton("Open Ikusa log…")
         b.clicked.connect(self.pick_ikusa)
@@ -1230,25 +1329,14 @@ class Main(QMainWindow):
         b.setToolTip("Load the newest *.ikusa.json from Downloads")
         b.clicked.connect(lambda: self.open_ikusa(ikusa.latest_log()))
         top.addWidget(b)
-        v.addLayout(top)
-
-        rep = QHBoxLayout()
-        rep.addWidget(QLabel("Result:"))
-        self.ik_result = QComboBox()
-        self.ik_result.setToolTip("Auto reads the fort results from the Ikusa log (newer Ikusa versions);\n"
-                                  "pick one by hand if it can't tell.")
-        for txt in ("Auto", "Won", "Lost", "Liberated (no winner)", "Leave out"):
-            self.ik_result.addItem(txt)
-        self.ik_result.setMinimumWidth(260)
-        rep.addWidget(self.ik_result)
         b = QPushButton("📋 Copy post-war report")
         b.setObjectName("accent")
         b.setToolTip("Short Discord summary: result, guild K/D, top 3 by K/D, K/D per enemy guild,\n"
-                     "ball wipes and the next war's open slots. Paste it into your war channel.")
+                     "ball wipes and the next war's open slots. Paste it into your war channel.\n"
+                     "See and tweak it in the Post-war report tab.")
         b.clicked.connect(self.copy_war_report)
-        rep.addWidget(b)
-        rep.addStretch(1)
-        v.addLayout(rep)
+        top.addWidget(b)
+        v.addLayout(top)
 
         self.ik_tabs = QTabWidget()
         v.addWidget(self.ik_tabs, 1)
@@ -1298,6 +1386,7 @@ class Main(QMainWindow):
         self.ik_tabs.addTab(sp, "This war")
         self.ik_tabs.addTab(self._wipes_page(), "Ball wipes")
         self.ik_tabs.addTab(self._history_page(), "History")
+        self.ik_tabs.addTab(self._report_page(), "Post-war report")
         self.ik_tabs.currentChanged.connect(lambda _: self._render_history())
         self.ik_page = w
         self.war = None
@@ -1306,6 +1395,97 @@ class Main(QMainWindow):
         return w
 
     # ---------------------------------------------------------------- ball wipes / history / report
+    def _set_chips(self, chips):
+        while self.ik_chips.count():
+            it = self.ik_chips.takeAt(0)
+            if it.widget():
+                it.widget().deleteLater()
+        for c in chips:
+            if c:
+                lab = QLabel(c[0])
+                lab.setObjectName(c[1])
+                self.ik_chips.addWidget(lab)
+
+    def _report_page(self):
+        w = QWidget()
+        h = QHBoxLayout(w)
+        card = QFrame()
+        card.setObjectName("card")
+        card.setFixedWidth(330)
+        cv = QVBoxLayout(card)
+        cv.setContentsMargins(14, 14, 14, 14)
+        cv.setSpacing(8)
+        lab = QLabel("Post-war report")
+        lab.setObjectName("section")
+        cv.addWidget(lab)
+        cv.addWidget(QLabel("Result"))
+        self.ik_result = QComboBox()
+        self.ik_result.setToolTip("Auto reads the fort results from the Ikusa log (newer Ikusa versions);\n"
+                                  "pick one by hand if it can't tell.")
+        for txt in ("Auto", "Won", "Lost", "Liberated (no winner)", "Leave out"):
+            self.ik_result.addItem(txt)
+        self.ik_result.currentIndexChanged.connect(lambda _: self._render_report())
+        cv.addWidget(self.ik_result)
+        b = QPushButton("📋 Copy to clipboard")
+        b.setObjectName("accent")
+        b.clicked.connect(self.copy_war_report)
+        cv.addWidget(b)
+        note = QLabel("Times are Discord timestamps, so everyone sees them in their own timezone and "
+                      "language. The war is taken to start at 20:00 your time.\n\n"
+                      "Top performers: highest K/D this war (10+ kills/deaths), class ignored.\n\n"
+                      "Next war = the war date and signups in the Team and Signups tabs.")
+        note.setObjectName("muted")
+        note.setWordWrap(True)
+        cv.addWidget(note)
+        cv.addStretch(1)
+        h.addWidget(card)
+        right = QVBoxLayout()
+        bar = QHBoxLayout()
+        lab = QLabel("Preview: how it looks in Discord")
+        lab.setObjectName("muted")
+        bar.addWidget(lab, 1)
+        self.report_raw = QCheckBox("Show the raw text")
+        self.report_raw.setToolTip("Exactly what gets copied (Discord markdown)")
+        self.report_raw.toggled.connect(lambda _: self._show_report(self._report_txt))
+        bar.addWidget(self.report_raw)
+        right.addLayout(bar)
+        self.report_view = QTextEdit()
+        self.report_view.setObjectName("preview")
+        self.report_view.setReadOnly(True)
+        right.addWidget(self.report_view, 1)
+        self._report_txt = ""
+        h.addLayout(right, 1)
+        return w
+
+    def _report(self) -> str:
+        if not self.war:
+            return ""
+        st = self.settings()
+        meta = gy.MetaModel(self.data, st.tier)
+        a = ikusa.analyse(self.war, self.res.scored if self.res else [], meta, st, recruit=False)
+        pick = self.ik_result.currentIndex()
+        result = {0: self._auto_result().text, 1: "Won", 2: "Lost", 3: "Liberated (no winner)", 4: ""}[pick]
+        cur = lic.current()
+        return ikusa.report_text(a, result, self._next_war_line(), self.wipes,
+                                 cur.guild if cur else guildcheck.HOME)
+
+    def _render_report(self):
+        if hasattr(self, "report_view"):
+            self._show_report(self._report())
+
+    def _show_report(self, txt: str):
+        self._report_txt = txt
+        if not txt:
+            self.report_view.setPlainText("Open an Ikusa log to build the report.")
+        elif self.report_raw.isChecked():
+            self.report_view.setStyleSheet("")
+            self.report_view.setPlainText(txt)
+        else:
+            self.report_view.setStyleSheet("QTextEdit { background: #313338; color: #dbdee1; "
+                                           "font-family: 'gg sans', 'Noto Sans', 'Segoe UI', sans-serif; "
+                                           "font-size: 10.5pt; padding: 12px; border-radius: 8px; }")
+            self.report_view.setHtml(discord_html(txt))
+
     def _wipes_page(self):
         w = QWidget()
         v = QVBoxLayout(w)
@@ -1333,16 +1513,23 @@ class Main(QMainWindow):
         for i, wd in enumerate([70, 50, 50, 70, 140, 330, 300, 210]):
             self.wipe_tbl.setColumnWidth(i, wd)
         self.wipe_tbl.itemSelectionChanged.connect(self._wipe_detail)
-        v.addWidget(self.wipe_tbl, 2)
+        v.addWidget(self.wipe_tbl, 3)
+        card = QFrame()
+        card.setObjectName("card")
+        cl = QVBoxLayout(card)
+        cl.setContentsMargins(12, 10, 12, 10)
         self.wipe_text = QLabel("Select a wipe to see the death order.")
-        self.wipe_text.setObjectName("muted")
         self.wipe_text.setTextFormat(Qt.TextFormat.RichText)
         self.wipe_text.setWordWrap(True)
         self.wipe_text.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
         sc = QScrollArea()
         sc.setWidgetResizable(True)
+        sc.setFrameShape(QFrame.Shape.NoFrame)
+        sc.setStyleSheet("QScrollArea, QScrollArea > QWidget > QWidget { background: transparent; }")
         sc.setWidget(self.wipe_text)
-        v.addWidget(sc, 1)
+        cl.addWidget(sc)
+        card.setMaximumHeight(260)
+        v.addWidget(card, 1)
         self.wipes = []
         return w
 
@@ -1412,17 +1599,25 @@ class Main(QMainWindow):
             return
         by = {s.p.name.casefold(): s for s in (self.res.scored if self.res else [])}
         t0 = wp.deaths[0].t
-        lines = [f"<b>Wipe at {wp.clock}</b>" + (f" · {wp.where}" if wp.where else "")
-                 + f" · {wp.size} down, we killed {wp.kills} in the same seconds"]
+        head = (f"<span style='font-size:11pt'><b>Wipe at {wp.clock}</b></span>"
+                + (f" &nbsp;·&nbsp; {wp.where}" if wp.where else "")
+                + f" &nbsp;·&nbsp; <span style='color:#ff8a8a'><b>{wp.size} down</b></span>"
+                + f" &nbsp;·&nbsp; we killed {wp.kills}")
+        rows = []
         for i, e in enumerate(wp.deaths, 1):
             s = by.get(e.family.casefold())
-            cls = f" <span style='color:#a8979b'>({s.p.class_spec})</span>" if s else ""
-            lines.append(f"{i}. <b>+{e.t - t0}s</b> {e.family}{cls} ← {e.enemy} "
-                         f"<span style='color:#a8979b'>[{e.guild}]</span>")
+            cls = s.p.class_spec if s else ""
+            rows.append(f"<tr><td align=right style='color:#a8979b'>{i}.&nbsp;</td>"
+                        f"<td align=right><b>+{e.t - t0}s</b>&nbsp;&nbsp;</td>"
+                        f"<td><b>{e.family}</b>&nbsp;</td><td style='color:#a8979b'>{cls}&nbsp;&nbsp;&nbsp;</td>"
+                        f"<td>← {e.enemy}&nbsp;</td><td style='color:#a8979b'>[{e.guild}]</td></tr>")
+        bsr = ""
         if wp.bsr:
-            lines.append("<br><b>BSR targets at the wipe</b>: " +
-                         " · ".join(f"{f}: {s}" for f, s in wp.bsr))
-        self.wipe_text.setText("<br>".join(lines))
+            bsr = "<br><b>BSR targets</b>: " + " &nbsp;·&nbsp; ".join(
+                f"<span style='color:{'#7fe0a0' if st.startswith('alive') else '#ff8a8a'}'>{f}: {st}</span>"
+                for f, st in wp.bsr)
+        self.wipe_text.setText(head + "<table cellspacing=0 cellpadding=1 style='margin-top:6px'>"
+                               + "".join(rows) + "</table>" + bsr)
 
     def _history_page(self):
         w = QWidget()
@@ -1456,7 +1651,7 @@ class Main(QMainWindow):
         v.addWidget(hint)
         self.hist_tbl = make_table(["Player", "Class", "Wars", "Trend", "Avg", "Last", "Change",
                                     "K/D vs strong", "K/D vs weak", "Note"])
-        for i, wd in enumerate([140, 190, 50, 120, 50, 50, 105, 95, 90]):
+        for i, wd in enumerate([150, 200, 55, 150, 55, 55, 120, 105, 95]):
             self.hist_tbl.setColumnWidth(i, wd)
         v.addWidget(self.hist_tbl, 1)
         self._hist_key = None
@@ -1497,11 +1692,9 @@ class Main(QMainWindow):
             t.setItem(r, 2, num(f"{tr.attended}/{len(wars)}", tr.attended))
             tip = "\n".join(f"{d:%a %d %b}: " + (f"score {p * 100:.0f} · K/D {k:.2f}" if p is not None else "—")
                             for d, p, k in zip(tr.days, tr.points, tr.kd))
-            sp_it = item(ikusa.sparkline(tr.points), tip)
-            f = sp_it.font()
-            f.setPointSize(f.pointSize() + 3)
-            sp_it.setFont(f)
-            t.setItem(r, 3, sp_it)
+            t.setItem(r, 3, num("", tr.slope))
+            t.item(r, 3).setToolTip(tip)
+            t.setCellWidget(r, 3, spark_label(tr.points, tip))
             t.setItem(r, 4, num(f"{tr.avg * 100:.0f}", tr.avg))
             last = next((p for p in reversed(tr.points) if p is not None), None)
             t.setItem(r, 5, num(f"{last * 100:.0f}" if last is not None else "–", last or 0))
@@ -1546,7 +1739,8 @@ class Main(QMainWindow):
     def _next_war_line(self) -> str:
         st = self.settings()
         status = self.cfg.get("signups", {}).get("status", {})
-        head = f"Next war {st.war_date:%a %d %b} (T{st.tier})"
+        ts = ikusa.war_start_epoch(st.war_date)
+        head = f"Next war {ikusa.discord_time(ts, 'F')} ({ikusa.discord_time(ts, 'R')}) · T{st.tier}"
         if not status:
             return f"{head}: {st.size} slots, sign up!"
         signed = sum(1 for v in status.values() if v == su.SIGNED)
@@ -1558,17 +1752,11 @@ class Main(QMainWindow):
         if not self.war:
             QMessageBox.information(self, "No war log", "Open an Ikusa log first.")
             return
-        st = self.settings()
-        meta = gy.MetaModel(self.data, st.tier)
-        a = ikusa.analyse(self.war, self.res.scored if self.res else [], meta, st, recruit=False)
-        pick = self.ik_result.currentIndex()
-        result = {0: self._auto_result().text, 1: "Won", 2: "Lost", 3: "Liberated (no winner)", 4: ""}[pick]
-        cur = lic.current()
-        txt = ikusa.report_text(a, result, self._next_war_line(), self.wipes,
-                                cur.guild if cur else guildcheck.HOME)
+        txt = self._report()
         QApplication.clipboard().setText(txt)
+        self._show_report(txt)
         self.status.showMessage("Post-war report copied: paste it into Discord", 8000)
-        if pick == 0 and not result:
+        if self.ik_result.currentIndex() == 0 and not self._auto_result().text:
             self.status.showMessage("Report copied without a result: the log has no fort results, "
                                     "pick Won/Lost to include it", 10000)
 
@@ -1647,6 +1835,8 @@ class Main(QMainWindow):
         if not war:
             self.ik_info.setText("No Ikusa log loaded: Open Ikusa log… (*.ikusa.json)")
             self.ik_notes.setText("")
+            self._set_chips([])
+            self._render_report()
             self._render_wipes()
             self._render_history()
             return
@@ -1656,10 +1846,16 @@ class Main(QMainWindow):
         scored = self.res.scored if self.res else []
         a = ikusa.analyse(war, scored, meta, st)
         kd = war.kills / max(1, war.deaths)
-        self.ik_info.setText(
-            f"  {war.path.name} · {war.day:%a %d %b %Y} {war.start}–{war.end} ({war.minutes:.0f} min) · "
-            f"{war.alliance or '?'} · {len(war.players)} players · {war.kills} kills / {war.deaths} deaths "
-            f"(K/D {kd:.2f}) · judged with Tier {st.tier} class data")
+        self._set_chips([
+            (f"{ikusa.en_date(war.day)} {war.day.year}", "chip"),
+            (war.region.replace("_", " ").title(), "chip") if war.region and war.region != "demo" else None,
+            (f"{war.minutes:.0f} min", "chip"),
+            (f"{len(war.players)} players", "chip"),
+            (f"{war.kills} / {war.deaths} · K/D {kd:.2f}", "chipGood" if kd >= 1 else "chipBad"),
+            (auto.text.split(" (")[0], "chipGood" if auto.outcome == "won" else "chipBad") if auto.text else None,
+        ])
+        self.ik_info.setText(f"  judged with Tier {st.tier} class data")
+        self.ik_info.setToolTip(f"{war.path}\n{war.start}–{war.end} (Ikusa clock) · {war.alliance or '?'}")
 
         vcol = {ikusa.ABOVE: "#7fe0a0", ikusa.AVERAGE: "#f2eded", ikusa.BELOW: "#ff8a8a"}
         t = self.ik_tbl
@@ -1733,6 +1929,7 @@ class Main(QMainWindow):
         t.setSortingEnabled(True)
         self._render_wipes()
         self._render_history()
+        self._render_report()
 
     # ---------------------------------------------------------------- data
     def tier(self) -> int:

@@ -14,7 +14,7 @@ import shutil
 import statistics
 from collections import Counter
 from dataclasses import dataclass, field, replace
-from datetime import date, datetime
+from datetime import date, datetime, time as dtime
 from pathlib import Path
 
 from .builder import Result, Scored, Settings, bsr_priority, load_bsr, recommend_classes, role_targets
@@ -581,6 +581,36 @@ def sparkline(points: list) -> str:
     return "".join(out)
 
 
+# --------------------------------------------------------------------------- dates / Discord timestamps
+NW_START_HOUR = 20       # Node War starts 20:00 (EU) in the user's own timezone, every war day
+_DAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+_MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
+
+def en_date(d: date) -> str:
+    """'Wed 09 Dec', English whatever the system language is."""
+    return f"{_DAYS[d.weekday()]} {d.day:02d} {_MONTHS[d.month - 1]}"
+
+
+def war_start_epoch(day: date, hour: int = NW_START_HOUR) -> int:
+    """Unix time of the war start: `hour`:00 on `day` in this computer's timezone."""
+    return int(datetime.combine(day, dtime(hour)).astimezone().timestamp())
+
+
+def event_epoch(war: War, t: int) -> int | None:
+    """Unix time of a kill-feed second. The Ikusa clock can be in another timezone than ours, so it is
+    anchored on the war start: the hour the log starts in = 20:00 here."""
+    if not war.events:
+        return None
+    log_start = war.events[0].t // 3600 * 3600
+    return war_start_epoch(war.day) + (t - log_start)
+
+
+def discord_time(epoch: int | None, style: str = "T", fallback: str = "") -> str:
+    """<t:…:T> renders in each reader's own timezone and language in Discord."""
+    return f"<t:{epoch}:{style}>" if epoch is not None else (f"`{fallback}`" if fallback else "")
+
+
 # --------------------------------------------------------------------------- post-war report
 def top_performers(a: Analysis, n: int = 3) -> list[PlayerVerdict]:
     """Pure performance from the Ikusa log, class ignored: highest K/D this war, ties -> more kills.
@@ -598,7 +628,7 @@ def report_text(a: Analysis, result: str = "", next_war: str = "", wipes: list[W
     """Discord summary (markdown + :shortcodes:): result, K/D, top 3, K/D per enemy guild, wipes, next war.
     Times go in `code` so Discord doesn't turn "21:14:20" into an emoji."""
     w = a.war
-    title = f"**{guild or w.alliance or 'Node war'}** · *Node War report* · {w.day:%a %d %b}"
+    title = f"**{guild or w.alliance or 'Node war'}** · *Node War report* · {en_date(w.day)}"
     if w.region:
         title += f" · **{w.region.replace('_', ' ').title()}**"
     lines = [title, ""]
@@ -627,7 +657,8 @@ def report_text(a: Analysis, result: str = "", next_war: str = "", wipes: list[W
         lines.append("")
     if wipes:
         worst = max(wipes, key=lambda x: x.size)
-        lines.append(f":cyclone: **Ball wipes**: *{len(wipes)}* · worst at `{worst.clock}`, {worst.size} down in "
+        at = discord_time(event_epoch(w, worst.deaths[0].t), "T", worst.clock)
+        lines.append(f":cyclone: **Ball wipes**: *{len(wipes)}* · worst at {at}, {worst.size} down in "
                      f"{max(1, worst.end - worst.deaths[0].t)} s" + (f" (*{worst.where}*)" if worst.where else ""))
     if next_war:
         lines.append(f":date: ***{next_war}***")

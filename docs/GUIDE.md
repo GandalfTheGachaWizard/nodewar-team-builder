@@ -137,7 +137,9 @@ Data cache: `~/.cache/guildyapper-team-builder/` (Windows: `%LOCALAPPDATA%`). St
 - **📋 Copy post-war report**: a short Discord message with the result, guild K/D, top 3 by K/D this war
   (class ignored, 10+ kills/deaths), K/D against every guild fought, the enemy guild that hurt us most, ball wipes and the next
   war's open slots (from the Signups tab). **Result: Auto** reads the fort results that newer Ikusa
-  versions log; pick Won / Lost / Liberated by hand when it can't tell.
+  versions log; pick Won / Lost / Liberated by hand when it can't tell. Times are Discord timestamps, so every
+  reader sees them in their own timezone (the war is taken to start at 20:00 your time). The
+  **Post-war report** tab shows a Discord-style preview (or the raw text) before you copy.
 - **Ball wipes**: moments when 6+ of us died within 10 s (both adjustable). For each wipe: time, where,
   who died first (yellow = died alone seconds before the rest: overextended or a bad engage), which
   enemy players got the kills, how many we killed back, and whether the BSR targets were alive
