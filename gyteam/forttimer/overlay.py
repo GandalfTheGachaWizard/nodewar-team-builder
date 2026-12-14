@@ -17,7 +17,8 @@ from pathlib import Path
 
 from PyQt6.QtCore import QSocketNotifier, Qt, QTimer
 from PyQt6.QtGui import QFont, QPixmap
-from PyQt6.QtWidgets import QApplication, QHBoxLayout, QLabel, QMenu, QPushButton, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import (QApplication, QHBoxLayout, QLabel, QMenu, QPushButton, QSizePolicy, QVBoxLayout,
+                             QWidget)
 
 from . import board as B
 from . import ipc, layershell
@@ -146,6 +147,7 @@ class Overlay(QWidget):
 
         bar = QWidget()
         bar.setObjectName("bar")
+        bar.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         top = QHBoxLayout(bar)
         top.setContentsMargins(8, 4, 6, 4)
         self.logo = QLabel()
@@ -302,7 +304,18 @@ class Overlay(QWidget):
             ago = int(now - self.board["scanned_at"])
             msg = f"last scan {ago // 60}m {ago % 60:02d}s ago"
         self.status.setText(msg)
-        self.adjustSize()
+        self._fit()
+        QTimer.singleShot(0, self._fit)        # again once Qt has re-measured the new text
+
+    def _fit(self):
+        """Shrink/grow to the content (adjustSize alone never shrinks a top-level window)."""
+        self.panel.layout().activate()
+        self.layout().activate()
+        hint = self.sizeHint()
+        if hint != self.size():
+            if self.s["corner"].startswith("bottom") and self.lw is None and self.isVisible():
+                self.move(self.x(), self.y() + self.height() - hint.height())
+            self.resize(hint)
 
     def set_message(self, msg: str):
         self.msg = msg
