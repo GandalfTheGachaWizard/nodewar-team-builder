@@ -139,7 +139,7 @@ def fort_cli(argv) -> int:
         for r in B.rows(b):
             right = {"timer": B.fmt_remaining(r.remaining), "ended": "ended", "?": "? (no timer)",
                      "unread": "timer not read", "unseen": "not scanned", "empty": "no fort"}[r.state]
-            print(f"  {r.site:<28} {r.guild:<18} {right}")
+            print(f"  {r.site:<28} {right}")
 
     if cmd == "fort-show":
         show(B.load_board())

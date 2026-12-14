@@ -1,7 +1,7 @@
 {
  "files": {
-  "__init__.py": "f2b9b1877e179154fbcaee73818ba98a97c3acab368601828ce30420adc4e282",
-  "__main__.py": "1760d52fc0d3365263eac56fa780d742ffb9b0a1515385cffec36c8060b1a488",
+  "__init__.py": "34bae44362c0b202515461defab0d75d75b8d62ebd0ff8684a1d7233dd805f93",
+  "__main__.py": "6a0bf59a7d03122b0f96aaf98247ef2ff2f3ac3f01794cd6158b6be5c9f39abb",
   "builder.py": "ec376016966ad32f5b87480fc29d369f0d1f3a051218d098bece9193344155b1",
   "cotton.png": "96703ae09814e92f578afc715bb4873bd5b27b3d1314dd2ee7e619bb0e87e29b",
   "forttimer/__init__.py": "264d31c4db3b31521307eceb58224d5ba1c42af23c88a0e8b99c41e2bf5a8e35",
@@ -12,12 +12,12 @@
   "forttimer/ipc.py": "b0ad401e8e6a4107b6a146f0de9013552f4821edded2a76bd0e79a33b22fb4fc",
   "forttimer/layershell.py": "743abea44d63a31179787110c50f92fc6ddde153328f8cdbc09d7767da932a12",
   "forttimer/ocr.py": "9bb8a1b1a8976bd6e7631d19b5ece913f4a1720e20e075d4665fa5c076814b02",
-  "forttimer/overlay.py": "84e1d31681ef8d540a61eeb4b45c20c22482f637ebd92a43791fb3aa94cd973f",
+  "forttimer/overlay.py": "cf7bd3c5ef5f176d5fbfb625c5676f99383f3a4a81b280d88086871efd3bc911",
   "forttimer/paths.py": "a0d5ad3b9235fe484f304d6bf0e7277640279cc1f41e70d4540e604e6444ee27",
   "forttimer/reader.py": "d5ec96d27576f2d884ef795bc0632a524bbfab1f7cce045a22de3d0e0afd8b06",
   "forttimer/scanner.py": "a2fc0e600fdd2d6cb2b3ee85b5b2b0a99176164bb3a3829c09e1225e5ee01865",
   "forttimer/settings.py": "2604cc1486afff3e9aba4107dbf6837d25da1e7bd505fd5d2fc86d15c83b517a",
-  "forttimer/tab.py": "f485cc82d8eb071a92bba1dc354abfb6d85cbe490dbd4b85df90a440b9b652b8",
+  "forttimer/tab.py": "e324dfda4016f0d364e2a722e01649b9d08c10a2b9f3eb24ffb104b5f67b8bcf",
   "gui.py": "92b8ffe295d35d89494c16290d2bbbd129fe97ff15657c5a97538d7eb5a39df8",
   "guildcheck.py": "6587cf23a9b18cb273c4312198939b38dcadcc74cf83f84e0b0cb19f8de7a20e",
   "guildyapper.py": "e815e57fd608ca7c4a5856c6f0226e1427b816f08926e7157c3374cf350d03dd",
@@ -32,5 +32,5 @@
   "roster.py": "30048bf6ffd165df9bbb726d0c7b836133bf17849625cf50e24abec8d7f1bd65",
   "signups.py": "0f4cbbcc3b5b26797ecb2bb2056316b94142afd72b8f8ac20c7d2a2749d45360"
  },
- "sig": "2c67cea34b30cf579dad3863ad4b3354750cf7f8dff5ffca95a76e66e90a1a527bf7ab3cac5dc65cbecfe156d22885bada8eb5845cfc93e2bb6e7dcab127a90a"
+ "sig": "a3107d76671b1b75d668ac0334e921716c12e12a5a529c02f57b80b96741cdeee6b54bd7ec4fe02e3d368a721f9447efd3ad487a2da4a633d2ad5a08b224b309"
 }

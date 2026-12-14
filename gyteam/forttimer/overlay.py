@@ -104,7 +104,6 @@ def board_html(rows, show_empty=True, cotton=True) -> str:
             right = STATE_TEXT[r.state]
         html.append(
             f"<tr><td><font color='{col}'>{_esc(r.site)}</font>&nbsp;&nbsp;</td>"
-            f"<td><font color='{color('#b5a5a9', cotton)}'>{_esc(r.guild)}</font>&nbsp;&nbsp;</td>"
             f"<td align=right><font color='{col}'>{right}</font></td></tr>")
     html.append("</table>")
     return "".join(html)

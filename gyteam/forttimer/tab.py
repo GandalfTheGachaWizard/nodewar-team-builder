@@ -27,7 +27,7 @@ from .overlay import COLORS, LEGEND, Overlay, color, is_cotton, time_color, want
 APP_DIR = Path(__file__).resolve().parent.parent          # .../gyteam
 STATE_TEXT = {"timer": "", "ended": "ended", "?": "? no timer", "unread": "timer not read",
               "empty": "no fort", "unseen": "not scanned"}
-COLS = ["Fort site", "Territory", "Guild", "Time left", "Read"]
+COLS = ["Node", "Time left"]
 
 
 def parse_duration(text: str) -> int | None:
@@ -115,12 +115,14 @@ class FortTab(QWidget):
         self.table.setToolTip(LEGEND + "\n\nRight-click a row to set or fix its timer by hand.")
         h = self.table.horizontalHeader()
         h.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
-        for c in (1, 2, 3, 4):
-            h.setSectionResizeMode(c, QHeaderView.ResizeMode.ResizeToContents)
+        h.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
         big = QFont()
         big.setPointSize(12)
         self.table.setFont(big)
-        lay.addWidget(self.table, 1)
+        self.table.setMaximumWidth(560)
+        self.table.setMinimumWidth(380)
+        self.table.horizontalHeader().setMinimumSectionSize(110)
+        lay.addWidget(self.table, 1, Qt.AlignmentFlag.AlignLeft)
         self.hidden_note = QLabel("Timers are hidden in this tab (overlay only). "
                                   "Tick “Show timers in this tab” to list them here.")
         self.hidden_note.setObjectName("muted")
@@ -459,14 +461,14 @@ class FortTab(QWidget):
 
     def _fill(self, rows, now):
         cotton = is_cotton()
-        sig = tuple((r.key, r.site, r.state, r.guild, r.manual) for r in rows)
+        sig = tuple((r.key, r.site, r.state, r.manual) for r in rows)
         if sig != self._sig:
             self._sig = sig
             self.table.setRowCount(len(rows))
             for i, r in enumerate(rows):
-                for c, v in enumerate([r.site, r.territory, r.guild, "", ""]):
+                for c, v in enumerate([r.site, ""]):
                     it = QTableWidgetItem(v)
-                    if c == 3:
+                    if c == 1:
                         it.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
                     self.table.setItem(i, c, it)
                 self.table.item(i, 0).setData(Qt.ItemDataRole.UserRole,
@@ -476,7 +478,7 @@ class FortTab(QWidget):
             t = B.fmt_remaining(r.remaining) if r.state == "timer" else STATE_TEXT[r.state]
             if r.manual and r.state == "timer":
                 t += " ✎"
-            it = self.table.item(i, 3)
+            it = self.table.item(i, 1)
             it.setText(t)
             f = it.font()
             f.setBold(r.state == "timer")
@@ -486,7 +488,7 @@ class FortTab(QWidget):
                 read = ("set by hand " if r.manual else "") + f"{ago // 60}m {ago % 60:02d}s ago"
             else:
                 read = ""
-            self.table.item(i, 4).setText(read)
+            tip = f"{r.site} ({r.territory})" + (f"\nread {read}" if read else "")
             for c in range(len(COLS)):
-                self.table.item(i, c).setForeground(QBrush(QColor(col if c in (0, 3) else
-                                                                  color("#b5a5a9", cotton))))
+                self.table.item(i, c).setForeground(QBrush(QColor(col)))
+                self.table.item(i, c).setToolTip(tip)
