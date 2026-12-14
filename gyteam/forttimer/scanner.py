@@ -1,0 +1,78 @@
+"""One scan = capture (or load) a frame, OCR it, merge into the board.
+
+Timing: a fort's end time is anchored to the moment the frame was captured
+(the midpoint of the grim call, ~20 ms), NOT to when OCR finished, so the
+seconds spent on OCR are already accounted for. The game itself only shows
+whole seconds, so every read carries up to 1 s of rounding.
+"""
+from __future__ import annotations
+
+import os
+import time
+from dataclasses import dataclass, field
+
+from . import board as B
+from .reader import ScanResult, read_file, read_frame
+
+OLD_FILE_S = 2 * 3600
+
+
+@dataclass
+class Outcome:
+    result: ScanResult
+    captured_at: float          # when the frame was taken (epoch s)
+    ocr_s: float                # how long reading took (already compensated)
+    source: str
+    notes: list = field(default_factory=list)
+
+    @property
+    def timers(self):
+        return sum(1 for f in self.result.forts if f.timer_s is not None)
+
+    def text(self) -> str:
+        n = len(self.result.forts)
+        if not n:
+            msg = "no fort labels found: open the world map (M) on the war area and zoom in"
+        else:
+            msg = f"{n} fort(s), {self.timers} timer(s) read"
+        lag = time.time() - self.captured_at
+        msg += f" · OCR {self.ocr_s:.1f} s (compensated, timers count from capture)"
+        if lag > 60:
+            msg += f" · frame is {int(lag // 60)} min old"
+        return "\n".join([msg] + self.notes + list(self.result.notes))
+
+
+def scan_game() -> Outcome:
+    from .capture import capture_game
+    img, desc, t_cap = capture_game()
+    t1 = time.time()
+    res = read_frame(img)
+    return Outcome(res, t_cap, time.time() - t1, desc)
+
+
+def scan_image(path: str, now: float | None = None) -> Outcome:
+    """Screenshot file: count from the file's modification time when it is recent
+    (a screenshot saved by the game/screenshot tool), else from now."""
+    now = time.time() if now is None else now
+    notes = []
+    try:
+        mt = os.path.getmtime(path)
+    except OSError:
+        mt = now
+    if 0 <= now - mt <= OLD_FILE_S:
+        cap = mt
+    else:
+        cap = now
+        notes.append("old file: its timers are counted from now, not from when it was taken")
+    t1 = time.time()
+    res = read_file(path)
+    return Outcome(res, cap, time.time() - t1, os.path.basename(path), notes)
+
+
+def apply(out: Outcome) -> dict:
+    b = B.merge_scan(B.load_board(), out.result, out.captured_at)
+    b["last_scan"] = {"captured_at": out.captured_at, "ocr_s": round(out.ocr_s, 2),
+                      "source": out.source, "forts": len(out.result.forts),
+                      "timers": out.timers}
+    B.save_board(b)
+    return b

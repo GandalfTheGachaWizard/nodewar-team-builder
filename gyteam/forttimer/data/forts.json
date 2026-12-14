@@ -1,0 +1,16 @@
+{
+  "_comment": "Occupation-mode Node War fort sites per territory (official NA/EU Adventurer's Guide, Node War page, edited 2026-12-10). Names must match nodes.json. Copy this file to ~/.config/nwtimer/forts.json to override.",
+  "groups": {
+    "Balenos/Serendia": ["Balenos", "Serendia"],
+    "Calpheon/Ulukita": ["Calpheon", "Ulukita"],
+    "Valencia/Edania": ["Valencia", "Edania"]
+  },
+  "territories": {
+    "Balenos": ["Altar of Agris", "Wolf Hills", "Bartali Farm", "Western Guard Camp", "Cron Castle", "Forest of Plunder"],
+    "Serendia": ["Castle Ruins", "Bloody Monastery", "Alejandro Farm", "Glish Swamp", "Biraghi Den", "Orc Camp"],
+    "Calpheon": ["Khuruto Cave", "Trina Fort", "Longleaf Tree Sentry Post", "Hexe Sanctuary", "Quint Hill", "Calpheon Castle Site"],
+    "Ulukita": ["City of the Dead", "Shakhtar Wilds", "Tungrad Ruins", "Karasi Canyon", "Neruda Plain", "Atessahra"],
+    "Valencia": ["Rakshan Observatory", "Pilgrim's Sanctum: Fast", "Altas Farmland", "Ancado Coast", "Valencia Castle", "Areha Palm Forest"],
+    "Edania": ["Azure Battlefield", "Great Red Spot", "Escar Mountains", "Crossroads of Defiance", "Neftak Outpost", "Great White Spot"]
+  }
+}

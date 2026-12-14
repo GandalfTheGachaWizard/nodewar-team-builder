@@ -145,8 +145,14 @@ _TEXT = {".py", ".svg", ".json"}
 
 
 def sealed_files(root: Path = _HERE) -> list[Path]:
-    return sorted(p for p in root.iterdir()
-                  if p.is_file() and p.suffix in SEALED_SUFFIXES and p.name != "seal.json")
+    """Every app file, sub-packages included (forttimer/…)."""
+    return sorted(p for p in root.rglob("*")
+                  if p.is_file() and p.suffix in SEALED_SUFFIXES and p.name != "seal.json"
+                  and "__pycache__" not in p.parts)
+
+
+def seal_name(p: Path, root: Path = _HERE) -> str:
+    return p.relative_to(root).as_posix()
 
 
 def file_hash(p: Path) -> str:
@@ -170,7 +176,7 @@ def integrity_problems() -> list[str]:
     if not ed25519_verify(_PUBKEY, seal_message(files), sig):
         return ["seal.json signature invalid"]
     problems = []
-    present = {p.name: p for p in sealed_files()}
+    present = {seal_name(p): p for p in sealed_files()}
     for name, h in files.items():
         p = present.pop(name, None)
         if p is None:

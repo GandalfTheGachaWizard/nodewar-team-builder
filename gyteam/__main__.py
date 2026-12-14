@@ -97,6 +97,21 @@ def selftest(args):
             rep["team"] = len(res.team)
         from PyQt6.QtWidgets import QApplication
         rep["qt"] = QApplication is not None
+        import numpy as np
+        from .forttimer import reader
+        frame = np.zeros((900, 1600, 3), np.uint8)
+        rep["forttimer"] = {"forts": len(reader.read_frame(frame).forts), "nodes": len(reader.load_nodes())}
+        from .forttimer import capture
+        if capture.IS_WIN:
+            rep["forttimer"]["game_window"] = capture._win_find_game()   # None on the build machine
+        app = QApplication.instance() or QApplication(sys.argv[:1])
+        from .forttimer.tab import FortTab
+        tab = FortTab(None)
+        tab.set_overlay(True)
+        app.processEvents()
+        rep["forttimer"]["overlay"] = bool(tab.ov is not None and tab.ov.isVisible())
+        tab.set_overlay(False)
+        tab.server.close()
         rep["ok"] = not rep["integrity"]
     except Exception as e:      # report, don't crash
         rep["ok"], rep["error"] = False, f"{type(e).__name__}: {e}"
@@ -104,8 +119,76 @@ def selftest(args):
         json.dump(rep, f, indent=1)
 
 
+FORT_HELP = """Fort timer commands:
+  gyteam fort-scan [--image F]   scan now (asks the running app, else scans itself)
+  gyteam fort-show               print the fort board with live remaining times
+  gyteam fort-clear              forget all forts
+  gyteam fort-debug F [OUT]      read a screenshot and write an annotated PNG"""
+
+
+def fort_cli(argv) -> int:
+    from .forttimer import board as B, ipc, scanner
+    cmd, rest = argv[0], argv[1:]
+    if cmd == "--fort-overlay":
+        from .forttimer.overlay import main as om
+        return om()
+
+    def show(b):
+        for line in B.summary(b):
+            print(line)
+        for r in B.rows(b):
+            right = {"timer": B.fmt_remaining(r.remaining), "ended": "ended", "?": "? (no timer)",
+                     "unread": "timer not read", "unseen": "not scanned", "empty": "no fort"}[r.state]
+            print(f"  {r.site:<28} {r.guild:<18} {right}")
+
+    if cmd == "fort-show":
+        show(B.load_board())
+        return 0
+    if cmd == "fort-clear":
+        if ipc.ask("clear") != "ok":
+            B.save_board(B.empty_board())
+        print("cleared")
+        return 0
+    if cmd == "fort-scan":
+        image = rest[rest.index("--image") + 1] if "--image" in rest else None
+        if not image and ipc.ask("scan") == "ok":
+            print("the running app is scanning")
+            return 0
+        try:
+            out = scanner.scan_image(image) if image else scanner.scan_game()
+        except Exception as e:  # noqa: BLE001
+            print(f"scan failed: {e}", file=sys.stderr)
+            return 1
+        b = scanner.apply(out)
+        print(out.text())
+        show(b)
+        return 0
+    if cmd == "fort-debug" and rest:
+        import cv2
+        from .forttimer.reader import read_frame
+        img = cv2.imread(rest[0])
+        res = read_frame(img)
+        for name, x, y in res.landmarks:
+            cv2.circle(img, (x, y), 5, (255, 200, 0), 2)
+            cv2.putText(img, name, (x + 6, y), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (255, 200, 0), 1)
+        for f in res.forts:
+            cv2.rectangle(img, (f.x - f.w // 2, f.y - f.h // 2), (f.x + f.w // 2, f.y + f.h // 2), (0, 0, 255), 2)
+            t = f"{f.timer_s}s" if f.timer_s is not None else ("?" if f.unknown else "-")
+            cv2.putText(img, f"{f.site or f.near}: {t}", (f.x - f.w // 2, f.y + f.h + 18),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 255), 2)
+        out = rest[1] if len(rest) > 1 else rest[0].rsplit(".", 1)[0] + "_debug.png"
+        cv2.imwrite(out, img)
+        print(out)
+        return 0
+    print(FORT_HELP)
+    return 2
+
+
 def main():
-    ap = argparse.ArgumentParser(prog="gyteam", description="GuildYapper node war team builder")
+    if len(sys.argv) > 1 and (sys.argv[1].startswith("fort-") or sys.argv[1] == "--fort-overlay"):
+        sys.exit(fort_cli(sys.argv[1:]))
+    ap = argparse.ArgumentParser(prog="gyteam", epilog=FORT_HELP,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter, description="GuildYapper node war team builder")
     ap.add_argument("csv", nargs="?", help="GuildYapper roster CSV export")
     ap.add_argument("--cli", action="store_true", help="print the team instead of opening the GUI")
     ap.add_argument("--tier", type=int, choices=(1, 2), default=1)

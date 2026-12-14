@@ -685,6 +685,15 @@ class Main(QMainWindow):
         self.tabs.addTab(self._roster_tab(), "Roster")
         self.tabs.addTab(self._meta_tab(), "Class meta")
         self.tabs.addTab(self._ikusa_tab(), "War log (Ikusa)")
+        self.fort_tab = None
+        try:
+            from .forttimer.tab import FortTab
+            self.fort_tab = FortTab(self, logo_label(30))
+            self.tabs.addTab(self.fort_tab, "Fort timers")
+        except ImportError as e:        # numpy / OpenCV missing when running from source
+            note = QLabel(f"Fort timers need numpy and OpenCV: pip install numpy opencv-python-headless\n({e})")
+            note.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            self.tabs.addTab(note, "Fort timers")
         lay.addWidget(self.tabs, 1)
         self.setCentralWidget(root)
         self.status = self.statusBar()
@@ -1286,6 +1295,8 @@ class Main(QMainWindow):
         self.key_btn.setText("KEY" if branded() else f"🔑 {cur.guild}")
         self.key_btn.setToolTip(kofi_html() if branded() else f"Licensed to {cur.guild}")
         self.setWindowTitle(("Cotton · " if branded() else "") + f"Node War Team Builder {__version__}")
+        if getattr(self, "fort_tab", None) is not None:
+            self.fort_tab.rebrand()
 
     def _cotton_gate(self, source: str, guild: str) -> bool:
         """Lock the app until THANK YOU COTTON! is typed (data from another guild)."""
@@ -2018,6 +2029,8 @@ class Main(QMainWindow):
 
     def closeEvent(self, e):
         self._save_cfg()
+        if getattr(self, "fort_tab", None) is not None:
+            self.fort_tab.shutdown()
         if self._thread:
             self._thread.quit()
             self._thread.wait(3000)

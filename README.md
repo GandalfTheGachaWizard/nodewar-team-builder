@@ -50,6 +50,7 @@
 | 🔄 | **Substitutions** | Mark someone Away (right-click) and the best replacement is swapped in automatically; a 3-deep backup plan for every starter. |
 | 💬 | **Copy for Discord** | Main platoon by role, Flex, Defense, BSR targets, swaps, who to invite, bench, formatted for Discord. |
 | 🔥 | **BSR targets** | Names who the team feeds Black Spirit's Rage to: the best rage classes (Succession Berserker, Awakening Valkyrie, Succession Corsair, Seraph…), strongest player first. Shown in the Team tab and the Discord text. |
+| ⏱ | **Fort timers** | Open the world map, press **Scan game**: every enemy fort timer on screen is read once (OCR) and counted down in the tab and in a Cotton-themed in-game overlay. Hotkey: `gyteam fort-scan`. |
 | 📊 | **Roster & class meta** | Every member with value, rating, avg damage, CC, healing, ally heal, K/D, attendance and gear. Class ratings are 50 % tier list + 50 % measured capped-war performance. |
 | ⚔️ | **War log (Ikusa)** | Load an Ikusa `*.ikusa.json` session: who did better than their class average, who underperformed, role and class K/D, enemy breakdown and which classes to recruit. |
 | 🖥 | **CLI** | Everything headless: `python -m gyteam --cli roster.csv --signups post.png`. |
@@ -165,6 +166,7 @@ your key.
 gyteam/            the app (PyQt6 GUI + CLI)
   builder.py       scoring, composition optimiser, invites, Discord text
   guildyapper.py   GuildYapper API client + class-meta model
+  forttimer/       Fort timers: map OCR, countdown board, in-game overlay
   signups.py       screenshot OCR + signup parsing
   ikusa.py         Ikusa war-log analysis
   guildcheck.py    guild detection for the Cotton lock / key binding

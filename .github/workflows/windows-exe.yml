@@ -19,7 +19,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install Python deps
-        run: python -m pip install --upgrade pip pyinstaller PyQt6 Pillow
+        run: python -m pip install --upgrade pip pyinstaller PyQt6 Pillow numpy opencv-python-headless
 
       - name: Get Tesseract OCR (bundled into the exe)
         shell: pwsh
@@ -58,6 +58,8 @@ jobs:
           if ($r.tesseract -notmatch "_MEI") { throw "bundled tesseract not used: $($r.tesseract)" }
           if ($r.ocr_chars -lt 100) { throw "OCR returned too little text" }
           if ($r.team -ne 30) { throw "team not built" }
+          if ($r.forttimer.nodes -lt 500) { throw "fort timer data missing" }
+          if (-not $r.forttimer.overlay) { throw "fort overlay did not open" }
           # GUI smoke test: must still be running after 20 s
           $env:QT_QPA_PLATFORM = "offscreen"
           $g = Start-Process -PassThru -FilePath dist\NodeWarTeamBuilder.exe

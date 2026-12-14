@@ -1,0 +1,3055 @@
+{
+"source": "shrddr/workermanjs exploration.json",
+"nodes": [
+{
+"name": "Aakman",
+"x": 813638,
+"z": -110341
+},
+{
+"name": "Aakshrad Mountains",
+"x": 301696,
+"z": -352624
+},
+{
+"name": "Aal's Revelation",
+"x": 486721,
+"z": 551989
+},
+{
+"name": "Abandoned Iron Mine",
+"x": 319879,
+"z": -126855
+},
+{
+"name": "Abandoned Iron Mine Entrance",
+"x": 283875,
+"z": -109841
+},
+{
+"name": "Abandoned Iron Mine Rhutum District",
+"x": 358406,
+"z": -126281
+},
+{
+"name": "Abandoned Iron Mine Saunil District",
+"x": 342440,
+"z": -159913
+},
+{
+"name": "Abandoned Land",
+"x": -277836,
+"z": -28615
+},
+{
+"name": "Abandoned Monastery",
+"x": -370212,
+"z": -178217
+},
+{
+"name": "Abandoned Quarry",
+"x": -159007,
+"z": -185902
+},
+{
+"name": "Abun",
+"x": 386870,
+"z": -142816
+},
+{
+"name": "Acher Guard Post",
+"x": -514917,
+"z": -223369
+},
+{
+"name": "Acher Southern Camp",
+"x": -506567,
+"z": -491998
+},
+{
+"name": "Acher Western Camp",
+"x": -604782,
+"z": -289683
+},
+{
+"name": "Aetherion Castle",
+"x": 566128,
+"z": 570954
+},
+{
+"name": "Ahib Conflict Zone",
+"x": -244569,
+"z": -402057
+},
+{
+"name": "Ahto Farm",
+"x": 204968,
+"z": -20738
+},
+{
+"name": "Aigal Mountains",
+"x": 797991,
+"z": 807003
+},
+{
+"name": "Ajir Island",
+"x": 74721,
+"z": 324086
+},
+{
+"name": "Akum Rocky Mountain",
+"x": -234036,
+"z": -382428
+},
+{
+"name": "Al-Naha Island",
+"x": 36730,
+"z": 370254
+},
+{
+"name": "Albresser Island",
+"x": -330051,
+"z": 172260
+},
+{
+"name": "Alejandro Farm",
+"x": 9949,
+"z": -14269
+},
+{
+"name": "Alhena Islands",
+"x": 1258550,
+"z": 740627
+},
+{
+"name": "Almai Island",
+"x": -395052,
+"z": 337672
+},
+{
+"name": "Altar of Agris",
+"x": -59282,
+"z": 70192
+},
+{
+"name": "Altas Farmland",
+"x": 998115,
+"z": 333094
+},
+{
+"name": "Altinova",
+"x": 360611,
+"z": -57960
+},
+{
+"name": "Altinova Entrance",
+"x": 323355,
+"z": -71068
+},
+{
+"name": "Altinova Gateway",
+"x": 382931,
+"z": -9729
+},
+{
+"name": "Alumn Rock Valley",
+"x": 303586,
+"z": -161520
+},
+{
+"name": "Ancado Coast",
+"x": 891216,
+"z": 353626
+},
+{
+"name": "Ancado Inner Harbor",
+"x": 977120,
+"z": 336019
+},
+{
+"name": "Ancient Fissure",
+"x": 130363,
+"z": 25714
+},
+{
+"name": "Ancient Ruins",
+"x": 693452,
+"z": 579113
+},
+{
+"name": "Ancient Ruins Excavation Site",
+"x": 164338,
+"z": 9254
+},
+{
+"name": "Ancient Stone Chamber",
+"x": -41064,
+"z": 8242
+},
+{
+"name": "Anemoi Mountains",
+"x": 1052340,
+"z": 691551
+},
+{
+"name": "Angavu Outpost",
+"x": 1134250,
+"z": 686444
+},
+{
+"name": "Angie Island",
+"x": -131366,
+"z": 238017
+},
+{
+"name": "Anti-Troll Fortification",
+"x": -258727,
+"z": 8877
+},
+{
+"name": "Aphrodon Temple",
+"x": 1180190,
+"z": 778794
+},
+{
+"name": "Arakil Island",
+"x": 96743,
+"z": 223298
+},
+{
+"name": "Arcadia",
+"x": 976405,
+"z": 877575
+},
+{
+"name": "Areha Palm Forest",
+"x": 1232790,
+"z": 199861
+},
+{
+"name": "Arehaza",
+"x": 1267170,
+"z": 177948
+},
+{
+"name": "Aresion Temple",
+"x": 866330,
+"z": 769966
+},
+{
+"name": "Arita Island",
+"x": -239524,
+"z": 342047
+},
+{
+"name": "Ash Forest",
+"x": -504172,
+"z": -158171
+},
+{
+"name": "Asparkan",
+"x": 278377,
+"z": -195755
+},
+{
+"name": "Asula Highlands",
+"x": 249631,
+"z": -41219
+},
+{
+"name": "Atanis Pond",
+"x": -282988,
+"z": -363382
+},
+{
+"name": "Atessahra",
+"x": 334970,
+"z": -221799
+},
+{
+"name": "Aulis Coast",
+"x": 1195340,
+"z": 655548
+},
+{
+"name": "Awakening Bell",
+"x": 293141,
+"z": -24869
+},
+{
+"name": "Awina's Tail",
+"x": 177574,
+"z": -291191
+},
+{
+"name": "Azure Battlefield",
+"x": 583332,
+"z": 621826
+},
+{
+"name": "Baeza Island",
+"x": -439636,
+"z": 85688
+},
+{
+"name": "Bahit Sanctum",
+"x": -210169,
+"z": -481195
+},
+{
+"name": "Bain Farmland",
+"x": -248852,
+"z": -137605
+},
+{
+"name": "Balenos Forest",
+"x": 29970,
+"z": 46568
+},
+{
+"name": "Balenos River Mouth",
+"x": -89717,
+"z": 99580
+},
+{
+"name": "Balvege Island",
+"x": -93354,
+"z": 266197
+},
+{
+"name": "Bambu Valley",
+"x": 727582,
+"z": 371156
+},
+{
+"name": "Bandit's Den Byway",
+"x": -70797,
+"z": -4114
+},
+{
+"name": "Barater Island",
+"x": -325298,
+"z": 145943
+},
+{
+"name": "Baremi Island",
+"x": 6946,
+"z": 290557
+},
+{
+"name": "Barhan Camp",
+"x": 501095,
+"z": -308334
+},
+{
+"name": "Barhan Gateway",
+"x": 522973,
+"z": 30237
+},
+{
+"name": "Bari Forest",
+"x": -1105830,
+"z": 1421990
+},
+{
+"name": "Bartali Farm",
+"x": 11685,
+"z": 56102
+},
+{
+"name": "Bashim Base",
+"x": 478999,
+"z": -81717
+},
+{
+"name": "Basilisk Den",
+"x": 364028,
+"z": 41617
+},
+{
+"name": "Bazaar Farmland",
+"x": 578361,
+"z": 25750
+},
+{
+"name": "Beacon Entrance Post",
+"x": -214892,
+"z": -131749
+},
+{
+"name": "Behr",
+"x": -286482,
+"z": -237489
+},
+{
+"name": "Behr Downstream",
+"x": -272180,
+"z": -201499
+},
+{
+"name": "Behr Riverhead",
+"x": -302619,
+"z": -186153
+},
+{
+"name": "Beiruwa Island",
+"x": 84729,
+"z": 165217
+},
+{
+"name": "Beombawi Gate",
+"x": -1229820,
+"z": 1444380
+},
+{
+"name": "Beombawi Valley",
+"x": -1199430,
+"z": 1387610
+},
+{
+"name": "Bernianto Farm",
+"x": -230917,
+"z": 11949
+},
+{
+"name": "Biraghi Den",
+"x": -92204,
+"z": -28770
+},
+{
+"name": "Blood Wolf Settlement",
+"x": 68242,
+"z": -345612
+},
+{
+"name": "Bloody Monastery",
+"x": -23700,
+"z": -171934
+},
+{
+"name": "Boa Island",
+"x": 419550,
+"z": 372439
+},
+{
+"name": "Bomnae County",
+"x": -1069940,
+"z": 1122840
+},
+{
+"name": "Bradie Fortress",
+"x": -95809,
+"z": -72410
+},
+{
+"name": "Bree Tree Ruins",
+"x": -220778,
+"z": 52499
+},
+{
+"name": "Brellin Farm",
+"x": -408237,
+"z": 18665
+},
+{
+"name": "Bronte's Bolt",
+"x": 160469,
+"z": -455726
+},
+{
+"name": "Bukpo",
+"x": -1342820,
+"z": 1510130
+},
+{
+"name": "Byeolli Forest",
+"x": -1425220,
+"z": 1457170
+},
+{
+"name": "Byukgye Island",
+"x": -1229970,
+"z": 1073860
+},
+{
+"name": "Cadry Ruins",
+"x": 435954,
+"z": 82571
+},
+{
+"name": "Caduil Forest",
+"x": -307512,
+"z": -378093
+},
+{
+"name": "Calpheon",
+"x": -250206,
+"z": -53631
+},
+{
+"name": "Calpheon Castle",
+"x": -348106,
+"z": -54156
+},
+{
+"name": "Calpheon Castle Site",
+"x": -326922,
+"z": -70630
+},
+{
+"name": "Calpheon Castle Western Forest",
+"x": -384278,
+"z": -95538
+},
+{
+"name": "Calpheon Northwestern Outpost",
+"x": -443854,
+"z": 1308
+},
+{
+"name": "Camp Balacs",
+"x": 88812,
+"z": -434728
+},
+{
+"name": "Cantusa Desert",
+"x": 1163740,
+"z": -154462
+},
+{
+"name": "Canyon of Corruption",
+"x": 177576,
+"z": 42952
+},
+{
+"name": "Caphras Cave",
+"x": -189962,
+"z": 51732
+},
+{
+"name": "Capotia",
+"x": 551095,
+"z": 37857
+},
+{
+"name": "Casta Farm",
+"x": -123096,
+"z": 116693
+},
+{
+"name": "Castle Ruins",
+"x": 89168,
+"z": -100577
+},
+{
+"name": "Catfishman Camp",
+"x": -356925,
+"z": -96072
+},
+{
+"name": "Central Cantusa",
+"x": 1241660,
+"z": 51989
+},
+{
+"name": "Central Guard Camp",
+"x": 22307,
+"z": -90113
+},
+{
+"name": "Central Lemoria Camp",
+"x": -439091,
+"z": -377606
+},
+{
+"name": "Charbonneau Villa",
+"x": 94034,
+"z": -403331
+},
+{
+"name": "Cheongsa Island",
+"x": -864318,
+"z": 1334040
+},
+{
+"name": "Cheongsan Institute",
+"x": -1207910,
+"z": 1148260
+},
+{
+"name": "Chowon Gardens",
+"x": -1446790,
+"z": 1267570
+},
+{
+"name": "City of the Dead",
+"x": 284246,
+"z": -283849
+},
+{
+"name": "Cliff of Despair",
+"x": 515487,
+"z": 608621
+},
+{
+"name": "Cloud Pier",
+"x": -1519610,
+"z": 1099080
+},
+{
+"name": "Coastal Cave",
+"x": -26249,
+"z": 91749
+},
+{
+"name": "Coastal Cliff",
+"x": -57058,
+"z": 95951
+},
+{
+"name": "Cohen Farm",
+"x": -314224,
+"z": -41874
+},
+{
+"name": "Contaminated Farm",
+"x": -244038,
+"z": -23246
+},
+{
+"name": "Costa Farm",
+"x": 13321,
+"z": -62421
+},
+{
+"name": "Crescent Mountains",
+"x": 773384,
+"z": -170818
+},
+{
+"name": "Crescent Shrine",
+"x": 730906,
+"z": -201213
+},
+{
+"name": "Crioville",
+"x": -328778,
+"z": -261253
+},
+{
+"name": "Cron Castle",
+"x": 11273,
+"z": 122779
+},
+{
+"name": "Cron Castle Site",
+"x": 32893,
+"z": 116483
+},
+{
+"name": "Crossroads of Defiance",
+"x": 647818,
+"z": 612403
+},
+{
+"name": "Crow's Nest",
+"x": 247733,
+"z": 699212
+},
+{
+"name": "Crypt of Resting Thoughts",
+"x": -230721,
+"z": -516136
+},
+{
+"name": "Dalbeol Village",
+"x": -1129940,
+"z": 1272350
+},
+{
+"name": "Dallae Pier",
+"x": -994803,
+"z": 1341090
+},
+{
+"name": "Dane Canyon",
+"x": -187610,
+"z": -201187
+},
+{
+"name": "Dang Forest",
+"x": -1520120,
+"z": 1244840
+},
+{
+"name": "Darkseekers' Retreat",
+"x": 391902,
+"z": -283834
+},
+{
+"name": "Daton Island",
+"x": -443029,
+"z": 213565
+},
+{
+"name": "Delinghart Island",
+"x": 205951,
+"z": 200129
+},
+{
+"name": "Delmira Plantation",
+"x": -182305,
+"z": -566439
+},
+{
+"name": "Delphe Knights Castle",
+"x": -132979,
+"z": -46169
+},
+{
+"name": "Delphe Outpost",
+"x": -123180,
+"z": 4185
+},
+{
+"name": "Derelict Trade Post",
+"x": 27983,
+"z": -480476
+},
+{
+"name": "Derko Island",
+"x": 843205,
+"z": 415735
+},
+{
+"name": "Desert Naga Temple",
+"x": 546359,
+"z": 87216
+},
+{
+"name": "Deserted City of Runn",
+"x": 475591,
+"z": 176016
+},
+{
+"name": "Dias Farm",
+"x": -210973,
+"z": -32908
+},
+{
+"name": "Dokkebi Forest",
+"x": -1215750,
+"z": 1258110
+},
+{
+"name": "Dona Rocky Mountain",
+"x": 1167630,
+"z": 3223
+},
+{
+"name": "Dongmakgol Village",
+"x": -1504700,
+"z": 1375050
+},
+{
+"name": "Doomstill Pond",
+"x": 735339,
+"z": 564626
+},
+{
+"name": "Dormann Lumber Camp",
+"x": -35313,
+"z": -226421
+},
+{
+"name": "Drybranch Village",
+"x": -1115820,
+"z": 1139580
+},
+{
+"name": "Duch Island",
+"x": -95026,
+"z": 207815
+},
+{
+"name": "Dume Ridges",
+"x": -1437460,
+"z": 1139290
+},
+{
+"name": "Dunde Island",
+"x": -381076,
+"z": 178841
+},
+{
+"name": "Dungryong Cave",
+"x": -1505850,
+"z": 1357250
+},
+{
+"name": "Duvencrune",
+"x": -48357,
+"z": -404589
+},
+{
+"name": "Duvencrune Farmland",
+"x": -73675,
+"z": -418209
+},
+{
+"name": "Eastern Border",
+"x": 99370,
+"z": -39348
+},
+{
+"name": "Eastern Gateway",
+"x": 69944,
+"z": -86742
+},
+{
+"name": "Eberdeen Island",
+"x": -360261,
+"z": 188740
+},
+{
+"name": "Ebony Opening",
+"x": 611454,
+"z": 646459
+},
+{
+"name": "Ehwaz Hill",
+"x": 61200,
+"z": 92402
+},
+{
+"name": "Eilton",
+"x": 169872,
+"z": -398374
+},
+{
+"name": "Elder's Bridge",
+"x": -268469,
+"z": 106982
+},
+{
+"name": "Elder's Bridge Post",
+"x": -262630,
+"z": 59635
+},
+{
+"name": "Elric Shrine",
+"x": 170964,
+"z": 75440
+},
+{
+"name": "Epeiros Mountains",
+"x": 750785,
+"z": 771256
+},
+{
+"name": "Ephde Rune Island",
+"x": 7231,
+"z": 165212
+},
+{
+"name": "Epheria Ridge",
+"x": -332956,
+"z": 75090
+},
+{
+"name": "Epheria Sentry Post",
+"x": -369289,
+"z": 26636
+},
+{
+"name": "Epheria Valley",
+"x": -344922,
+"z": 1688
+},
+{
+"name": "Erdal Farm",
+"x": 995260,
+"z": 224866
+},
+{
+"name": "Erethea's Belt",
+"x": 132373,
+"z": -375746
+},
+{
+"name": "Escar Mountains",
+"x": 531974,
+"z": 402934
+},
+{
+"name": "Esfah Island",
+"x": 422234,
+"z": 239025
+},
+{
+"name": "Euphetar Mountains",
+"x": 640037,
+"z": 576505
+},
+{
+"name": "Event Horizon",
+"x": 832204,
+"z": 652610
+},
+{
+"name": "Eveto Island",
+"x": -85396,
+"z": 220655
+},
+{
+"name": "Faith's Resting Place",
+"x": 627250,
+"z": 524008
+},
+{
+"name": "Falres Dairy Farm",
+"x": -199147,
+"z": -62635
+},
+{
+"name": "Finto Farm",
+"x": 38477,
+"z": 80101
+},
+{
+"name": "Florin",
+"x": -170864,
+"z": 54744
+},
+{
+"name": "Florin Gateway",
+"x": -198865,
+"z": 131847
+},
+{
+"name": "Flower-sunken Swamp",
+"x": -1460010,
+"z": 1419360
+},
+{
+"name": "Fohalam Farm",
+"x": 985941,
+"z": 176471
+},
+{
+"name": "Foot of Terrmian Mountain",
+"x": -273830,
+"z": 126789
+},
+{
+"name": "Forest of Plunder",
+"x": 42040,
+"z": 62605
+},
+{
+"name": "Forest of Seclusion",
+"x": -48821,
+"z": 22596
+},
+{
+"name": "Forgotten Gateway",
+"x": 127665,
+"z": -260158
+},
+{
+"name": "Forgotten Mountain",
+"x": -151515,
+"z": -542117
+},
+{
+"name": "Fountain of Origin",
+"x": -152817,
+"z": -315614
+},
+{
+"name": "Frozen Halo",
+"x": 617526,
+"z": 455827
+},
+{
+"name": "Gabino Farm",
+"x": -293005,
+"z": -70783
+},
+{
+"name": "Gahaz Bandits' Lair",
+"x": 651174,
+"z": 336003
+},
+{
+"name": "Garden of Immortality",
+"x": 685416,
+"z": 660526
+},
+{
+"name": "Garmoth's Nest",
+"x": -21964,
+"z": -329086
+},
+{
+"name": "Gavinya Coastal Cliff",
+"x": 1163610,
+"z": 514146
+},
+{
+"name": "Gavinya Great Crater",
+"x": 1093740,
+"z": 488521
+},
+{
+"name": "Gavinya Volcano Zone",
+"x": 1166230,
+"z": 442864
+},
+{
+"name": "Gayak Altar",
+"x": -128428,
+"z": -443059
+},
+{
+"name": "Gehaku Plain",
+"x": -135798,
+"z": -204435
+},
+{
+"name": "Geogugwi Cave",
+"x": -1480840,
+"z": 1225960
+},
+{
+"name": "Gervish Mountains",
+"x": 13845,
+"z": -285698
+},
+{
+"name": "Gianin Farm",
+"x": -119323,
+"z": -178080
+},
+{
+"name": "Ginburrey Island",
+"x": -451474,
+"z": 149315
+},
+{
+"name": "Glish",
+"x": -18791,
+"z": -121165
+},
+{
+"name": "Glish Ruins",
+"x": 33421,
+"z": -110650
+},
+{
+"name": "Glish Swamp",
+"x": -33169,
+"z": -108733
+},
+{
+"name": "Glutoni Cave",
+"x": -178187,
+"z": -144115
+},
+{
+"name": "Goblin Cave",
+"x": 56473,
+"z": 50426
+},
+{
+"name": "Godu Village",
+"x": -1419030,
+"z": 1239160
+},
+{
+"name": "Golden Pig Cave",
+"x": -1148250,
+"z": 1152180
+},
+{
+"name": "Gorgo Rock Belt",
+"x": 393559,
+"z": 39584
+},
+{
+"name": "Gowun Plateau",
+"x": -1162750,
+"z": 1190940
+},
+{
+"name": "Great Dark Spot",
+"x": 507986,
+"z": 723849
+},
+{
+"name": "Great Red Spot",
+"x": 671903,
+"z": 553828
+},
+{
+"name": "Great White Spot",
+"x": 590728,
+"z": 487198
+},
+{
+"name": "Gr\u00e1na",
+"x": -513875,
+"z": -458652
+},
+{
+"name": "Gr\u00e1ndiha",
+"x": -559743,
+"z": -476904
+},
+{
+"name": "Guiding Accretion",
+"x": 914310,
+"z": 617273
+},
+{
+"name": "Gyfin Rhasia Temple",
+"x": -485565,
+"z": -517939
+},
+{
+"name": "Haemo Island",
+"x": -1349680,
+"z": 1025630
+},
+{
+"name": "Hakinza Sanctuary",
+"x": 539393,
+"z": 477532
+},
+{
+"name": "Hakoven Island",
+"x": 1252450,
+"z": 547567
+},
+{
+"name": "Halmad Island",
+"x": 558999,
+"z": 333684
+},
+{
+"name": "Hanji County",
+"x": -1324280,
+"z": 1242690
+},
+{
+"name": "Harak's Shelter",
+"x": -109449,
+"z": -387071
+},
+{
+"name": "Hasrah Cliff",
+"x": 189607,
+"z": -160661
+},
+{
+"name": "Heidel",
+"x": 43739,
+"z": -36179
+},
+{
+"name": "Heidel Pass",
+"x": 44220,
+"z": 30062
+},
+{
+"name": "Helms Post",
+"x": 121622,
+"z": 59502
+},
+{
+"name": "Hermesia Inner Castle",
+"x": 1049410,
+"z": 829534
+},
+{
+"name": "Hexe Sanctuary",
+"x": -231088,
+"z": -251993
+},
+{
+"name": "Hexe Stone Wall",
+"x": -171746,
+"z": -241757
+},
+{
+"name": "Highland Junction",
+"x": 270053,
+"z": -78021
+},
+{
+"name": "Holbon",
+"x": -1519260,
+"z": 1125890
+},
+{
+"name": "Holo Forest",
+"x": -441231,
+"z": -353628
+},
+{
+"name": "Honglim Base",
+"x": -1084290,
+"z": 1198410
+},
+{
+"name": "Hope Pier",
+"x": 539135,
+"z": 299499
+},
+{
+"name": "Horai's Mouth",
+"x": 773119,
+"z": 684588
+},
+{
+"name": "Hwasun Valley",
+"x": -1459940,
+"z": 1151940
+},
+{
+"name": "Ibellab Oasis",
+"x": 734650,
+"z": 196810
+},
+{
+"name": "Iliya Island",
+"x": 153562,
+"z": 289760
+},
+{
+"name": "Imp Cave",
+"x": -35190,
+"z": 60016
+},
+{
+"name": "Invernen Island",
+"x": -123249,
+"z": 303782
+},
+{
+"name": "Iris Canyon",
+"x": 760598,
+"z": 406195
+},
+{
+"name": "Isolated Sentry Post",
+"x": -286984,
+"z": -316
+},
+{
+"name": "Ivero Cliff",
+"x": 928558,
+"z": 468371
+},
+{
+"name": "Ivory Wasteland",
+"x": 1008570,
+"z": 496934
+},
+{
+"name": "Jade Starlight Forest",
+"x": 151697,
+"z": -494546
+},
+{
+"name": "Juur Sea",
+"x": -1172390,
+"z": 967917
+},
+{
+"name": "Juur Sea",
+"x": -485456,
+"z": 1625770
+},
+{
+"name": "Juur Sea",
+"x": -628104,
+"z": 1510620
+},
+{
+"name": "Juur Sea",
+"x": -797279,
+"z": 1317240
+},
+{
+"name": "Juur Sea",
+"x": -944380,
+"z": 1117870
+},
+{
+"name": "Juur Sea",
+"x": -1273330,
+"z": 933392
+},
+{
+"name": "Juur Sea",
+"x": -1474840,
+"z": 871418
+},
+{
+"name": "Kamasylve Temple",
+"x": 148023,
+"z": -33976
+},
+{
+"name": "Kamasylvia Castle",
+"x": -547882,
+"z": -559954
+},
+{
+"name": "Kamasylvia Vicinity",
+"x": -251721,
+"z": -306699
+},
+{
+"name": "Kanvera Island",
+"x": 82274,
+"z": 241286
+},
+{
+"name": "Karanda Ridge",
+"x": -123130,
+"z": 33133
+},
+{
+"name": "Karasi Canyon",
+"x": 448063,
+"z": -314751
+},
+{
+"name": "Kashuma Island",
+"x": 589314,
+"z": 372650
+},
+{
+"name": "Kasula Farm",
+"x": 243568,
+"z": -77109
+},
+{
+"name": "Keplan",
+"x": -156258,
+"z": -152556
+},
+{
+"name": "Keplan Hill",
+"x": -146480,
+"z": -161945
+},
+{
+"name": "Keplan Quarry",
+"x": -154453,
+"z": -132095
+},
+{
+"name": "Keplan Vicinity",
+"x": -121026,
+"z": -141513
+},
+{
+"name": "Kermelun Wilds",
+"x": 402579,
+"z": -211769
+},
+{
+"name": "Khalk Canyon",
+"x": -212148,
+"z": -423074
+},
+{
+"name": "Khimut Lumber Camp",
+"x": 109532,
+"z": -209077
+},
+{
+"name": "Khuruto Cave",
+"x": -165422,
+"z": -3992
+},
+{
+"name": "Kisleev Crag",
+"x": 365164,
+"z": 105182
+},
+{
+"name": "Kmach Canyon",
+"x": 766617,
+"z": 355961
+},
+{
+"name": "Krogdalo's Trace",
+"x": -587369,
+"z": -407107
+},
+{
+"name": "Kuiper Cliffs",
+"x": 845153,
+"z": 486821
+},
+{
+"name": "Kuit Islands",
+"x": -348511,
+"z": 390896
+},
+{
+"name": "Kunid's Vacation Spot",
+"x": 403646,
+"z": 97768
+},
+{
+"name": "Kusha",
+"x": 229362,
+"z": 72957
+},
+{
+"name": "La O'delle",
+"x": -302325,
+"z": -602559
+},
+{
+"name": "Lake Flondor",
+"x": -470258,
+"z": -413458
+},
+{
+"name": "Lake Kaia",
+"x": -341998,
+"z": -108965
+},
+{
+"name": "Leical Falls",
+"x": 386105,
+"z": 131364
+},
+{
+"name": "Lema Island",
+"x": -56891,
+"z": 397108
+},
+{
+"name": "Lemoria Beacon Towers",
+"x": -452839,
+"z": -471646
+},
+{
+"name": "Lemoria Guard Post",
+"x": -260986,
+"z": -339183
+},
+{
+"name": "Lerao Island",
+"x": 268242,
+"z": 520144
+},
+{
+"name": "Lisz Island",
+"x": -233814,
+"z": 266645
+},
+{
+"name": "Litovan Mountains",
+"x": 720240,
+"z": 510445
+},
+{
+"name": "Loggia Farm",
+"x": -13268,
+"z": 76679
+},
+{
+"name": "Longleaf Tree Forest",
+"x": -306868,
+"z": -265455
+},
+{
+"name": "Longleaf Tree Sentry Post",
+"x": -347480,
+"z": -255672
+},
+{
+"name": "Looney Cabin",
+"x": -576232,
+"z": -439055
+},
+{
+"name": "Loopy Tree Forest",
+"x": -540821,
+"z": -211970
+},
+{
+"name": "Louruve Island",
+"x": -213127,
+"z": 234473
+},
+{
+"name": "Luivano Island",
+"x": -43910,
+"z": 181358
+},
+{
+"name": "Lumberjack's Rest Area",
+"x": -391570,
+"z": -208168
+},
+{
+"name": "Lynch Farm Ruins",
+"x": -19176,
+"z": -37246
+},
+{
+"name": "Lynch Ranch",
+"x": -40661,
+"z": -5787
+},
+{
+"name": "Magaia Temple",
+"x": 939784,
+"z": 712878
+},
+{
+"name": "Manes Hideout",
+"x": 189713,
+"z": -35469
+},
+{
+"name": "Mansha Forest",
+"x": -374905,
+"z": -123663
+},
+{
+"name": "Manshaum Forest",
+"x": -376715,
+"z": -359782
+},
+{
+"name": "Marak Farm",
+"x": 2193,
+"z": -397162
+},
+{
+"name": "Marcha Outpost",
+"x": -173259,
+"z": -447720
+},
+{
+"name": "Margoria",
+"x": -295147,
+"z": 793638
+},
+{
+"name": "Margoria",
+"x": -176,
+"z": 1394370
+},
+{
+"name": "Margoria",
+"x": -448463,
+"z": 1394330
+},
+{
+"name": "Margoria",
+"x": -115741,
+"z": 1048790
+},
+{
+"name": "Margoria",
+"x": -959850,
+"z": 831335
+},
+{
+"name": "Margoria",
+"x": -1127470,
+"z": 627277
+},
+{
+"name": "Margoria",
+"x": -256179,
+"z": 1534820
+},
+{
+"name": "Margoria",
+"x": 295404,
+"z": 908709
+},
+{
+"name": "Margoria",
+"x": -12662,
+"z": 844692
+},
+{
+"name": "Margoria",
+"x": -525285,
+"z": 716006
+},
+{
+"name": "Margoria",
+"x": -720275,
+"z": 572522
+},
+{
+"name": "Margoria",
+"x": -819997,
+"z": 307282
+},
+{
+"name": "Margoria",
+"x": -883878,
+"z": 76558
+},
+{
+"name": "Margoria",
+"x": -1127050,
+"z": 229996
+},
+{
+"name": "Margoria",
+"x": -997896,
+"z": 460630
+},
+{
+"name": "Margoria",
+"x": -845204,
+"z": 691411
+},
+{
+"name": "Margoria",
+"x": -629032,
+"z": 858190
+},
+{
+"name": "Margoria",
+"x": -395624,
+"z": 947335
+},
+{
+"name": "Margoria",
+"x": 165828,
+"z": 1190830
+},
+{
+"name": "Margoria",
+"x": -255960,
+"z": 1241030
+},
+{
+"name": "Margoria",
+"x": -532112,
+"z": 1101390
+},
+{
+"name": "Margoria",
+"x": -760568,
+"z": 968993
+},
+{
+"name": "Margoria",
+"x": -1293620,
+"z": 435047
+},
+{
+"name": "Margoria",
+"x": -1407920,
+"z": 651404
+},
+{
+"name": "Margoria",
+"x": -1249760,
+"z": 798736
+},
+{
+"name": "Margoria",
+"x": -1025060,
+"z": 897476
+},
+{
+"name": "Margoria",
+"x": -866210,
+"z": 1044800
+},
+{
+"name": "Margoria",
+"x": -678605,
+"z": 1228070
+},
+{
+"name": "Margoria (Vell's Realm)",
+"x": -89591,
+"z": 946651
+},
+{
+"name": "Marie Cave",
+"x": -191443,
+"z": -249158
+},
+{
+"name": "Marino Farm",
+"x": 1834,
+"z": 47496
+},
+{
+"name": "Mariveno Island",
+"x": -25891,
+"z": 224844
+},
+{
+"name": "Marka Island",
+"x": -183092,
+"z": 247770
+},
+{
+"name": "Marlene Island",
+"x": -63778,
+"z": 265813
+},
+{
+"name": "Marni Cave Path",
+"x": -193890,
+"z": -109579
+},
+{
+"name": "Marni Farm Ruins",
+"x": -169780,
+"z": -80225
+},
+{
+"name": "Marni's 2nd Lab",
+"x": 389423,
+"z": -172300
+},
+{
+"name": "Marni's Lab",
+"x": -182379,
+"z": -129561
+},
+{
+"name": "Martial God Tournament",
+"x": -1270170,
+"z": 1508030
+},
+{
+"name": "Mask Owl's Forest",
+"x": -206188,
+"z": 89039
+},
+{
+"name": "Maslan's Yulas Citron Orchard",
+"x": 210771,
+"z": -392768
+},
+{
+"name": "Mediah Castle",
+"x": 305614,
+"z": 64196
+},
+{
+"name": "Mediah Northern Gateway",
+"x": 100844,
+"z": 114914
+},
+{
+"name": "Mediah Northern Highlands",
+"x": 159233,
+"z": 125712
+},
+{
+"name": "Mediah Shore",
+"x": 247844,
+"z": 38673
+},
+{
+"name": "Mikale Ridge",
+"x": 930938,
+"z": 773611
+},
+{
+"name": "Mirumok Ruins",
+"x": -442835,
+"z": -319189
+},
+{
+"name": "Modric Island",
+"x": -468288,
+"z": 99032
+},
+{
+"name": "Mongryong's Exile",
+"x": -1457190,
+"z": 1106040
+},
+{
+"name": "Moretti Plantation",
+"x": 71578,
+"z": -71093
+},
+{
+"name": "Morning Fog Post",
+"x": -83794,
+"z": -364436
+},
+{
+"name": "Motgol Village",
+"x": -1390310,
+"z": 1459540
+},
+{
+"name": "Mount Abeona",
+"x": 1148810,
+"z": 741178
+},
+{
+"name": "Mount Ahshi",
+"x": -1345070,
+"z": 1436480
+},
+{
+"name": "Mount Dirfydan",
+"x": 792077,
+"z": 736561
+},
+{
+"name": "Mount Rumanar\u00e9",
+"x": 568544,
+"z": 732006
+},
+{
+"name": "Mountain Top Guard Post",
+"x": 126765,
+"z": -470721
+},
+{
+"name": "Mountain of Division",
+"x": -223837,
+"z": -449325
+},
+{
+"name": "Mountain of Eternal Winter",
+"x": 190571,
+"z": -497015
+},
+{
+"name": "Muiquun",
+"x": 1092940,
+"z": -135983
+},
+{
+"name": "Muzgar",
+"x": 360019,
+"z": -317836
+},
+{
+"name": "Myeonggyun Hall",
+"x": -1386780,
+"z": 1393900
+},
+{
+"name": "Nampo Gate",
+"x": -1346900,
+"z": 1165660
+},
+{
+"name": "Nampo's Moodle Village",
+"x": -1312270,
+"z": 1136060
+},
+{
+"name": "Narcion",
+"x": -261485,
+"z": -594713
+},
+{
+"name": "Narvo Island",
+"x": -184158,
+"z": 295736
+},
+{
+"name": "Navarn Steppe",
+"x": -412310,
+"z": -434504
+},
+{
+"name": "Neftak Outpost",
+"x": 546760,
+"z": 504505
+},
+{
+"name": "Neruda Plain",
+"x": 287069,
+"z": -225069
+},
+{
+"name": "Netnume Island",
+"x": -417664,
+"z": 192859
+},
+{
+"name": "Night Crow Post",
+"x": 20435,
+"z": -333830
+},
+{
+"name": "Nopsae's Byeot County",
+"x": -1031140,
+"z": 1298580
+},
+{
+"name": "North Abandoned Quarry",
+"x": -151521,
+"z": -121274
+},
+{
+"name": "North Kaia Mountaintop",
+"x": -280264,
+"z": -108023
+},
+{
+"name": "North Kaia Pier",
+"x": -317720,
+"z": -87199
+},
+{
+"name": "Northern Guard Camp",
+"x": 38912,
+"z": -10752
+},
+{
+"name": "Northern Heidel Quarry",
+"x": 32503,
+"z": 8869
+},
+{
+"name": "Northern Plain of Serendia",
+"x": -54008,
+"z": -44849
+},
+{
+"name": "Northern Sand Dune",
+"x": 1264070,
+"z": 285793
+},
+{
+"name": "Northern Swamp",
+"x": 46693,
+"z": -71398
+},
+{
+"name": "Northern Wheat Plantation",
+"x": -211833,
+"z": -11114
+},
+{
+"name": "Northwestern Gateway",
+"x": -37760,
+"z": -79620
+},
+{
+"name": "Nymphamar\u00e9 Castle",
+"x": 528803,
+"z": 713320
+},
+{
+"name": "O'draxxia",
+"x": -156576,
+"z": -599412
+},
+{
+"name": "O'dyllita Castle",
+"x": -296815,
+"z": -645118
+},
+{
+"name": "O'dyllita Castle Vicinity",
+"x": -301109,
+"z": -625374
+},
+{
+"name": "Oben Island",
+"x": -393076,
+"z": 206009
+},
+{
+"name": "Oberen Farm",
+"x": -231341,
+"z": -112397
+},
+{
+"name": "Oceanus Sea",
+"x": 972317,
+"z": 970960
+},
+{
+"name": "Okiara River",
+"x": -478474,
+"z": -478203
+},
+{
+"name": "Old Dandelion",
+"x": -167221,
+"z": -16923
+},
+{
+"name": "Old Wisdom Tree",
+"x": -363266,
+"z": -443161
+},
+{
+"name": "Olun's Valley",
+"x": -156035,
+"z": -523320
+},
+{
+"name": "Olvia",
+"x": -142326,
+"z": 126708
+},
+{
+"name": "Olvia Academy",
+"x": -125229,
+"z": 146801
+},
+{
+"name": "Olvia Coast",
+"x": -92954,
+"z": 132983
+},
+{
+"name": "Omar Lava Cave",
+"x": 249925,
+"z": -15731
+},
+{
+"name": "Oquilla's Eye",
+"x": -87425,
+"z": 626563
+},
+{
+"name": "Orbita Castle",
+"x": 657732,
+"z": 500135
+},
+{
+"name": "Orc Camp",
+"x": -87230,
+"z": -95694
+},
+{
+"name": "Orffs Island",
+"x": -55021,
+"z": 330371
+},
+{
+"name": "Orisha Island",
+"x": 418555,
+"z": 324117
+},
+{
+"name": "Ostra Island",
+"x": 141489,
+"z": 209881
+},
+{
+"name": "Outpost Supply Port",
+"x": -448729,
+"z": 27309
+},
+{
+"name": "Oze Pass",
+"x": -139626,
+"z": -82406
+},
+{
+"name": "Oze's House",
+"x": -146019,
+"z": -105666
+},
+{
+"name": "Padix Island",
+"x": -349233,
+"z": 295548
+},
+{
+"name": "Papua Crinea",
+"x": -677907,
+"z": -185590
+},
+{
+"name": "Paratama Island",
+"x": 43289,
+"z": 207825
+},
+{
+"name": "Phoniel's Cabin",
+"x": -305393,
+"z": -146278
+},
+{
+"name": "Phoniel's Cabin Entrance",
+"x": -275849,
+"z": -169060
+},
+{
+"name": "Pila Fe",
+"x": 461690,
+"z": 74836
+},
+{
+"name": "Pila Ku Jail",
+"x": 1144130,
+"z": -80993
+},
+{
+"name": "Pilava Island",
+"x": 255801,
+"z": 191862
+},
+{
+"name": "Pilgrim's End",
+"x": -51042,
+"z": -525014
+},
+{
+"name": "Pilgrim's Haven",
+"x": 679352,
+"z": 104564
+},
+{
+"name": "Pilgrim's Sanctum: Abstinence",
+"x": 743190,
+"z": 144611
+},
+{
+"name": "Pilgrim's Sanctum: Fast",
+"x": 947765,
+"z": 160635
+},
+{
+"name": "Pilgrim's Sanctum: Humility",
+"x": 892725,
+"z": -61532
+},
+{
+"name": "Pilgrim's Sanctum: Obedience",
+"x": 814773,
+"z": 278026
+},
+{
+"name": "Pilgrim's Sanctum: Purity",
+"x": 971153,
+"z": 326
+},
+{
+"name": "Pilgrim's Sanctum: Sharing",
+"x": 891785,
+"z": 61745
+},
+{
+"name": "Pilgrim's Sanctum: Sincerity",
+"x": 821479,
+"z": -19086
+},
+{
+"name": "Pit of the Undying",
+"x": 261650,
+"z": 611895
+},
+{
+"name": "Platerra Mountains",
+"x": 609412,
+"z": 699216
+},
+{
+"name": "Polly's Forest",
+"x": -558641,
+"z": -420951
+},
+{
+"name": "Port Epheria",
+"x": -355616,
+"z": 32650
+},
+{
+"name": "Portanen Island",
+"x": 290959,
+"z": 464069
+},
+{
+"name": "Primal Giant Post",
+"x": -133377,
+"z": -230206
+},
+{
+"name": "Pujara Island",
+"x": 258690,
+"z": 295960
+},
+{
+"name": "Pujiya Canyon",
+"x": 427585,
+"z": -26700
+},
+{
+"name": "Quarry Byway",
+"x": -123985,
+"z": -113886
+},
+{
+"name": "Quint Hill",
+"x": -300849,
+"z": 21104
+},
+{
+"name": "Racid Island",
+"x": 69250,
+"z": 408777
+},
+{
+"name": "Radiant Lands",
+"x": 1147590,
+"z": 650128
+},
+{
+"name": "Rakshan Observatory",
+"x": 948121,
+"z": 253076
+},
+{
+"name": "Rameda Island",
+"x": -513035,
+"z": 155219
+},
+{
+"name": "Randis Island",
+"x": -383461,
+"z": 110496
+},
+{
+"name": "Ravaged Chaos",
+"x": 845521,
+"z": 573576
+},
+{
+"name": "Rhodosion Island",
+"x": 1218140,
+"z": 632264
+},
+{
+"name": "Rhua Tree Stub",
+"x": -252197,
+"z": -208235
+},
+{
+"name": "Rhutum Outstation",
+"x": -343418,
+"z": -153330
+},
+{
+"name": "Rhutum Sentry Post",
+"x": -329415,
+"z": -131523
+},
+{
+"name": "Riyed Island",
+"x": 393866,
+"z": 181537
+},
+{
+"name": "Rock Post",
+"x": 424615,
+"z": 10328
+},
+{
+"name": "Rosevan Island",
+"x": 309771,
+"z": 414742
+},
+{
+"name": "Ross Sea",
+"x": -652686,
+"z": 12523
+},
+{
+"name": "Ross Sea",
+"x": -627849,
+"z": 255638
+},
+{
+"name": "Ross Sea",
+"x": -576597,
+"z": 447833
+},
+{
+"name": "Ross Sea",
+"x": -410018,
+"z": 562615
+},
+{
+"name": "Ross Sea",
+"x": -192808,
+"z": 601192
+},
+{
+"name": "Ross Sea",
+"x": 63082,
+"z": 677838
+},
+{
+"name": "Ross Sea",
+"x": 332283,
+"z": 652615
+},
+{
+"name": "Roud Sulfur Mine",
+"x": 1105760,
+"z": 440291
+},
+{
+"name": "Roud Sulfur Works",
+"x": 1084880,
+"z": 418194
+},
+{
+"name": "Ruin's Threshold",
+"x": 779842,
+"z": 602161
+},
+{
+"name": "Rumbling Land",
+"x": 140151,
+"z": 10241
+},
+{
+"name": "Runn Gateway Intersection",
+"x": 486355,
+"z": 197955
+},
+{
+"name": "Salanar Pond",
+"x": -211823,
+"z": -570860
+},
+{
+"name": "Salun's Border",
+"x": -315579,
+"z": -486144
+},
+{
+"name": "Sanctified Mercy",
+"x": 674483,
+"z": 471061
+},
+{
+"name": "Sanctuary Coastal Outpost",
+"x": 495582,
+"z": 461518
+},
+{
+"name": "Sand Grain Bazaar",
+"x": 590881,
+"z": 48857
+},
+{
+"name": "Sarma Outpost",
+"x": 246002,
+"z": 85257
+},
+{
+"name": "Saterna Mountains",
+"x": 604402,
+"z": 552946
+},
+{
+"name": "Saunil Battlefield",
+"x": -249657,
+"z": -188542
+},
+{
+"name": "Saunil Camp",
+"x": -214317,
+"z": -191511
+},
+{
+"name": "Sausan Garrison",
+"x": 224473,
+"z": 127019
+},
+{
+"name": "Sausan Garrison Wharf",
+"x": 249255,
+"z": 143070
+},
+{
+"name": "Scales of Judgment",
+"x": 930896,
+"z": 837065
+},
+{
+"name": "Scarlet Sand Chamber",
+"x": 524529,
+"z": 144130
+},
+{
+"name": "Scorched Land of Prophecy",
+"x": 693749,
+"z": 534820
+},
+{
+"name": "Secret Society",
+"x": -1366060,
+"z": 1303710
+},
+{
+"name": "Seoryeon Corps",
+"x": -1351760,
+"z": 1476730
+},
+{
+"name": "Seoul",
+"x": -1419460,
+"z": 1333760
+},
+{
+"name": "Serca Island",
+"x": -384974,
+"z": 86495
+},
+{
+"name": "Serendia Shrine",
+"x": 35595,
+"z": -161993
+},
+{
+"name": "Serendia Western Gateway",
+"x": -95469,
+"z": -175161
+},
+{
+"name": "Sezec Mercenary Camp",
+"x": 353020,
+"z": -263829
+},
+{
+"name": "Shady Tree Forest",
+"x": -387619,
+"z": -471699
+},
+{
+"name": "Shakatu",
+"x": 577629,
+"z": 277460
+},
+{
+"name": "Shakatu Abandoned Pier",
+"x": 505184,
+"z": 264052
+},
+{
+"name": "Shakatu Farmland",
+"x": 567974,
+"z": 285316
+},
+{
+"name": "Shakhtar Wilds",
+"x": 411728,
+"z": -371625
+},
+{
+"name": "Shasha Island",
+"x": 265965,
+"z": 413236
+},
+{
+"name": "Sherekhan Iron Mine",
+"x": 45649,
+"z": -500233
+},
+{
+"name": "Sherekhan Necropolis",
+"x": -156851,
+"z": -365116
+},
+{
+"name": "Shimnidae Forest",
+"x": -1296750,
+"z": 1176650
+},
+{
+"name": "Shirna Island",
+"x": 445168,
+"z": 261867
+},
+{
+"name": "Shiv Valley Road",
+"x": -189689,
+"z": -611292
+},
+{
+"name": "Shore of Ruins",
+"x": 515657,
+"z": 427079
+},
+{
+"name": "Shrine of Silent Prayers",
+"x": 7152,
+"z": -478776
+},
+{
+"name": "Shuri Farm",
+"x": 196127,
+"z": 23968
+},
+{
+"name": "Siunion Coast",
+"x": 732397,
+"z": 834382
+},
+{
+"name": "Sky Altar",
+"x": -1319910,
+"z": 1445580
+},
+{
+"name": "Snowstorm Guard Post",
+"x": 202795,
+"z": -426423
+},
+{
+"name": "Sokota Island",
+"x": 329275,
+"z": 138692
+},
+{
+"name": "Soldier's Cemetery",
+"x": 144763,
+"z": -63976
+},
+{
+"name": "Solgaji Forest",
+"x": -1253520,
+"z": 1183370
+},
+{
+"name": "South Kaia Pier",
+"x": -323457,
+"z": -105689
+},
+{
+"name": "Southern Guard Camp",
+"x": 38596,
+"z": -136103
+},
+{
+"name": "Southern Kamasylvia",
+"x": -492554,
+"z": -499348
+},
+{
+"name": "Southern Neutral Zone",
+"x": -86219,
+"z": -143213
+},
+{
+"name": "Southern Swamp",
+"x": 10783,
+"z": -133512
+},
+{
+"name": "Southwestern Gateway",
+"x": -45807,
+"z": -133697
+},
+{
+"name": "Splashing Point",
+"x": 308220,
+"z": -172636
+},
+{
+"name": "Star's End",
+"x": -498925,
+"z": -67504
+},
+{
+"name": "Staren Island",
+"x": -248601,
+"z": 207950
+},
+{
+"name": "Starry Midnight Port",
+"x": -321664,
+"z": -598912
+},
+{
+"name": "Stillcoral Grove",
+"x": 510926,
+"z": 677166
+},
+{
+"name": "Stofbir",
+"x": 484215,
+"z": -391712
+},
+{
+"name": "Stonebeak Shore",
+"x": 303191,
+"z": -1694
+},
+{
+"name": "Stonehawk Watch",
+"x": 715083,
+"z": 790966
+},
+{
+"name": "Stonetail Horse Ranch",
+"x": 221906,
+"z": 1073
+},
+{
+"name": "Stonetail Wasteland",
+"x": 209220,
+"z": 80234
+},
+{
+"name": "Taehak",
+"x": -1391460,
+"z": 1203630
+},
+{
+"name": "Talibahr's Rope",
+"x": -359330,
+"z": -569319
+},
+{
+"name": "Taphtar Plain",
+"x": 486637,
+"z": 28778
+},
+{
+"name": "Taramura Island",
+"x": 129340,
+"z": 191491
+},
+{
+"name": "Tarif",
+"x": 224771,
+"z": -77283
+},
+{
+"name": "Tarsis Mountains",
+"x": 888864,
+"z": 709794
+},
+{
+"name": "Tarte Rock Fork",
+"x": -188960,
+"z": -163486
+},
+{
+"name": "Tashu Island",
+"x": -122014,
+"z": 430941
+},
+{
+"name": "Tenebraum Castle",
+"x": 657230,
+"z": 675472
+},
+{
+"name": "Termination Shock",
+"x": 1011680,
+"z": 621132
+},
+{
+"name": "Terrmian Cliff",
+"x": -183358,
+"z": 151644
+},
+{
+"name": "Teste Island",
+"x": -428648,
+"z": 301252
+},
+{
+"name": "Teyamal Island",
+"x": -524725,
+"z": 66122
+},
+{
+"name": "The Canted Ring",
+"x": 535473,
+"z": 640075
+},
+{
+"name": "The Mausoleum",
+"x": 125707,
+"z": 128323
+},
+{
+"name": "Theonil Island",
+"x": -485677,
+"z": 115769
+},
+{
+"name": "Thornwood Forest",
+"x": -287588,
+"z": -497453
+},
+{
+"name": "Tiamat Sea",
+"x": 1319680,
+"z": 707619
+},
+{
+"name": "Tideworn Gorge",
+"x": 517755,
+"z": 761242
+},
+{
+"name": "Tigris Island",
+"x": 406466,
+"z": 258086
+},
+{
+"name": "Tinberra Island",
+"x": 218576,
+"z": 529420
+},
+{
+"name": "Titium Valley",
+"x": 1002250,
+"z": -165443
+},
+{
+"name": "Tobare's Cabin",
+"x": -380965,
+"z": -147835
+},
+{
+"name": "Tooth Fairy Cabin",
+"x": -540513,
+"z": -336266
+},
+{
+"name": "Tooth Fairy Forest",
+"x": -586038,
+"z": -315386
+},
+{
+"name": "Tori Woods",
+"x": 107869,
+"z": -506506
+},
+{
+"name": "Toscani Farm",
+"x": -30432,
+"z": 28481
+},
+{
+"name": "Treant Forest",
+"x": -407222,
+"z": -174147
+},
+{
+"name": "Tremorin Hill",
+"x": 329889,
+"z": -277394
+},
+{
+"name": "Trent",
+"x": -380399,
+"z": -229238
+},
+{
+"name": "Trina Beacon Towers",
+"x": -227585,
+"z": -141893
+},
+{
+"name": "Trina Fort",
+"x": -217176,
+"z": -159607
+},
+{
+"name": "Tshira Ruins",
+"x": 104760,
+"z": -273497
+},
+{
+"name": "Tulu Island",
+"x": -87026,
+"z": 326256
+},
+{
+"name": "Tungrad Forest",
+"x": 169312,
+"z": -93728
+},
+{
+"name": "Tungrad Ruins",
+"x": 445503,
+"z": -256745
+},
+{
+"name": "Tunkuta",
+"x": -316535,
+"z": -518269
+},
+{
+"name": "UnKnown",
+"x": -122686,
+"z": -657172
+},
+{
+"name": "Unjongga Street",
+"x": -1411590,
+"z": 1266820
+},
+{
+"name": "Urnas Mountains",
+"x": 515231,
+"z": 576091
+},
+{
+"name": "Vadabin",
+"x": -1056870,
+"z": 1506020
+},
+{
+"name": "Vadabin",
+"x": -758248,
+"z": 1564030
+},
+{
+"name": "Vadabin",
+"x": -1458810,
+"z": 1013400
+},
+{
+"name": "Vadabin",
+"x": -1524540,
+"z": 1020710
+},
+{
+"name": "Vadabin",
+"x": -914792,
+"z": 1429670
+},
+{
+"name": "Vadabin",
+"x": -917473,
+"z": 1521750
+},
+{
+"name": "Vadabin",
+"x": -673038,
+"z": 1651290
+},
+{
+"name": "Vadabin",
+"x": -582609,
+"z": 1696590
+},
+{
+"name": "Valencia Castle",
+"x": 1150230,
+"z": 294065
+},
+{
+"name": "Valencia Castle Site",
+"x": 1109330,
+"z": 229319
+},
+{
+"name": "Valencia City",
+"x": 1036210,
+"z": 195632
+},
+{
+"name": "Valencia Plantation",
+"x": 990646,
+"z": 197386
+},
+{
+"name": "Valencia Western Highlands",
+"x": 603168,
+"z": -12740
+},
+{
+"name": "Valtarra - Altar of Training",
+"x": -379930,
+"z": -302996
+},
+{
+"name": "Valtarra Mountains",
+"x": -343982,
+"z": -304081
+},
+{
+"name": "Veiled Archives",
+"x": 656561,
+"z": 651425
+},
+{
+"name": "Velandir",
+"x": 385844,
+"z": -391792
+},
+{
+"name": "Velia",
+"x": 13800,
+"z": 76996
+},
+{
+"name": "Veteran's Canyon",
+"x": 422278,
+"z": 47373
+},
+{
+"name": "Viv Foretta Hamlet",
+"x": -312779,
+"z": -312312
+},
+{
+"name": "Vulcanoid",
+"x": 1082990,
+"z": 750973
+},
+{
+"name": "Wailing Altar",
+"x": 627932,
+"z": 683578
+},
+{
+"name": "Wale Farm",
+"x": -144298,
+"z": 139534
+},
+{
+"name": "Wandering Rogue Den",
+"x": 240663,
+"z": -108188
+},
+{
+"name": "Waragon Nest",
+"x": 573076,
+"z": -84274
+},
+{
+"name": "Watchtower",
+"x": -67983,
+"z": -106786
+},
+{
+"name": "Weenie Cabin",
+"x": -584660,
+"z": -375443
+},
+{
+"name": "Weita Island",
+"x": 38274,
+"z": 257200
+},
+{
+"name": "Western Gateway",
+"x": -82191,
+"z": 51588
+},
+{
+"name": "Western Guard Camp",
+"x": -61937,
+"z": 44014
+},
+{
+"name": "Western Valtarra Mountains",
+"x": -455415,
+"z": -245295
+},
+{
+"name": "Whispering Hills",
+"x": 557163,
+"z": 686137
+},
+{
+"name": "Whispering Memorial",
+"x": 1040700,
+"z": 649211
+},
+{
+"name": "White Tree Forest",
+"x": -499265,
+"z": -364348
+},
+{
+"name": "Wind Nol's Perch",
+"x": 166543,
+"z": -347198
+},
+{
+"name": "Windy Peak",
+"x": -87344,
+"z": -331648
+},
+{
+"name": "Witch's Chapel",
+"x": -198900,
+"z": -279225
+},
+{
+"name": "Wolf Hills",
+"x": -111081,
+"z": 90954
+},
+{
+"name": "Wonjin Palace",
+"x": -1496630,
+"z": 1290870
+},
+{
+"name": "Yalt Canyon",
+"x": 605921,
+"z": 304585
+},
+{
+"name": "Yeowoo Pass",
+"x": -1077990,
+"z": 1240560
+},
+{
+"name": "Yianaros's Field",
+"x": -470357,
+"z": -259848
+},
+{
+"name": "Yukjo Street",
+"x": -1472160,
+"z": 1338050
+},
+{
+"name": "Yuunru",
+"x": -1464560,
+"z": 1301580
+},
+{
+"name": "Yzrahid Highlands",
+"x": 301031,
+"z": -399660
+},
+{
+"name": "Zephyros Castle",
+"x": 715808,
+"z": 607007
+},
+{
+"name": "Zvier Highlands",
+"x": 112707,
+"z": -441773
+}
+]
+}

@@ -107,3 +107,24 @@ Pay $10 at https://ko-fi.com/brando_da for a key, then click **KEY** (top right)
 - CLI: `python3 -m gyteam --cli --tier 1 --signups screenshot.png` (or a `.txt`).
 
 Data cache: `~/.cache/guildyapper-team-builder/` (Windows: `%LOCALAPPDATA%`). Stdlib + PyQt6 (+ Pillow for better OCR).
+
+## Fort timers
+
+- **Fort timers** tab: in game press **M**, zoom in on the Node War area until the fort labels
+  (`[Guild]'s [Balenos Node Fort]`) and their timers show, then **⌖ Scan game**. Every timer on screen is
+  read once and counted down; scan again after panning to add more forts or to refresh. **Clear** at the
+  start of a war. Forts whose timer shows **?**, couldn't be read, or sites with no fort are listed too.
+- Timing: each end time = the moment of the screenshot + the timer read, so OCR time is already
+  subtracted (the game itself rounds to whole seconds).
+- Right-click (or double-click) a row to **set a timer by hand** (`7:25`, `7m25s`, `445`), mark it `?`,
+  or remove it. **Scan screenshot…** reads a saved image instead.
+- **Show in-game overlay**: always-on-top countdown list (Cotton themed; neutral when a key is active).
+  Drag its title bar to move it, right-click for corner / text size. It hides itself for the split
+  second of each screenshot. The game must be in **Borderless** or **Windowed** mode (Options →
+  Graphics → Screen mode) for live scans and the overlay.
+- Hotkey: bind `gyteam fort-scan` (Windows: `NodeWarTeamBuilder.exe fort-scan`) to a key; the running
+  app does the scan. Also `fort-show`, `fort-clear`, `fort-debug shot.png`.
+- Read-only: it only takes screenshots of the game window. No input, memory reads or game files.
+- Fort site lists: copy `gyteam/forttimer/data/forts.json` to the config dir's `forttimer/forts.json`
+  and edit it (e.g. after a patch).
+
