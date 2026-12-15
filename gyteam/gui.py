@@ -8,14 +8,14 @@ import sys
 from datetime import date, datetime
 from pathlib import Path
 
-from PyQt6.QtCore import QDate, QLocale, QObject, QSize, Qt, QThread, QTimer, QUrl, pyqtSignal
+from PyQt6.QtCore import QDate, QLocale, QObject, QPoint, QRect, QSize, Qt, QThread, QTimer, QUrl, pyqtSignal
 from PyQt6.QtGui import (QAction, QBrush, QColor, QDesktopServices, QIcon, QImage, QKeySequence, QPainter,
                          QPixmap, QShortcut)
 from PyQt6.QtWidgets import (
     QDialog, QAbstractItemView, QAbstractScrollArea, QApplication, QButtonGroup, QCheckBox, QComboBox, QDateEdit, QFileDialog,
-    QFrame, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMainWindow, QMenu,
+    QFrame, QHBoxLayout, QHeaderView, QLabel, QLayout, QLineEdit, QMainWindow, QMenu,
     QMessageBox, QProgressBar, QPushButton, QScrollArea, QSlider, QSpinBox, QSplitter, QStyledItemDelegate,
-    QTableWidget, QTableWidgetItem, QTabWidget, QTextEdit, QVBoxLayout, QWidget)
+    QTableWidget, QTableWidgetItem, QTabWidget, QTextEdit, QVBoxLayout, QWidget, QWidgetItem)
 
 from . import __version__
 from . import guildyapper as gy
@@ -137,6 +137,112 @@ def cotton_logo(size: int, opacity: float = 1.0) -> QPixmap:
                 pm = out
             _logo_cache[key] = pm
     return _logo_cache[key]
+
+
+class FlowLayout(QLayout):
+    """Left-to-right layout that wraps onto more lines when the window is narrow (toolbars), so their
+    width never sets the window's minimum width."""
+
+    def __init__(self, parent=None, hspacing: int = 10, vspacing: int = 6):
+        super().__init__(parent)
+        self._items: list = []
+        self._h, self._v = hspacing, vspacing
+        self.setContentsMargins(0, 0, 0, 0)
+
+    def addItem(self, item):
+        self._items.append(item)
+
+    def count(self):
+        return len(self._items)
+
+    def itemAt(self, i):
+        return self._items[i] if 0 <= i < len(self._items) else None
+
+    def takeAt(self, i):
+        return self._items.pop(i) if 0 <= i < len(self._items) else None
+
+    def insertWidget(self, i: int, w: QWidget):
+        """Same as QBoxLayout.insertWidget (add-ons insert buttons into toolbars)."""
+        self.addChildWidget(w)
+        self._items.insert(max(0, min(i, len(self._items))), QWidgetItem(w))
+        self.invalidate()
+
+    def expandingDirections(self):
+        return Qt.Orientation(0)
+
+    def hasHeightForWidth(self):
+        return True
+
+    def heightForWidth(self, width):
+        return self._do(QRect(0, 0, width, 0), True)
+
+    def setGeometry(self, rect):
+        super().setGeometry(rect)
+        self._do(rect, False)
+
+    def sizeHint(self):
+        return self.minimumSize()
+
+    def minimumSize(self):
+        s = QSize()
+        for it in self._items:
+            s = s.expandedTo(it.minimumSize())
+        m = self.contentsMargins()
+        return s + QSize(m.left() + m.right(), m.top() + m.bottom())
+
+    def _do(self, rect, test: bool) -> int:
+        m = self.contentsMargins()
+        r = rect.adjusted(m.left(), m.top(), -m.right(), -m.bottom())
+        x, y, line_h = r.x(), r.y(), 0
+        for it in self._items:
+            w = it.widget()
+            if w is not None and w.isHidden():
+                continue
+            hint = it.sizeHint()
+            nx = x + hint.width() + self._h
+            if nx - self._h > r.right() + 1 and line_h > 0:
+                x, y = r.x(), y + line_h + self._v
+                nx, line_h = x + hint.width() + self._h, 0
+            if not test:
+                it.setGeometry(QRect(QPoint(x, y), hint))
+            x, line_h = nx, max(line_h, hint.height())
+        return y + line_h - rect.y() + m.bottom()
+
+
+def flow_group(*widgets) -> QWidget:
+    """Widgets that must stay on one line together inside a FlowLayout (a label and its control)."""
+    box = QWidget()
+    h = QHBoxLayout(box)
+    h.setContentsMargins(0, 0, 0, 0)
+    h.setSpacing(6)
+    for w in widgets:
+        h.addWidget(w)
+    return box
+
+
+def flow_from(row: QHBoxLayout, groups: list[list[QWidget]] | None = None, keep=()) -> QWidget:
+    """Turn a built QHBoxLayout toolbar into a wrapping one. Without `groups`, a label starts a new group
+    with the controls after it (so a label never ends up on another line than its control); widgets in
+    `keep` stay in the current group."""
+    ws = []
+    while row.count():
+        it = row.takeAt(0)
+        if it.widget() is not None:
+            ws.append(it.widget())
+    if groups is None:
+        groups = []
+        for w in ws:
+            starts = isinstance(w, QLabel) and w not in keep and groups and \
+                not all(isinstance(x, QLabel) for x in groups[-1])
+            if not groups or starts:
+                groups.append([w])
+            else:
+                groups[-1].append(w)
+    box = QWidget()
+    fl = FlowLayout(box)
+    for g in groups:
+        fl.addWidget(g[0] if len(g) == 1 else flow_group(*g))
+    return box
 
 
 def logo_label(size: int, opacity: float = 1.0) -> QLabel:
@@ -756,6 +862,10 @@ class Main(QMainWindow):
         super().__init__()
         self.setWindowTitle("Cotton · Node War Team Builder")
         self.resize(1440, 880)
+        scr = QApplication.primaryScreen()
+        if scr is not None:                  # never open bigger than the screen (laptops, 150 % scaling)
+            av = scr.availableGeometry()
+            self.resize(min(1440, av.width() - 40), min(880, av.height() - 60))
         self.cfg = self._load_cfg()
         self.players: list[Player] = []
         self.csv_path: Path | None = None
@@ -767,8 +877,8 @@ class Main(QMainWindow):
         root = QWidget()
         lay = QVBoxLayout(root)
         lay.setContentsMargins(12, 10, 12, 8)
-        lay.addLayout(self._header())
-        lay.addLayout(self._controls())
+        lay.addWidget(self._header())
+        lay.addWidget(self._controls())
         self.warn = QLabel()
         self.warn.setStyleSheet("color:#ffb35c;")
         self.warn.setWordWrap(True)
@@ -871,6 +981,7 @@ class Main(QMainWindow):
         h.addWidget(self.sign_lbl)
         self.file_lbl = QLabel("No roster loaded")
         self.file_lbl.setObjectName("muted")
+        self.file_lbl.setMaximumWidth(560)       # long file names are cut, full text in the tooltip
         h.addWidget(self.file_lbl, 1)
         b = QPushButton("Open roster CSV…")
         b.clicked.connect(self.pick_csv)
@@ -893,7 +1004,9 @@ class Main(QMainWindow):
         self.key_btn.setToolTip(kofi_html())
         self.key_btn.clicked.connect(lambda: KeyDialog(self).exec())
         h.addWidget(self.key_btn)
-        return h
+        ws = [h.itemAt(i).widget() for i in range(h.count()) if h.itemAt(i).widget()]
+        # logo+name · sign · file · buttons · Ko-fi+KEY; wraps onto a second line in a narrow window
+        return flow_from(h, [ws[0:3], [ws[3]], [ws[4]], [ws[5]], [ws[6]], [ws[7]], ws[8:10]])
 
     def _controls(self):
         g = QHBoxLayout()
@@ -945,7 +1058,8 @@ class Main(QMainWindow):
         g.addWidget(self.weight)
         self.weight_lbl = QLabel()
         g.addWidget(self.weight_lbl)
-        g.addWidget(QLabel("Class meta"))
+        meta_lbl = QLabel("Class meta")
+        g.addWidget(meta_lbl)
 
         g.addWidget(QLabel("  1 Shai per"))
         self.shai = QSpinBox()
@@ -1005,12 +1119,16 @@ class Main(QMainWindow):
         self.region.currentTextChanged.connect(self._source_changed)
         self.range.currentTextChanged.connect(self._source_changed)
 
-        outer = QVBoxLayout()
-        outer.addLayout(g)
+        box = QWidget()
+        outer = QVBoxLayout(box)
+        outer.setContentsMargins(0, 0, 0, 0)
+        # wraps onto more lines in a narrow window instead of fixing the window's minimum width
+        outer.addWidget(flow_from(g, keep=(self.weight_lbl, meta_lbl)))
         self.data_lbl = QLabel()
         self.data_lbl.setObjectName("muted")
+        self.data_lbl.setWordWrap(True)
         outer.addWidget(self.data_lbl)
-        return outer
+        return box
 
     def _team_tab(self):
         w = QWidget()
@@ -1088,7 +1206,14 @@ class Main(QMainWindow):
         b.clicked.connect(self.copy_discord)
         sv.addWidget(b)
         side.setMinimumWidth(300)
-        sp.addWidget(side)
+        # the card grows with the team (class list, bench): scroll it instead of forcing the window height
+        side_scroll = QScrollArea()
+        side_scroll.setWidget(side)
+        side_scroll.setWidgetResizable(True)
+        side_scroll.setFrameShape(QFrame.Shape.NoFrame)
+        side_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        side_scroll.setMinimumWidth(320)
+        sp.addWidget(side_scroll)
         sp.setStretchFactor(0, 4)
         sp.setStretchFactor(1, 1)
         h.addWidget(sp)
@@ -1097,14 +1222,16 @@ class Main(QMainWindow):
     def _signups_tab(self):
         w = QWidget()
         v = QVBoxLayout(w)
-        top = QHBoxLayout()
-        top.addWidget(logo_label(30))
+        bar = QWidget()
+        top = FlowLayout(bar)          # wraps in a narrow window
         lab = QLabel("Node war signups")
         lab.setStyleSheet("font-size:12pt;font-weight:700")
-        top.addWidget(lab)
+        top.addWidget(flow_group(logo_label(30), lab))
         self.signup_info = QLabel()
         self.signup_info.setObjectName("muted")
-        top.addWidget(self.signup_info, 1)
+        self.signup_info.setWordWrap(True)
+        self.signup_info.setMaximumWidth(420)
+        top.addWidget(self.signup_info)
         for text, fn in (("Paste screenshot  (Ctrl+V)", self.paste_signups),
                          ("Open image…", self.open_signup_image), ("Clear signups", self.clear_signups)):
             b = QPushButton(text)
@@ -1114,7 +1241,7 @@ class Main(QMainWindow):
         b.setObjectName("accent")
         b.clicked.connect(self.autofill)
         top.addWidget(b)
-        v.addLayout(top)
+        v.addWidget(bar)
         self.signup_bar = top          # add-ons insert their buttons here
 
         sp = QSplitter()
@@ -1254,6 +1381,7 @@ class Main(QMainWindow):
         v.addLayout(top)
         self.swap_hint = QLabel()
         self.swap_hint.setObjectName("muted")
+        self.swap_hint.setWordWrap(True)
         v.addWidget(self.swap_hint)
         self.swap_tbl = make_table(["Out (away)", "Class", "", "In (substitute)", "Class", "Why", "Value Δ"])
         self.swap_tbl.setMaximumHeight(240)
@@ -1321,13 +1449,7 @@ class Main(QMainWindow):
         lab = QLabel("Node war review")
         lab.setStyleSheet("font-size:12pt;font-weight:700")
         top.addWidget(lab)
-        top.addSpacing(10)
-        self.ik_chips = QHBoxLayout()
-        self.ik_chips.setSpacing(6)
-        top.addLayout(self.ik_chips)
-        self.ik_info = QLabel("No Ikusa log loaded.")
-        self.ik_info.setObjectName("muted")
-        top.addWidget(self.ik_info, 1)
+        top.addStretch(1)
         b = QPushButton("Open Ikusa log…")
         b.clicked.connect(self.pick_ikusa)
         top.addWidget(b)
@@ -1344,6 +1466,15 @@ class Main(QMainWindow):
         b.clicked.connect(self.copy_war_report)
         top.addWidget(b)
         v.addLayout(top)
+        # second line: the war's chips (date, length, K/D, result…), wrapping in a narrow window
+        chips = QWidget()
+        self.ik_chips = FlowLayout(chips, 6, 4)
+        self.ik_info = QLabel("No Ikusa log loaded.")
+        self.ik_info.setObjectName("muted")
+        row = QHBoxLayout()
+        row.addWidget(chips, 1)
+        row.addWidget(self.ik_info)
+        v.addLayout(row)
 
         self.ik_tabs = QTabWidget()
         v.addWidget(self.ik_tabs, 1)
@@ -2053,6 +2184,7 @@ class Main(QMainWindow):
         except Exception:
             exp = "?"
         self.file_lbl.setText(f"  {self.csv_path.name}  ·  {len(self.players)} members  ·  exported {exp}")
+        self.file_lbl.setToolTip(str(self.csv_path))
         self.rebuild()
 
     def update_data(self):
@@ -2110,6 +2242,7 @@ class Main(QMainWindow):
             self.res = build(self.players, meta, st) if self.players else None
             self.warn.setText("  ".join("⚠ " + x for x in (self.res.warnings if self.res else
                                                             ["Open a GuildYapper roster CSV to start."])))
+            self.warn.setVisible(bool(self.warn.text()))
             self._render_team(st)
             self._render_subs()
             self._render_parties(st)
