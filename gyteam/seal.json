@@ -1,11 +1,11 @@
 {
  "files": {
-  "__init__.py": "ac7aa83aa6b72f1597beb0669e79b62c3995f489663046f9a8e9b0e5da23ddf9",
+  "__init__.py": "979b30e5df53f1da52db9084d6130e6d17ccc89d9d169dcd78cc1a2707d8af51",
   "__main__.py": "e08f7fe43ac41bbe60e07f8539a89ce5c235ea8d7adc69e5bb42fd82debb5c32",
   "builder.py": "ec376016966ad32f5b87480fc29d369f0d1f3a051218d098bece9193344155b1",
   "cotton.png": "96703ae09814e92f578afc715bb4873bd5b27b3d1314dd2ee7e619bb0e87e29b",
   "forttimer/__init__.py": "264d31c4db3b31521307eceb58224d5ba1c42af23c88a0e8b99c41e2bf5a8e35",
-  "forttimer/board.py": "da511cafcb342b8c2e145a3325908b1716bc50881a12e13108f4fc21776fcd56",
+  "forttimer/board.py": "de32cb2ffe332403b04a330080899730ef844810166c22970411d92d246c45ce",
   "forttimer/capture.py": "183e0c08c8742760cd3722868449db7e0655a22b9a443bd96715ec227a64b553",
   "forttimer/data/forts.json": "96a33d25bb1a77cc4e88b4bcb579346ff83c7861f10b58b562559dfb31cef4b3",
   "forttimer/data/nodes.json": "92945f5a66b10b4f6d94fcf9deee24bbc26db8e3d264448def2fa95091ed956c",
@@ -14,7 +14,7 @@
   "forttimer/ocr.py": "9bb8a1b1a8976bd6e7631d19b5ece913f4a1720e20e075d4665fa5c076814b02",
   "forttimer/overlay.py": "6443dd21eee61929cedcf12946b96ea49d19a3bfefe4c077891ea8803fd00abf",
   "forttimer/paths.py": "a0d5ad3b9235fe484f304d6bf0e7277640279cc1f41e70d4540e604e6444ee27",
-  "forttimer/reader.py": "509248cac69841f37671444b748fdbc95974345657601d51b07a6bc73ab219df",
+  "forttimer/reader.py": "258736e715bef9bbfda0852cddff2e1ae90e928ff4b654af54d615f42bdf4980",
   "forttimer/scanner.py": "4ffa77c65f8b37c67e0cd4771a873f9f3aa66677b49cf4b787c670dd7a09e911",
   "forttimer/settings.py": "e8d84803b5601be58b120d21fadf84a5288fd88f1825593d0f322109b165c5c3",
   "forttimer/tab.py": "5f525e2ffdc02850395826c11ac951157d885fb6356e5a2d9aaa1d6ef5eb8873",
@@ -32,5 +32,5 @@
   "roster.py": "30048bf6ffd165df9bbb726d0c7b836133bf17849625cf50e24abec8d7f1bd65",
   "signups.py": "0f4cbbcc3b5b26797ecb2bb2056316b94142afd72b8f8ac20c7d2a2749d45360"
  },
- "sig": "2548adb5aa91d3a636b33729f27c00bffd48bb863b73215c75dd3f31d35c741a9b148b046bff57da015e567a04f85ce812bdd94e13da990ed35ce783eac1e203"
+ "sig": "6caafa876d3fa97d511671ba693cfae4d30b0299476f39d3af27443919a91b61f5b3e80ca10e35d907ef795c7eb12c4b8a0faec8ace68145bbce41a4c86e3604"
 }

@@ -22,7 +22,9 @@ from gyteam.forttimer import reader as R  # noqa: E402
 W, H = 2560, 1440
 FONT = next((f for f in ("/usr/share/fonts/TTF/DejaVuSans.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
                          "C:/Windows/Fonts/arial.ttf") if Path(f).exists()), None)
-ORANGE, WHITE = (255, 160, 40), (238, 238, 238)
+# colours measured on real war screenshots (3440x1440): label text a saturated orange, the timer pure
+# white, node names beige (never white: the timer locator relies on that)
+ORANGE, WHITE, BEIGE = (255, 172, 20), (255, 251, 236), (237, 206, 171)
 
 
 def font(px):
@@ -82,7 +84,7 @@ def frame(territory: str, forts: dict[str, int | None], at: dict | None = None, 
         if not free(x, y):
             continue
         d.ellipse((x - 5, y - 5, x + 5, y + 5), fill=(200, 200, 200))
-        text(d, (x, y - 1.7 * lh), name, f_node, WHITE)
+        text(d, (x, y - 1.7 * lh), name, f_node, BEIGE)
         placed.append((x, y))
         n += 1
         if n >= landmarks:

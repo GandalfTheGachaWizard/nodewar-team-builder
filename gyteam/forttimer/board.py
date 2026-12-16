@@ -53,6 +53,14 @@ def merge_scan(board: dict, res: ScanResult, now: float | None = None) -> dict:
     for f in res.forts:
         end = now + f.timer_s if f.timer_s is not None else None
         key = f.site or (f"near {f.near}" if f.near else f"fort {f.x},{f.y}")
+        if end is not None and not f.site:
+            # place not read this time (zoomed out, no node names): a placed fort with the same end time
+            # is this fort
+            same = next((k for k, v in forts.items() if v.get("site") and v.get("end")
+                         and abs(v["end"] - end) <= 4 and v.get("seen") != now), None)
+            if same:
+                key = same
+                f.site, f.territory = forts[same]["site"], forts[same].get("territory", "")
         if end is not None:
             # the same fort read before without its place (map panned/zoomed): same end time = same fort
             for k, v in list(forts.items()):
