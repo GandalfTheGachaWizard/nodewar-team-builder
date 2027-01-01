@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.8.2
+
+**New**
+- **📤 Share code** on the Team tab copies the current team as one line for Discord; other officers press **📥 Import** (or Ctrl+V) and their app shows exactly the same team, locked in for that war date, with the same Defense and Flex.
+- Put anyone in Defense or take them out by hand: **+ / −** on the Flex & Defense tab (now with the Main platoon next to Flex and Defense), or right-click a player → 🛡 Defense. A player taken out is replaced by the next weakest class, and shared team codes carry the exact Defense.
+
+**Fixed**
+- Defense no longer takes key classes to fill its empty slots: a weak player on Berserker Succession or Valkyrie could be sent to Defense. Fillers are now the weakest classes only; Shai, Valkyrie and the rage (BSR) classes stay in the platoon unless nobody else is left.
+
 ## v1.8.1
 
 **Fixed**

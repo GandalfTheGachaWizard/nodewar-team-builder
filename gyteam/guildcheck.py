@@ -55,3 +55,10 @@ def signups_foreign(parsed, home: str = HOME) -> str | None:
     if matched + missed >= 5 and matched / (matched + missed) < 0.5:
         return "another guild"
     return None
+
+
+def code_foreign(guild: str, home: str = HOME) -> str | None:
+    """Team code shared from the app of another guild (the guild of the roster it was made with)."""
+    if not guild or not guild.strip():
+        return "an unknown guild"
+    return None if same(guild, home) else guild.strip()

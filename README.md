@@ -46,7 +46,7 @@
 | 📸 | **Signup screenshots** | Press **Ctrl+V** with a screenshot of the signup-bot post. OCR reads it, fuzzy-matches names (OCR slips, truncated names) and marks everyone ✔ signed / ? undecided / ✖ can't. Text paste works too. |
 | ⚡ | **Auto-fill perfect team** | One click rebuilds the best team from the people who signed up (waiting list included). |
 | ➖ | **Hand-pick & lock in** | **−** takes a player out, **+** puts anyone from the *Not in the team* list in, **🔒 Lock in** saves the team for the war date. *Last NW* shows when each player was last in the team (counted in node wars). |
-| 🛡 | **Flex & Defense tab** | Recommended Flex (best "rat" divers) and Defense parties. Everyone picked for Defense is always in it; empty Defense slots go to the least useful attackers (worst stats + weakest class, never Shai). |
+| 🛡 | **Flex & Defense tab** | Recommended Flex (best "rat" divers) and Defense parties. Everyone picked for Defense is always in it; empty Defense slots go to the weakest classes only (never Shai, Valkyrie or the rage/BSR classes); **+ / −** put anyone in or out by hand. |
 | ➕ | **Recommend invites** | Short on signups? See which roster players would improve the team most, and which class/spec fits the composition best. |
 | 🔄 | **Substitutions** | Mark someone Away (right-click) and the best replacement is swapped in automatically; a 3-deep backup plan for every starter. |
 | 💬 | **Copy for Discord** | Main platoon by role, Flex, Defense, BSR targets, swaps, who to invite, bench, formatted for Discord. |

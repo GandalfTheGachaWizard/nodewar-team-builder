@@ -13,7 +13,7 @@ from PyQt6.QtGui import (QAction, QBrush, QColor, QDesktopServices, QIcon, QImag
                          QPixmap, QShortcut)
 from PyQt6.QtWidgets import (
     QDialog, QAbstractItemView, QAbstractScrollArea, QApplication, QButtonGroup, QCheckBox, QComboBox, QDateEdit, QFileDialog,
-    QFrame, QHBoxLayout, QHeaderView, QLabel, QLayout, QLineEdit, QMainWindow, QMenu,
+    QFrame, QHBoxLayout, QHeaderView, QInputDialog, QLabel, QLayout, QLineEdit, QMainWindow, QMenu,
     QMessageBox, QProgressBar, QPushButton, QScrollArea, QSlider, QSpinBox, QSplitter, QStyledItemDelegate,
     QTableWidget, QTableWidgetItem, QTabWidget, QTextEdit, QVBoxLayout, QWidget, QWidgetItem)
 
@@ -1236,12 +1236,24 @@ class Main(QMainWindow):
         self.rec_btn.clicked.connect(self.show_recommendations)
         self.rec_btn.hide()
         sv.addWidget(self.rec_btn)
-        b = QPushButton("Copy team for Discord")
-        b.setToolTip("Main platoon (by role) / Flex (best rat divers) / Defense (only players placed in "
-                     "Defense) / swaps / players to invite if short / bench")
+        row = QHBoxLayout()
+        b = QPushButton("💬 Discord")
+        b.setToolTip("Copy the team for Discord: main platoon (by role) / Flex (best rat divers) / Defense (only "
+                     "players placed in Defense) / swaps / players to invite if short / bench")
         b.setObjectName("accent")
         b.clicked.connect(self.copy_discord)
-        sv.addWidget(b)
+        row.addWidget(b)
+        b = QPushButton("📤 Share code")
+        b.setToolTip("Copy a team code for the other officers: pasted into their app (📥 Import or Ctrl+V) it\n"
+                     "becomes this exact team, locked in for this war date, with the same Defense / Flex.\n"
+                     "Tip: 🔒 Lock in first so your own team can't change afterwards either.")
+        b.clicked.connect(self.copy_team_code)
+        row.addWidget(b)
+        b = QPushButton("📥 Import")
+        b.setToolTip("Import a team code from another officer (from the clipboard, or paste it)")
+        b.clicked.connect(lambda: self.import_team_code())
+        row.addWidget(b)
+        sv.addLayout(row)
         self.comp_lbl = QLabel()
         self.comp_lbl.setTextFormat(Qt.TextFormat.RichText)
         sv.addWidget(self.comp_lbl)
@@ -1352,16 +1364,20 @@ class Main(QMainWindow):
         self.parties_info.setObjectName("muted")
         top.addWidget(self.parties_info, 1)
         v.addLayout(top)
-        hint = QLabel("⚡ Flex: the best rat divers (Kunoichi, Ninja, Hashashin, Scholar, Maegu, Lahn, Corsair, "
-                      "Sorceress) by value; size = Flex in the top bar.   🛡 Defense: everyone picked for Defense "
-                      "is always in it; empty slots (up to Def in the top bar) go to the least useful attackers: "
-                      "worst stats + weakest class, never Shai.")
+        b = QPushButton("Reset Defense picks")
+        b.setToolTip("Forget every player put in / kept out of Defense by hand (back to automatic)")
+        b.clicked.connect(self.reset_defense)
+        top.addWidget(b)
+        hint = QLabel("🛡 Defense: players placed in Defense (signup post, or + here) are always in it; empty slots "
+                      "(up to Def in the top bar) go to the weakest classes, never Shai, Valkyrie or the rage (BSR) "
+                      "classes. − takes a player out of Defense (the next weakest class fills in), + puts one in. "
+                      "⚡ Flex: the best rat divers by value; size = Flex in the top bar.")
         hint.setObjectName("muted")
         hint.setWordWrap(True)
         v.addWidget(hint)
         sp = QSplitter()
-        heads = ["Player", "Class", "Role", "Value", "Stats", "Tier", "Why"]
-        for attr, title in (("flex_tbl", "⚡ Flex"), ("def_tbl", "🛡 Defense")):
+        heads = ["", "Player", "Class", "Role", "Value", "Tier", "Why"]      # own stats: in the player tooltip
+        for attr, title in (("main_tbl", "Main platoon"), ("flex_tbl", "⚡ Flex"), ("def_tbl", "🛡 Defense")):
             box = QFrame()
             box.setObjectName("card")
             bv = QVBoxLayout(box)
@@ -1370,12 +1386,13 @@ class Main(QMainWindow):
             bv.addWidget(lb)
             setattr(self, attr + "_head", lb)
             t = make_table(heads)
-            t.setItemDelegateForColumn(3, ScoreDelegate(self))
             t.setItemDelegateForColumn(4, ScoreDelegate(self))
             t.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
             t.customContextMenuRequested.connect(lambda pos, t=t: self._ctx(t, pos))
-            for i, wd in enumerate([140, 170, 76, 90, 90, 44]):
+            t.cellClicked.connect(lambda r, c, t=t: self._party_cell(t, r, c))
+            for i, wd in enumerate([24, 118, 150, 66, 80, 38]):
                 t.setColumnWidth(i, wd)
+            compact_rows(t)
             bv.addWidget(t)
             setattr(self, attr, t)
             sp.addWidget(box)
@@ -1387,7 +1404,7 @@ class Main(QMainWindow):
         return w
 
     def _render_parties(self, st: Settings):
-        for t in (self.flex_tbl, self.def_tbl):
+        for t in (self.main_tbl, self.flex_tbl, self.def_tbl):
             t.setSortingEnabled(False)
             t.setRowCount(0)
         if not self.res:
@@ -1395,19 +1412,29 @@ class Main(QMainWindow):
             self.main_lbl.setText("")
             return
         plan = party_plan(self.res, st)
-        for t, members in ((self.flex_tbl, plan.flex), (self.def_tbl, plan.defense)):
+        order = {r: i for i, r in enumerate(["support", "frontline", "caster", "ranged", "diver"])}
+        main = sorted(plan.main, key=lambda s: (order.get(s.role, 9), -s.value))
+        for t, members in ((self.main_tbl, main), (self.flex_tbl, plan.flex), (self.def_tbl, plan.defense)):
             t.setRowCount(len(members))
+            out = t is self.def_tbl
             for r, s in enumerate(members):
                 filler = s.p.name in plan.def_filled
-                t.setItem(r, 0, item(s.p.name, player_tip(s), bold=True, icon=signup_icon(s.signup)))
-                t.setItem(r, 1, item(s.p.class_spec, icon=class_icon(s.meta)))
-                t.setItem(r, 2, item(s.role, color=ROLE_COLORS.get(s.role)))
-                t.setItem(r, 3, score_item(s.value))
-                t.setItem(r, 4, score_item(s.player_score))
+                kept_out = st.defense.get(s.p.name) == "out"
+                t.setItem(r, 0, pick_item("−" if out else "+", False,
+                                          f"Take {s.p.name} out of Defense (the next weakest class fills in)" if out
+                                          else f"Put {s.p.name} in Defense"))
+                t.setItem(r, 1, item(s.p.name, player_tip(s), bold=True, icon=signup_icon(s.signup)))
+                t.setItem(r, 2, item(s.p.class_spec, icon=class_icon(s.meta)))
+                t.setItem(r, 3, item(s.role, color=ROLE_COLORS.get(s.role)))
+                t.setItem(r, 4, score_item(s.value))
                 t.setItem(r, 5, tier_item(s.meta))
-                t.setItem(r, 6, item(plan.why.get(s.p.name, ""), color="#ffb35c" if filler else "#7fe0a0"
-                                     if t is self.def_tbl else None))
+                why = plan.why.get(s.p.name, "") if t is not self.main_tbl else ""
+                if kept_out:
+                    why = ("kept out of Defense by hand · " + why).rstrip(" ·")
+                t.setItem(r, 6, item(why, color="#ffb35c" if filler else "#7fe0a0" if out else
+                                     "#a8979b" if kept_out else None))
         picked = len(plan.defense) - len(plan.def_filled)
+        self.main_tbl_head.setText(f"Main platoon ({len(plan.main)})")
         self.flex_tbl_head.setText(f"⚡ Flex ({len(plan.flex)}/{st.flex_size})"
                                    + (f"  — {plan.flex_short} short: no more rat classes in the team"
                                       if plan.flex_short else ""))
@@ -1415,16 +1442,31 @@ class Main(QMainWindow):
                                   f"{len(plan.def_filled)} filled in")
         self.parties_info.setText(f"Main {len(plan.main)} · Flex {len(plan.flex)} · Defense {len(plan.defense)}"
                                   f" · team {len(self.res.team)}/{st.size}")
-        order = {r: i for i, r in enumerate(["support", "frontline", "caster", "ranged", "diver"])}
         bsr = bsr_targets(self.res, st, plan)
-        self.main_lbl.setText("<b>Main platoon:</b> " + ", ".join(
-            f"<span style='color:{ROLE_COLORS.get(s.role, '#ddd')}'>{s.p.name}</span>"
-            f" <span style='color:#a8979b'>({s.p.cls})</span>"
-            for s in sorted(plan.main, key=lambda s: (order.get(s.role, 9), -s.value)))
-            + ("<br><b>🔥 BSR targets:</b> " + ", ".join(f"{i}. {s.p.name} ({s.p.class_spec})"
-                                                        for i, (s, _) in enumerate(bsr, 1)) if bsr else ""))
-        for t in (self.flex_tbl, self.def_tbl):
+        self.main_lbl.setText("<b>🔥 BSR targets:</b> " + ", ".join(f"{i}. {s.p.name} ({s.p.class_spec})"
+                                                                   for i, (s, _) in enumerate(bsr, 1)) if bsr else "")
+        for t in (self.main_tbl, self.flex_tbl, self.def_tbl):
             t.setSortingEnabled(True)
+
+    def _party_cell(self, t: QTableWidget, r: int, c: int):
+        if c == 0 and t.item(r, 1):
+            self.set_defense(t.item(r, 1).text(), "out" if t is self.def_tbl else "in")
+
+    def set_defense(self, name: str, value: str | None):
+        """Defense by hand: "in" always in it, "out" never, None = automatic."""
+        d = self.cfg.setdefault("defense", {})
+        if value is None:
+            d.pop(name, None)
+        else:
+            d[name] = value
+        self.status.showMessage({"in": f"{name} put in Defense.", "out": f"{name} taken out of Defense.",
+                                 None: f"{name}: Defense automatic again."}[value], 6000)
+        QTimer.singleShot(0, self.rebuild)
+
+    def reset_defense(self):
+        self.cfg.pop("defense", None)
+        self.status.showMessage("Defense back to automatic.", 6000)
+        self.rebuild()
 
     def _subs_tab(self):
         w = QWidget()
@@ -2278,16 +2320,20 @@ class Main(QMainWindow):
     # ---------------------------------------------------------------- build + render
     def settings(self) -> Settings:
         qd = self.date.date()
+        day = date(qd.year(), qd.month(), qd.day())
+        parties = dict(self.cfg.get("signups", {}).get("party", {}))
+        parties.update(teams.locked_parties(day))          # a locked / shared team keeps its Defense & Flex
         return Settings(tier=self.tier(), size=self.size.value(),
-                        war_date=date(qd.year(), qd.month(), qd.day()),
+                        war_date=day,
                         meta_weight=self.weight.value() / 100, shai_per=self.shai.value(),
                         max_same_class=self.maxsame.value(), flex_size=self.flex.value(),
                         def_size=self.defn.value(), bsr_size=self.bsrn.value(),
-                        parties=dict(self.cfg.get("signups", {}).get("party", {})),
+                        parties=parties,
                         overrides=dict(self.cfg.get("overrides", {})),
                         signups=dict(self.cfg.get("signups", {}).get("status", {})),
                         comp_weight=self.comp.value() / 100,
-                        locked=teams.locked_names(date(qd.year(), qd.month(), qd.day())))
+                        locked=teams.locked_names(day),
+                        defense=dict(self.cfg.get("defense", {})))
 
     def rebuild(self, *_):
         if self._building:
@@ -2382,7 +2428,9 @@ class Main(QMainWindow):
                 notes.append(f"🔥 BSR #{bsr_rank[p.name]}")
             if p.name in swapped_in:
                 notes.append(f"⇄ in for {swapped_in[p.name]}")
-            if s.locked:
+            if st.defense.get(p.name) == "in":
+                notes.append("🛡 Defense (by hand)")
+            elif s.locked:
                 notes.append("🛡 Defense (locked)")
             elif p.name in def_names:
                 notes.append("🛡 Defense (filler)")
@@ -2506,9 +2554,74 @@ class Main(QMainWindow):
             teams.unlock(day)
             self.status.showMessage(f"Team for {day:%a %d %b} unlocked.", 6000)
         elif self.res and self.res.team:
-            teams.lock(day, [s.p.name for s in self.res.team])
+            teams.lock(day, [s.p.name for s in self.res.team], {s.p.name: s.party for s in self.res.team})
             self.status.showMessage(f"Team locked in for {day:%a %d %b} ({len(self.res.team)} players).", 8000)
         self.rebuild()
+
+    def copy_team_code(self):
+        res, st = self.res, self.settings()
+        if not res or not res.team:
+            self.status.showMessage("No team to share yet.", 6000)
+            return
+        defense = {s.p.name for s in party_plan(res, st).defense}          # picked, by hand and fillers
+        parties = {s.p.name: s.party for s in res.team if s.party and s.party != "Main"
+                   and not s.party.lower().startswith("def")}
+        parties.update({n: "Defense" for n in defense})
+        code = teams.encode_code(st.war_date, st.tier, st.size, st.flex_size, st.def_size,
+                                 guildcheck.csv_guild(self.players) or "", [s.p.name for s in res.team], parties)
+        QApplication.clipboard().setText(f"🛡 Team for {st.war_date:%a %d %b} ({len(res.team)} players), paste "
+                                         f"into Node War Team Builder: {code}")
+        self.status.showMessage(f"Team code copied ({len(res.team)} players, {st.war_date:%a %d %b}). Paste it "
+                                "in Discord; officers import it with 📥 Import or Ctrl+V.", 10000)
+
+    def import_team_code(self, text: str | None = None) -> bool:
+        """Turn a shared team code into the same team here, locked in for its war date."""
+        if text is None:
+            text = QApplication.clipboard().text()
+            try:
+                teams.decode_code(text)
+            except ValueError:
+                text, ok = QInputDialog.getMultiLineText(self, "Import team code",
+                                                         "Paste the team code (the whole Discord message is fine):")
+                if not ok or not text.strip():
+                    return False
+        try:
+            c = teams.decode_code(text)
+        except ValueError as e:
+            QMessageBox.warning(self, "Team code", str(e))
+            return False
+        if not self.players:
+            QMessageBox.information(self, "No roster", "Load the roster CSV first.")
+            return False
+        if not self._guild_allowed("team code", guildcheck.code_foreign, c["guild"]):
+            return False
+        known = {p.name for p in self.players}
+        missing = [n for n in c["names"] if n not in known]
+        day = c["day"]
+        old = teams.locked_names(day)
+        if old is not None and old != c["names"]:
+            ask = QMessageBox.question(self, "Replace locked team?",
+                                       f"A different team is already locked in for {day:%a %d %b}.\n"
+                                       "Replace it with the imported one?")
+            if ask != QMessageBox.StandardButton.Yes:
+                return False
+        teams.lock(day, c["names"], {n: c["parties"].get(n, "Main") for n in c["names"]})
+        for w, v in ((self.size, c["size"]), (self.flex, c["flex"]), (self.defn, c["defense"])):
+            w.blockSignals(True)
+            w.setValue(v)
+            w.blockSignals(False)
+        self.tier_group.button(c["tier"]).setChecked(True)
+        self.date.blockSignals(True)
+        self.date.setDate(QDate(day.year, day.month, day.day))
+        self.date.blockSignals(False)
+        self.rebuild()
+        self.tabs.setCurrentIndex(0)
+        msg = f"Imported the team for {day:%a %d %b}: {len(c['names']) - len(missing)} players, locked in."
+        if missing:
+            msg += f" Not in your roster: {', '.join(missing[:6])}" + ("…" if len(missing) > 6 else "") + \
+                   " (load the latest roster CSV)."
+        self.status.showMessage(msg, 15000)
+        return True
 
     def _render_subs(self):
         res = self.res
@@ -2711,6 +2824,9 @@ class Main(QMainWindow):
     # ---------------------------------------------------------------- signups
     def paste_signups(self):
         md = QApplication.clipboard().mimeData()
+        if md.hasText() and teams.CODE_PREFIX in md.text():
+            self.import_team_code(md.text())
+            return
         if md.hasImage():
             self.import_signup_image(QImage(QApplication.clipboard().image()))
         elif md.hasUrls() and md.urls() and md.urls()[0].isLocalFile() and \
@@ -2812,8 +2928,7 @@ class Main(QMainWindow):
         idx = table.indexAt(pos)
         if not idx.isValid():
             return
-        col = 2 if table is self.team_tbl else \
-            0 if table in (self.plan_tbl, self.signup_tbl, self.flex_tbl, self.def_tbl) else 1
+        col = 2 if table is self.team_tbl else 0 if table in (self.plan_tbl, self.signup_tbl) else 1
         name_item = table.item(idx.row(), col)
         if not name_item:
             return
@@ -2830,6 +2945,12 @@ class Main(QMainWindow):
         for k in [None] + su.STATUSES:
             a = QAction(("✓ " if k == cur_su else "   ") + su.LABELS[k], self)
             a.triggered.connect(lambda _=False, v=k: self.set_signup(name, v))
+            sub.addAction(a)
+        cur_def = self.cfg.get("defense", {}).get(name)
+        sub = menu.addMenu("🛡 Defense")
+        for k, label in ((None, "Automatic"), ("in", "Put in Defense"), ("out", "Keep out of Defense")):
+            a = QAction(("✓ " if k == cur_def else "   ") + label, self)
+            a.triggered.connect(lambda _=False, v=k: self.set_defense(name, v))
             sub.addAction(a)
         if self.res and table not in (self.roster_tbl, self.signup_tbl):
             subs = self.res.sub_plan.get(name, [])

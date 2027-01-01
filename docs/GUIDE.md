@@ -22,6 +22,11 @@ auto-swaps players you mark Away.
   **+** puts them in (Must play; the weakest player who isn't Must play or Defense leaves).
 - **🔒 Lock in team** saves the team for the war date: it then stays exactly like that (data, signups or
   settings changing don't touch it; − / + / Auto-fill are off) until **🔓 Unlock**. Saved in teams.json.
+- **📤 Share code** copies one line for Discord with a team code (`NWTB1:…`): the war date, tier, team size,
+  Flex / Defense sizes, the players and who is in Defense / Flex. Another officer copies the message and
+  presses **📥 Import** (or Ctrl+V): their app shows exactly that team, locked in for that date (it asks
+  before replacing a different locked team; players missing from their roster are named: load the latest
+  roster CSV). Codes go through the same guild check as rosters and logs.
 - **Last NW** (both lists): when the player was last in the team, counted in node wars, not days: *last NW*,
   *3 NWs ago*, *never*. Each war date counts once: the team locked in for it, else the families in that
   war's Ikusa log (every log opened in War log is kept for this).
@@ -31,7 +36,10 @@ auto-swaps players you mark Away.
   and prio are **not** scored (still shown for info). Players with few wars are pulled toward average.
 - **Defense party is locked**: available Defense players (party from the signup post, else the CSV
   Party column) are always kept in the team and never swapped out by the optimiser.
-- **Flex & Defense** tab shows both parties with the reason for each pick (Flex / Def sizes in the top bar).
+- **Flex & Defense** tab shows the Main platoon, Flex and Defense with the reason for each pick (Flex / Def sizes
+  in the top bar). **−** in Defense takes a player out (the next weakest class fills the slot), **+** in Main or
+  Flex puts one in; right-click any player anywhere → **🛡 Defense** → Automatic / Put in / Keep out.
+  **Reset Defense picks** goes back to automatic. Players put in by hand show *🛡 Defense (by hand)* in the Team tab.
 - **🔥 BSR targets** (BSR box in the top bar, default 2, 0 = off): attackers (not Defense) on rage classes,
   ranked by class priority x (0.5 + 0.5 x own combat stats). Default priorities: Succession Berserker 100,
   Awakening Valkyrie 95, Succession Corsair 90, Seraph 85, Awakening Berserker 80, Awakening Drakania 70,
@@ -55,7 +63,9 @@ auto-swaps players you mark Away.
   `Flex`-size rat divers by value: Kunoichi, Ninja, Hashashin, Scholar, Maegu, Lahn, Corsair, Sorceress;
   override with `"_flex": [...]` in the config roles.json) and **Defense** (everyone placed in Defense
   in the signup post, else the CSV Party column; if fewer than `Def` in the top bar, the rest is filled
-  with the least useful attackers: worst stats + weakest class, never Shai, marked *(filler)*), then swaps, **To invite**
+  with the weakest classes, marked *(filler)*: the class decides, own stats only break ties; Shai, Valkyrie
+  and the rage/BSR classes are never fillers unless nobody else is left; change that list with
+  `"_defense_never": [["Valkyrie", ""], ["Berserker", "Succession"]]` in the config roles.json), then swaps, **To invite**
   (the recommended invites when short) and bench. Flex players are marked ⚡ Flex in the Team tab.
 - **War log (Ikusa)** tab: open an Ikusa `*.ikusa.json` session (auto-loads the newest from Downloads).
   Ikusa has only the kill feed, so class/role come from the roster CSV.

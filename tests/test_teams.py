@@ -55,6 +55,28 @@ with tempfile.TemporaryDirectory() as d:
     (Path(d) / "broken_2026-12-10.ikusa.json").write_text("{")
     assert T.ikusa_teams(Path(d)) == [(D[0], {"Ashmark", "Eiraward"})]
 
+# a lock can keep each player's party (Defense / Flex), so the plan is the same for every officer
+T.lock(D[4], ["Ashmark", "Caelflint"], parties={"Ashmark": "Defense"})
+assert T.locked_parties(D[4]) == {"Ashmark": "Defense"} and T.locked_parties(D[1]) == {}
+T.unlock(D[4])
+
+# team code: one line for Discord, back to the same team (the code is found inside the message)
+team = {"day": D[4], "tier": 1, "size": 30, "flex": 5, "defense": 5, "guild": "Cotton",
+        "names": ["Ashmark", "Caelflint", "Dornwake"], "parties": {"Ashmark": "Defense", "Dornwake": "Flex"}}
+code = T.encode_code(**team)
+assert code.startswith("NWTB1:") and " " not in code and len(code) < 400, code
+for wrapped in (code, f"🛡 Team for Fri 18 Dec: `{code}`", f"```\n{code}\n```", f"text {code}. more"):
+    assert T.decode_code(wrapped) == team, wrapped
+big = dict(team, names=[f"Player{i:02d}_Longname" for i in range(50)])
+assert len(T.encode_code(**big)) < 1500                                       # fits a Discord message
+for bad in ("hello", "NWTB1:", "NWTB1:abc$", code[:-6], "NWTB9:" + code[6:]):
+    try:
+        T.decode_code(bad)
+    except ValueError as e:
+        assert str(e), bad
+    else:
+        raise AssertionError(f"accepted {bad!r}")
+
 # a locked team stays exactly as locked, whatever else changes
 players = load_csv(ROOT / "demo" / "demo-roster.csv")
 meta = gy.MetaModel(None, 1)

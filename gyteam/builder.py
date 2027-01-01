@@ -68,6 +68,30 @@ def bsr_priority(p: Player, table: list | None = None) -> float:
     return best
 
 
+# Never used to fill Defense (the platoon needs them): Valkyrie (both specs) and every rage (BSR) class above.
+# Override with "_defense_never" in the config roles.json; it replaces this list and the BSR classes, e.g.
+#   "_defense_never": [["Valkyrie", ""], ["Berserker", ""], ["Guardian", "Awakening"]]
+DEFAULT_DEFENSE_NEVER = [("Valkyrie", "")]
+
+
+def load_defense_never() -> list[tuple[str, str]]:
+    try:
+        raw = json.loads((config_dir() / "roles.json").read_text(encoding="utf-8")).get("_defense_never")
+    except (OSError, ValueError, AttributeError):
+        raw = None
+    if raw is None:
+        return [(norm_class(c), s.lower()) for c, s in DEFAULT_DEFENSE_NEVER] + [(c, s) for c, s, _ in load_bsr()]
+    try:
+        return [(norm_class(c), (sp or "").lower()) for c, sp in raw]
+    except (TypeError, ValueError):
+        return [(norm_class(c), s.lower()) for c, s in DEFAULT_DEFENSE_NEVER]
+
+
+def key_class(p, never: list[tuple[str, str]]) -> bool:
+    cls, spec = norm_class(p.cls), (p.spec or "").lower()
+    return any(c == cls and (not sp or sp == spec) for c, sp in never)
+
+
 def load_composition() -> dict[str, float]:
     """Role shares; override with a "_composition" block in the config-dir roles.json."""
     comp = dict(DEFAULT_COMPOSITION)
@@ -115,6 +139,7 @@ class Settings:
                                                     # only signed-up players are considered
     comp_weight: float = 0.6        # 0 = ignore role balance, 1 = strict role targets
     locked: list | None = None      # team locked in for this war date (family names): used as is
+    defense: dict = field(default_factory=dict)     # family name -> "in" / "out": Defense set by hand
 
 
 @dataclass
@@ -216,6 +241,11 @@ def score_players(players: list[Player], meta: MetaModel, st: Settings) -> list[
         elif st.signups:          # signups provided: only signed-up players can play
             sc.unavailable = "Undecided (signup)" if sc.signup else "Not signed up"
         sc.party = st.parties.get(p.name) or p.party or "Main"
+        by_hand = st.defense.get(p.name)
+        if by_hand == "in":
+            sc.party = "Defense"
+        elif by_hand == "out" and sc.party.lower().startswith("def"):
+            sc.party = "Main"
         sc.locked = sc.party.lower().startswith("def") and sc.available
         out.append(sc)
     return out
@@ -526,20 +556,33 @@ def party_plan(res: Result, st: Settings) -> PartyPlan:
     """Main / Flex / Defense for the picked team.
 
     Defense: everyone placed in Defense (signup post party, else the roster CSV Party column) is
-    always in it. If that is fewer than `st.def_size`, the rest is filled from the team with the
-    least useful attackers: worst own stats + weakest class (Shai/support are never taken, the
-    platoon needs them). Flex: the best `st.flex_size` rat divers (Kunoichi, Hashashin, Scholar…)
-    from who is left, by value. Everyone else is Main.
+    always in it, and so is anyone put in by hand (st.defense "in"; "out" keeps a player out of it
+    altogether). If that is fewer than `st.def_size`, the rest is filled from the team with the
+    weakest classes (class meta score; own stats only break ties). Shai/support and the key classes
+    (Valkyrie, rage/BSR classes: load_defense_never) are never fillers, unless nobody else is left.
+    Flex: the best `st.flex_size` rat divers (Kunoichi, Hashashin, Scholar…) from who is left, by
+    value. Everyone else is Main.
     """
     why: dict[str, str] = {}
-    defense = [s for s in res.team if s.party.lower().startswith("def")]
+    hand = st.defense
+    defense = [s for s in res.team if hand.get(s.p.name) == "in" or
+               (s.party.lower().startswith("def") and hand.get(s.p.name) != "out")]
     for s in defense:
-        why[s.p.name] = "picked for Defense"
+        why[s.p.name] = "put in Defense by hand" if hand.get(s.p.name) == "in" else "picked for Defense"
     need = max(0, st.def_size - len(defense))
-    fill = sorted([s for s in res.team if s not in defense and s.role != "support"], key=usefulness)[:need]
+    never = load_defense_never()
+    cands = [s for s in res.team if s not in defense and s.role != "support" and hand.get(s.p.name) != "out"]
+
+    def weakest(s):                          # the class decides; own stats only break ties
+        return (s.meta.score if s.meta else 0.5, s.player_score)
+
+    free = sorted([s for s in cands if not key_class(s.p, never)], key=weakest)
+    keys = sorted([s for s in cands if key_class(s.p, never)], key=weakest)
+    fill = (free + keys)[:need]
     for s in fill:
         tier = s.meta.tier_label if s.meta else "?"
-        why[s.p.name] = f"filler: weakest attacker (stats {s.player_score * 100:.0f}, class [{tier}])"
+        why[s.p.name] = (f"last resort: no weaker class left (class [{tier}])" if s in keys else
+                         f"filler: weak class [{tier}] (stats {s.player_score * 100:.0f})")
     defense += fill
 
     rest = [s for s in res.team if s not in defense]

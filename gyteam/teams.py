@@ -5,9 +5,11 @@ date if there is one, else the families in that war's Ikusa log (the War log His
 """
 from __future__ import annotations
 
+import base64
 import json
 import re
 import time
+import zlib
 from datetime import date
 from pathlib import Path
 
@@ -36,9 +38,10 @@ def _save(locks: dict):
     tmp.replace(p)
 
 
-def lock(day: date, names: list[str]):
+def lock(day: date, names: list[str], parties: dict | None = None):
+    """parties: family name -> party (Defense / Flex) kept with the team, so the plan stays the same."""
     locks = load_locks()
-    locks[day.isoformat()] = {"team": list(names), "at": time.time()}
+    locks[day.isoformat()] = {"team": list(names), "at": time.time(), "parties": dict(parties or {})}
     _save(locks)
 
 
@@ -53,9 +56,48 @@ def locked_names(day: date) -> list[str] | None:
     return list(e["team"]) if e and isinstance(e.get("team"), list) else None
 
 
+def locked_parties(day: date) -> dict:
+    e = load_locks().get(day.isoformat()) or {}
+    return dict(e.get("parties") or {})
+
+
 def locked_at(day: date) -> float | None:
     e = load_locks().get(day.isoformat())
     return e.get("at") if e else None
+
+
+# --------------------------------------------------------------------------- team codes
+# One line an officer pastes in Discord; another officer's app turns it back into the same locked team.
+CODE_PREFIX = "NWTB1:"
+_CODE = re.compile(r"NWTB(\d+):([A-Za-z0-9_-]*)")
+
+
+def encode_code(day: date, tier: int, size: int, flex: int, defense: int, guild: str, names: list[str],
+                parties: dict) -> str:
+    data = {"d": day.isoformat(), "t": tier, "n": size, "f": flex, "df": defense, "g": guild or "",
+            "team": list(names), "p": {k: v for k, v in parties.items() if k in names}}
+    raw = zlib.compress(json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode(), 9)
+    return CODE_PREFIX + base64.urlsafe_b64encode(raw).decode().rstrip("=")
+
+
+def decode_code(text: str) -> dict:
+    """The team in a code (found anywhere in the text). ValueError with a readable reason otherwise."""
+    m = _CODE.search(text or "")
+    if not m or not m.group(2):
+        raise ValueError("No team code found. It starts with NWTB1: (copy it with “Share code”).")
+    if m.group(1) != "1":
+        raise ValueError("This team code was made by a newer version of the app: update first.")
+    b = m.group(2)
+    try:
+        d = json.loads(zlib.decompress(base64.urlsafe_b64decode(b + "=" * (-len(b) % 4))).decode())
+        out = {"day": date.fromisoformat(d["d"]), "tier": int(d["t"]), "size": int(d["n"]),
+               "flex": int(d["f"]), "defense": int(d["df"]), "guild": str(d.get("g") or ""),
+               "names": [str(n) for n in d["team"]], "parties": {str(k): str(v) for k, v in d["p"].items()}}
+    except (ValueError, KeyError, TypeError, AttributeError, zlib.error) as e:
+        raise ValueError("The team code is incomplete or damaged: copy the whole code again.") from e
+    if out["tier"] not in (1, 2) or not out["names"]:
+        raise ValueError("The team code is incomplete or damaged: copy the whole code again.")
+    return out
 
 
 _IKUSA: dict[Path, tuple[float, tuple[date, set[str]] | None]] = {}
