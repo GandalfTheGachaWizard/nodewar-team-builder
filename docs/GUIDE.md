@@ -30,7 +30,12 @@ auto-swaps players you mark Away.
 - **Last NW** (both lists): when the player was last in the team, counted in node wars, not days: *last NW*,
   *3 NWs ago*, *never*. Each war date counts once: the team locked in for it, else the families in that
   war's Ikusa log (every log opened in War log is kept for this).
-- Player stats ↔ Class meta slider: 0 = only the player's own record, 100 = only class meta.
+- Player stats ↔ Class meta slider: 0 = only the player's own record, 100 = only class meta. Default 60/40:
+  a player's own performance counts a bit more than how strong their class is.
+- **Class rule**: Awakening Dark Knight and Agent (both specs) stay on the bench unless an officer picks them
+  (**+** / Must play, or placed in Defense). They are never auto-swapped in, suggested as subs or invites, and
+  *Not in the team* shows them as “Bench · class rule”. Change the list with
+  `"_bench": [["Dark Knight", "Awakening"], ["Agent", ""]]` in the config roles.json (`[]` turns it off).
 - Player score is **pure combat stats**: damage 60%, CC 25%, K/D 15% (Shai: ally heal 45%, damage 25%,
   CC 20%, K/D 10%), each compared to the class average so classes are fair. Attendance, gearscore, tags
   and prio are **not** scored (still shown for info). Players with few wars are pulled toward average.

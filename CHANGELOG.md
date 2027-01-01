@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.8.3
+
+**New**
+- Awakening Dark Knight and Agent (both specs) now stay on the bench unless an officer picks them (+ / Must play, or placed in Defense). They're never swapped in automatically or suggested as subs or invites, and the Not in the team list marks them "class rule".
+
+**Changed**
+- A player's own performance now counts a bit more than their class: the Player stats ↔ Class meta blend is 60/40 instead of 50/50 (a saved 50/50 is moved to 60/40 once; the slider still sets it).
+
 ## v1.8.2
 
 **New**

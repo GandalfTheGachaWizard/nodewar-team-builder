@@ -1094,7 +1094,10 @@ class Main(QMainWindow):
         g.addWidget(QLabel("Player stats"))
         self.weight = QSlider(Qt.Orientation.Horizontal)
         self.weight.setRange(0, 100)
-        self.weight.setValue(int(self.cfg.get("meta_weight", 50)))
+        if self.cfg.get("meta_weight") == 50 and not self.cfg.get("perf_first"):
+            self.cfg["meta_weight"] = 40          # 1.8.3: performance counts more than class (the old default was 50)
+        self.cfg["perf_first"] = True
+        self.weight.setValue(int(self.cfg.get("meta_weight", 40)))
         self.weight.setFixedWidth(120)
         self.weight.setToolTip("Balance between the player's own combat stats (damage first; attendance "
                                "and gearscore are ignored) and "
@@ -2509,7 +2512,8 @@ class Main(QMainWindow):
         if not res:
             self.pool_head.setText("Not in the team")
             return
-        rows = [(s, "Bench" + (" · signed up" if s.signup == su.SIGNED else "")) for s in res.bench] + \
+        rows = [(s, "Bench" + (" · class rule (pick by hand)" if s.rule_bench else "")
+                 + (" · signed up" if s.signup == su.SIGNED else "")) for s in res.bench] + \
                [(s, "Away (manual)" if s.override == AWAY else (s.unavailable or "Unavailable")) for s in res.out]
         self.pool_head.setText(f"Not in the team ({len(rows)})" + (" · 🔒 unlock to change" if locked else ""))
         t.setRowCount(len(rows))

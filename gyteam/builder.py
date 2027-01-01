@@ -7,6 +7,7 @@ import statistics
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
+from types import SimpleNamespace
 
 from .guildyapper import MetaModel, SpecMeta, load_roles, norm_class
 from .paths import config_dir
@@ -87,6 +88,23 @@ def load_defense_never() -> list[tuple[str, str]]:
         return [(norm_class(c), s.lower()) for c, s in DEFAULT_DEFENSE_NEVER]
 
 
+# Classes that stay on the bench unless an officer picks them (Must play, or placed in Defense).
+# Override with "_bench" in the config roles.json, e.g. "_bench": [["Dark Knight", "Awakening"], ["Agent", ""]];
+# an empty list turns the rule off.
+DEFAULT_BENCH_CLASSES = [("DarkKnight", "Awakening"), ("Agent", "")]
+
+
+def load_bench_classes() -> list[tuple[str, str]]:
+    try:
+        raw = json.loads((config_dir() / "roles.json").read_text(encoding="utf-8")).get("_bench")
+    except (OSError, ValueError, AttributeError):
+        raw = None
+    try:
+        return [(norm_class(c), (sp or "").lower()) for c, sp in (DEFAULT_BENCH_CLASSES if raw is None else raw)]
+    except (TypeError, ValueError):
+        return [(norm_class(c), sp.lower()) for c, sp in DEFAULT_BENCH_CLASSES]
+
+
 def key_class(p, never: list[tuple[str, str]]) -> bool:
     cls, spec = norm_class(p.cls), (p.spec or "").lower()
     return any(c == cls and (not sp or sp == spec) for c, sp in never)
@@ -127,7 +145,7 @@ class Settings:
     tier: int = 1
     size: int = 30
     war_date: date = field(default_factory=date.today)
-    meta_weight: float = 0.5        # 0 = only player stats, 1 = only class meta
+    meta_weight: float = 0.4        # 0 = only player stats, 1 = only class meta (60/40: performance first)
     shai_per: int = 10              # one Shai per N players (0 = no rule)
     max_same_class: int = 4
     flex_size: int = 5              # Flex party size (best "rat" divers)
@@ -157,6 +175,12 @@ class Scored:
     signup: str | None = None          # signups.STATUSES or None (not in the signup list)
     party: str = "Main"                # signup-post party, else the roster CSV party
     locked: bool = False               # Defense party: always kept in the team
+    rule_bench: bool = False           # class on the bench list (load_bench_classes): only picked by hand
+
+    @property
+    def pickable(self) -> bool:
+        """May the builder put this player in by itself (the bench-class rule gives way to officers' picks)."""
+        return not self.rule_bench or self.override == MUST or self.locked
 
     @property
     def available(self) -> bool:
@@ -212,6 +236,7 @@ def score_players(players: list[Player], meta: MetaModel, st: Settings) -> list[
             ratios[s][p.name] = v / b if b else v
     med = {s: (statistics.median(r.values()) or 1) if r else 1 for s, r in ratios.items()}
 
+    bench_classes = load_bench_classes()
     out = []
     for p in players:
         m = metas[p.name]
@@ -247,6 +272,7 @@ def score_players(players: list[Player], meta: MetaModel, st: Settings) -> list[
         elif by_hand == "out" and sc.party.lower().startswith("def"):
             sc.party = "Main"
         sc.locked = sc.party.lower().startswith("def") and sc.available
+        sc.rule_bench = key_class(p, bench_classes)
         out.append(sc)
     return out
 
@@ -393,7 +419,7 @@ def build(players: list[Player], meta: MetaModel, st: Settings) -> Result:
         return s.override in (FORCE, MUST) or s.unavailable is None
 
     targets = role_targets(st)
-    baseline = _select([s for s in scored if auto_ok(s)], st, warnings, targets)
+    baseline = _select([s for s in scored if auto_ok(s) and s.pickable], st, warnings, targets)
     base_names = {s.p.name for s in baseline}
     avail_bench = sorted([s for s in scored if s.available and s.p.name not in base_names],
                          key=lambda s: -s.value)
@@ -402,7 +428,7 @@ def build(players: list[Player], meta: MetaModel, st: Settings) -> Result:
     swaps = []
     used = set()
     for s in sorted([s for s in baseline if not s.available], key=lambda s: -s.value):
-        cands = [b for b in avail_bench if b.p.name not in used]
+        cands = [b for b in avail_bench if b.p.name not in used and b.pickable]
         ranked = rank_subs(s, cands, len(cands))
         # pick the sub that keeps the whole team best (role balance included), class cap if possible
         best = sorted(ranked, key=lambda x: (_class_ok(team, x.s, st),
@@ -428,11 +454,11 @@ def build(players: list[Player], meta: MetaModel, st: Settings) -> Result:
     bench = [s for s in avail_bench if s.p.name not in team_names]
     # backups: signed-up bench first; if that runs short (fewer signups than slots), suggest people who
     # haven't answered yet (undecided first). Never "can't" or manually Away players.
-    reserve = [s for s in scored if s.p.name not in team_names and s.override != AWAY
+    reserve = [s for s in scored if s.p.name not in team_names and s.override != AWAY and s.pickable
                and s.unavailable in ("Undecided (signup)", "Not signed up")]
     sub_plan = {}
     for s in team:
-        subs = rank_subs(s, bench)
+        subs = rank_subs(s, [b for b in bench if b.pickable])
         if len(subs) < 3 and reserve:
             extra = rank_subs(s, reserve, len(reserve))
             extra.sort(key=lambda x: (x.s.unavailable != "Undecided (signup)", -x.score))
@@ -495,7 +521,7 @@ def recommend_invites(res: Result, st: Settings, extra: int = 5) -> list[Invite]
     """
     names = {s.p.name for s in res.team}
     open_slots = max(0, st.size - len(res.team))
-    return _greedy_add(res.team, [s for s in res.scored if s.p.name not in names], st,
+    return _greedy_add(res.team, [s for s in res.scored if s.p.name not in names and s.pickable], st,
                        res.targets or role_targets(st), open_slots + extra, open_slots)
 
 
@@ -509,9 +535,12 @@ def recommend_classes(res: Result, st: Settings, meta: MetaModel, extra: int = 5
     if not meta.ok:
         return []
     roles = load_roles()
+    bench_classes = load_bench_classes()
     pool = []
     for m in meta.specs.values():
         if m.role != "support" and not m.per_war.get("damage") and m.tier_idx is None:
+            continue
+        if key_class(SimpleNamespace(cls=m.class_name, spec=m.spec), bench_classes):      # never recruit for a benched class
             continue
         role = roles.get(norm_class(m.class_name)) or ("support" if m.role == "support" else "diver")
         p = Player(name=f"{m.class_name} ({m.spec.capitalize()})", cls=m.class_name,
