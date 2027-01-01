@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.8.1
+
+**Fixed**
+- Manual signup posts (people apply and wait in **Available** until they're placed) are read correctly: everyone under Available used to be marked "can't" and left out of the team; they now count as signed up. The post's header and colour legend no longer show up as unknown names, and "Can’t" is recognised with either apostrophe.
+
 ## v1.8.0
 
 **New**

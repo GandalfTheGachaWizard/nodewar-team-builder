@@ -4,6 +4,8 @@ Understands the usual Discord signup-bot embed layout:
     Undecided (23)              -> comma separated names      -> "undecided"
     Can't (18)                  -> comma separated names      -> "cant"
     Waiting / Tentative / Late  -> comma separated names      -> "tentative"
+    Available (31)              -> applied, on the wait list  -> "signed" (manual-signup bot; "Kael (2)"
+                                   = wait-list streak, ignored)
     Defense · 3/5 · GS 749      -> party header, then lines like
     Cot Ashmark… 582 [Shai]  -> "<guild tag> <name> <gs> [class]" -> "signed"
 OCR needs the `tesseract` binary (Arch: tesseract + tesseract-data-eng); Pillow is used for
@@ -28,9 +30,10 @@ LABELS = {SIGNED: "Signed up", TENTATIVE: "Tentative", UNDECIDED: "Undecided", C
 
 _SECTION = [
     (re.compile(r"^\W*(undecided|no\s*response|not\s*signed)\b", re.I), UNDECIDED),
-    (re.compile(r"^\W*(can'?t|cant|cannot|declined?|absent|no)\b\W*\(", re.I), CANT),
-    # "Waiting" = signed up, not yet placed in a party (wait list)
-    (re.compile(r"^\W*(waiting|wait\s*list|waitlist|reserve|bench)\b", re.I), SIGNED),
+    (re.compile(r"^\W*(can['’`´]?t|cant|cannot|declined?|absent|no)\b\W*\(", re.I), CANT),
+    # "Waiting" / "Available" = signed up, not yet placed in a party (wait list; manual signups)
+    (re.compile(r"^\W*(waiting|wait\s*list|waitlist|reserve|bench|available|applied|applicants?)\b", re.I),
+     SIGNED),
     (re.compile(r"^\W*(tentative|maybe|late)\b", re.I), TENTATIVE),
     (re.compile(r"^\W*(accepted|signed|attending|yes)\b\W*\(", re.I), SIGNED),
 ]
@@ -38,6 +41,10 @@ _SECTION = [
 _PARTY = re.compile(r"^\W*[\w ]{2,20}?\s*[-·.•:|]\s*\d+\s*/\s*\d+", re.I)
 # "Cot Ashmark 888 [Maehwa]" / "Ashmark 888 [ Maehwa]"; OCR may turn [ into ( or €
 _MEMBER = re.compile(r"^\W*(?:(\S{1,6})\s+)?(\S{2,})\s+(\d{3,4})\b")
+# the post's header (Time:, Roster: 0 / 25, Signups: …) and the colour legend at the bottom: not names
+_SKIP = re.compile(r"^\W*(time|type|status|roster|signups?|avg\s*gs|date)\s*:|waitlist\s*streak|\bLead\b.*\bBSR\b",
+                   re.I)
+_STREAK = re.compile(r"\s*\(\s*\d+\s*\)\s*$")     # "Kaelveil (2)": wait-list streak after the name
 _TRUNC = re.compile(r"(\.\.+|…)$")
 
 
@@ -143,6 +150,7 @@ def parse(text: str, roster: list[str]) -> Parsed:
     party: str | None = None
 
     def put(token: str, status: str):
+        token = _STREAK.sub("", token.strip())
         name = m.match(token)
         if name and status == SIGNED and party:
             out.party[name] = party
@@ -157,7 +165,7 @@ def parse(text: str, roster: list[str]) -> Parsed:
 
     for raw in text.splitlines():
         line = raw.strip()
-        if not line:
+        if not line or _SKIP.search(line):
             continue
         hit = next((st for rx, st in _SECTION if rx.search(line)), None)
         if hit:

@@ -103,7 +103,9 @@ Pay $10 at https://ko-fi.com/brando_da for a key, then click **KEY** (top right)
   Signup dropdown or right-click → Signup; edit the read text and "Re-read names from text".
 - Once signups are pasted, **only signed-up players are used**: undecided, can't and anyone not in the
   post are out of the team, bench and subs. A signup also overrides stale "Away until"/NW-day tags.
-  "Waiting" (wait list) counts as signed up. **Clear signups** goes back to the whole roster.
+  "Waiting" (wait list) counts as signed up, and so does **Available** in manual-signup posts (people
+  who applied and wait to be placed; a wait-list streak like `Name (2)` is ignored). **Clear signups**
+  goes back to the whole roster.
 - **⚡ Auto-fill perfect team** clears Away marks and rebuilds.
 - **Composition**: the team is scored as a whole, not just as the sum of player values. Each role has a
   target share (Shai by the "1 Shai per" rule; then frontline 28%, caster 20%, ranged 12%, diver 30%);
