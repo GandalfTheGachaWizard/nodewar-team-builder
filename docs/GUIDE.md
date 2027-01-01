@@ -17,6 +17,14 @@ auto-swaps players you mark Away.
 - Right-click any player → Mark Away / Force available / Must play. Away starters are swapped with the
   best bench player (same class/spec > same role > best value); the Substitutions tab lists the swaps and
   a 3-deep backup list for every starter.
+- Team tab: **−** next to a player takes them out (Away; the best bench player fills the slot). The second
+  list, **Not in the team**, shows everyone else with why they aren't in (bench, Away, not signed up…);
+  **+** puts them in (Must play; the weakest player who isn't Must play or Defense leaves).
+- **🔒 Lock in team** saves the team for the war date: it then stays exactly like that (data, signups or
+  settings changing don't touch it; − / + / Auto-fill are off) until **🔓 Unlock**. Saved in teams.json.
+- **Last NW** (both lists): when the player was last in the team, counted in node wars, not days: *last NW*,
+  *3 NWs ago*, *never*. Each war date counts once: the team locked in for it, else the families in that
+  war's Ikusa log (every log opened in War log is kept for this).
 - Player stats ↔ Class meta slider: 0 = only the player's own record, 100 = only class meta.
 - Player score is **pure combat stats**: damage 60%, CC 25%, K/D 15% (Shai: ally heal 45%, damage 25%,
   CC 20%, K/D 10%), each compared to the class average so classes are fair. Attendance, gearscore, tags
@@ -168,3 +176,25 @@ Data cache: `~/.cache/guildyapper-team-builder/` (Windows: `%LOCALAPPDATA%`). St
   against strong guilds (who beat us that war) vs weak ones, flagging players who only do well against
   weak guilds or keep missing wars.
 
+
+## War map
+
+Where our kills (green dots) and deaths (red ✕) happened, on the game's world map, with the tier's forts
+(Balenos + Serendia for T1) where they really stand: blue = held by us, red = held by an enemy, grey = nobody yet.
+Who holds a fort comes from the fort captures newer Ikusa versions log (guild from the capture, the alliance
+roster or the kill feed); hover a fort for its capture history. Live shows the holders now, After the war at
+the slider time, and both list the holders. Holding a fort is not a guild's base (that's where it put its
+flag), and Ikusa doesn't log enemy flags, so the map doesn't show bases. Forts whose spot isn't measured yet sit on their node, faded
+and marked (approx.). **Map** sets how bright the map is under the marks (50 % by default; Off = plain grid). Map tiles are
+downloaded the first time an area is shown (from exi66/bdo-map-tiles, the game's own radar images,
+© Pearl Abyss) and kept in the cache folder, so later wars work offline.
+Needs an Ikusa version that logs positions; older logs still fill the list beside the map.
+Wheel = zoom, drag = move, double-click = fit, hover a mark for who, whom and when.
+
+- **● Live**: keep this tab open during the war. It follows the newest `*.ikusa.json` in Downloads /
+  Documents/ikusa (or **Choose live log…** for the file Ikusa is writing) and re-reads it when it changes.
+  Each kill and death shows for 5 minutes (**Show each for**, 1–30), fading, then disappears so the
+  map stays readable. Marks under 15 s old get a ring.
+- **After the war** (or **Review whole war ▸**): the whole war on the map with a time slider and
+  ▶ Play (1–60×). Show everything up to the slider time, only the last 1 / 5 / 15 minutes, or the
+  whole war; filter by player and kills / deaths. Click a row or a mark to jump to that moment.

@@ -1,4 +1,4 @@
-name: Windows portable exe
+name: Windows + Linux builds
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 jobs:
-  build:
+  windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -72,14 +72,91 @@ jobs:
           name: NodeWarTeamBuilder-windows
           path: dist/NodeWarTeamBuilder.exe
 
-      - name: Attach to release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: dist/NodeWarTeamBuilder.exe
-          name: Node War Team Builder ${{ github.ref_name }}
-          body: |
-            **Windows:** download `NodeWarTeamBuilder.exe` below and double-click it. No install, no Python, OCR included.
-            If Windows SmartScreen shows "Windows protected your PC", click **More info → Run anyway** (the exe isn't code-signed).
+  linux:
+    # the oldest supported Ubuntu: the binary then runs on most current distros (glibc 2.35+)
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
 
-            Remove the Cotton branding and captcha with a key: https://ko-fi.com/brando_da
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install deps (Tesseract only for the self-test; the binary uses the system one)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tesseract-ocr tesseract-ocr-eng libegl1 libxkbcommon0 libdbus-1-3 libfontconfig1
+          python -m pip install --upgrade pip pyinstaller PyQt6 Pillow numpy opencv-python-headless
+
+      - name: Build single-file binary
+        run: |
+          pyinstaller --noconfirm --onefile --windowed \
+            --name NodeWarTeamBuilder \
+            --paths . \
+            --collect-submodules gyteam \
+            --add-data "gyteam:gyteam" \
+            packaging/launch.py
+          mv dist/NodeWarTeamBuilder dist/NodeWarTeamBuilder-linux
+          chmod +x dist/NodeWarTeamBuilder-linux
+          ls -la dist
+
+      - name: Self-test the binary
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          dist/NodeWarTeamBuilder-linux demo/demo-roster.csv --selftest selftest.json --signups docs/screenshots/team.png
+          cat selftest.json
+          python - <<'EOF'
+          import json, sys
+          r = json.load(open("selftest.json"))
+          checks = {"self-test ok": r.get("ok"), "OCR": r.get("ocr_chars", 0) >= 100, "team": r.get("team") == 30,
+                    "fort timer data": r.get("forttimer", {}).get("nodes", 0) >= 500}
+          bad = [k for k, v in checks.items() if not v]
+          sys.exit(f"failed: {bad}" if bad else 0)
+          EOF
+          # GUI smoke test: must still be running after 20 s
+          dist/NodeWarTeamBuilder-linux & pid=$!
+          sleep 20
+          kill -0 $pid || { echo "GUI exited early"; exit 1; }
+          kill $pid
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NodeWarTeamBuilder-linux
+          path: dist/NodeWarTeamBuilder-linux
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [windows, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Release notes (download help + this version's CHANGELOG section)
+        run: |
+          {
+            echo "**Windows:** download \`NodeWarTeamBuilder.exe\` below and double-click it. No install, no Python, OCR included."
+            echo "If Windows SmartScreen shows \"Windows protected your PC\", click **More info → Run anyway** (the exe isn't code-signed)."
+            echo
+            echo "**Linux:** download \`NodeWarTeamBuilder-linux\`, make it executable (\`chmod +x NodeWarTeamBuilder-linux\`) and run it."
+            echo "For reading signup screenshots install Tesseract (Arch: \`sudo pacman -S tesseract tesseract-data-eng\`, Ubuntu: \`sudo apt install tesseract-ocr\`)."
+            echo
+            echo "Remove the Cotton branding and captcha with a key: https://ko-fi.com/brando_da"
+            echo
+            echo "## What's new"
+            awk -v v="## ${GITHUB_REF_NAME}" '$0 == v {on=1; next} /^## / {on=0} on' CHANGELOG.md
+          } > notes.md
+          cat notes.md
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/NodeWarTeamBuilder.exe
+            dist/NodeWarTeamBuilder-linux
+          name: Node War Team Builder ${{ github.ref_name }}
+          body_path: notes.md

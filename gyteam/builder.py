@@ -114,6 +114,7 @@ class Settings:
     signups: dict = field(default_factory=dict)     # family name -> signups.STATUSES; non-empty =
                                                     # only signed-up players are considered
     comp_weight: float = 0.6        # 0 = ignore role balance, 1 = strict role targets
+    locked: list | None = None      # team locked in for this war date (family names): used as is
 
 
 @dataclass
@@ -383,6 +384,16 @@ def build(players: list[Player], meta: MetaModel, st: Settings) -> Result:
         else:
             swaps.append((s, None, "no one left on the bench"))
 
+    if st.locked is not None:               # locked in: exactly that team, whatever changed since
+        by_name = {s.p.name: s for s in scored}
+        team = [by_name[n] for n in dict.fromkeys(st.locked) if n in by_name]
+        baseline, swaps = list(team), []
+        gone = [n for n in st.locked if n not in by_name]
+        if gone:
+            warnings.append("Locked team: " + ", ".join(gone) + " no longer in the roster.")
+        in_team = {s.p.name for s in team}
+        avail_bench = sorted([s for s in scored if s.available and s.p.name not in in_team], key=lambda s: -s.value)
+
     team_names = {s.p.name for s in team}
     bench = [s for s in avail_bench if s.p.name not in team_names]
     # backups: signed-up bench first; if that runs short (fewer signups than slots), suggest people who
@@ -399,7 +410,7 @@ def build(players: list[Player], meta: MetaModel, st: Settings) -> Result:
                                                               else "not signed up"))
                      for x in extra[:3 - len(subs)]]
         sub_plan[s.p.name] = subs
-    out = sorted([s for s in scored if not s.available], key=lambda s: -s.value)
+    out = sorted([s for s in scored if not s.available and s.p.name not in team_names], key=lambda s: -s.value)
     team.sort(key=lambda s: (["support", "frontline", "caster", "ranged", "diver"].index(s.role)
                              if s.role in ("support", "frontline", "caster", "ranged", "diver") else 9,
                              -s.value))

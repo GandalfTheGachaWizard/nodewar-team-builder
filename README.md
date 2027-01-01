@@ -45,6 +45,7 @@
 | ⚖️ | **Composition-aware** | Scores the team as a whole: support / frontline / caster / ranged / diver targets, so ten great frontliners never beat a balanced lineup. Adjustable *Comp balance* slider. |
 | 📸 | **Signup screenshots** | Press **Ctrl+V** with a screenshot of the signup-bot post. OCR reads it, fuzzy-matches names (OCR slips, truncated names) and marks everyone ✔ signed / ? undecided / ✖ can't. Text paste works too. |
 | ⚡ | **Auto-fill perfect team** | One click rebuilds the best team from the people who signed up (waiting list included). |
+| ➖ | **Hand-pick & lock in** | **−** takes a player out, **+** puts anyone from the *Not in the team* list in, **🔒 Lock in** saves the team for the war date. *Last NW* shows when each player was last in the team (counted in node wars). |
 | 🛡 | **Flex & Defense tab** | Recommended Flex (best "rat" divers) and Defense parties. Everyone picked for Defense is always in it; empty Defense slots go to the least useful attackers (worst stats + weakest class, never Shai). |
 | ➕ | **Recommend invites** | Short on signups? See which roster players would improve the team most, and which class/spec fits the composition best. |
 | 🔄 | **Substitutions** | Mark someone Away (right-click) and the best replacement is swapped in automatically; a 3-deep backup plan for every starter. |
@@ -55,6 +56,7 @@
 | 🌀 | **Ball wipes** | Finds the seconds where many of you died at once: who died first, who got the kills, were the BSR targets alive. |
 | 📈 | **War history** | Saves every Ikusa log; per-player trend over the last 5–10 wars, and K/D vs strong vs weak guilds. |
 | 📊 | **Roster & class meta** | Every member with value, rating, avg damage, CC, healing, ally heal, K/D, attendance and gear. Class ratings are 50 % tier list + 50 % measured capped-war performance. |
+| 🗺 | **War map** | Our kills and deaths on the real BDO world map: live from the Ikusa log while the war runs (each shown for 5 min, then gone), or the whole war afterwards with a time slider. Forts at their real spots, coloured by who holds them. |
 | ⚔️ | **War log (Ikusa)** | Load an Ikusa `*.ikusa.json` session: who did better than their class average, who underperformed, role and class K/D, enemy breakdown and which classes to recruit. |
 | 🖥 | **CLI** | Everything headless: `python -m gyteam --cli roster.csv --signups post.png`. |
 
@@ -96,6 +98,13 @@ Install [Python 3.10+](https://www.python.org/downloads/) (tick *Add python.exe 
 </details>
 
 ## Install on Linux
+
+**Download:** get **`NodeWarTeamBuilder-linux`** from
+**[Releases → latest](https://github.com/GandalfTheGachaWizard/nodewar-team-builder/releases/latest)**, then
+`chmod +x NodeWarTeamBuilder-linux` and run it. No Python needed. For reading signup screenshots install
+Tesseract (Arch: `sudo pacman -S tesseract tesseract-data-eng`, Ubuntu: `sudo apt install tesseract-ocr`).
+
+**Or from source:**
 
 ```bash
 git clone https://github.com/GandalfTheGachaWizard/nodewar-team-builder.git
@@ -175,7 +184,7 @@ gyteam/            the app (PyQt6 GUI + CLI)
   guildcheck.py    guild detection for the Cotton lock / key binding
   license.py       keys, activation client, signed-file check
 packaging/         Windows exe entry point + icon
-.github/workflows/ builds the portable Windows exe on every release
+.github/workflows/ builds the Windows exe + Linux binary and publishes each release
 demo/              fictional demo roster, signups and Ikusa log
 tools/             demo-data + screenshot generators
 docs/              user guide and screenshots

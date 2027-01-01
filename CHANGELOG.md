@@ -1,0 +1,16 @@
+# Changelog
+
+## v1.8.0
+
+**New**
+- **War map** tab: follow the war live. Our kills and deaths appear on the map as the Ikusa log is written, each for 5 minutes (you can change it), fading out so the map never gets cluttered.
+- **After the war** on the War map: replay the whole war with a time slider and ▶ Play (1–60×), filter by player or by kills / deaths, and click any kill or death to jump to that moment.
+- The War map uses the real Black Desert world map, dimmed so the marks stand out (brightness adjustable). It downloads the first time and then works offline.
+- Forts are shown where they really stand for Balenos and Serendia, coloured by who holds them at that moment (us or an enemy), with each fort's capture history on hover. Fort holders need a recent Ikusa version that logs fort captures.
+- Team tab: **−** takes a player out of the team, and the new **Not in the team** list shows everyone else with why they aren't in; **+** puts them in.
+- **🔒 Lock in** saves the team for the war date, so it stays exactly as you picked it until you unlock it.
+- **Last NW** shows when each player was last in the team, counted in node wars (last NW, 3 NWs ago, never).
+- Linux download: a single file you can run without installing Python.
+
+**Changed**
+- The Team tab fits on one screen: fewer columns (the rest is in the player tooltip), rows sized to fit the whole team, and the buttons at the top of the side card. The old bench list is replaced by the Not in the team list.

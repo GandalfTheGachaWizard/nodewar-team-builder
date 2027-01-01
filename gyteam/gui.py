@@ -23,6 +23,7 @@ from . import guildcheck
 from . import license as lic
 from . import ikusa
 from . import signups as su
+from . import teams
 from .builder import (AUTO, AWAY, FORCE, MUST, OVERRIDES, Result, Scored, Settings, build, discord_text,
                       recommend_classes, recommend_invites, party_plan, split_parties, bsr_targets)
 from .paths import cache_dir, config_dir
@@ -409,6 +410,46 @@ def item(text, tip: str | None = None, color: str | None = None, bold=False, ico
         it.setFont(f)
     if icon:
         it.setIcon(icon)
+    return it
+
+
+class _FitRows(QObject):
+    """Rows as tall as the table allows for all of them to show (18-24 px); below 18 px it scrolls."""
+
+    def __init__(self, table: QTableWidget):
+        super().__init__(table)
+        self.t = table
+        table.viewport().installEventFilter(self)
+        table.model().rowsInserted.connect(lambda *_: self.apply())
+        table.model().rowsRemoved.connect(lambda *_: self.apply())
+
+    def eventFilter(self, obj, e):
+        if e.type() == e.Type.Resize:
+            self.apply()
+        return False
+
+    def apply(self):
+        n = self.t.rowCount()
+        h = self.t.viewport().height()
+        self.t.verticalHeader().setDefaultSectionSize(max(18, min(24, h // n)) if n and h > 0 else 24)
+
+
+def compact_rows(t: QTableWidget):
+    t.setIconSize(QSize(16, 16))
+    t.verticalHeader().setMinimumSectionSize(16)
+    t._fit = _FitRows(t)
+
+
+def pick_item(sign: str, locked: bool, tip: str) -> QTableWidgetItem:
+    """The clickable − / + cell of the Team tab (greyed out while the team is locked in)."""
+    it = QTableWidgetItem(sign)
+    it.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+    f = it.font()
+    f.setBold(True)
+    f.setPointSizeF(f.pointSizeF() * 1.3 if f.pointSizeF() > 0 else 13)
+    it.setFont(f)
+    it.setForeground(QBrush(QColor("#5a4a4f" if locked else "#ff7a8a" if sign == "−" else "#5fdc8a")))
+    it.setToolTip("Locked in: unlock the team to change it" if locked else tip)
     return it
 
 
@@ -891,6 +932,9 @@ class Main(QMainWindow):
         self.tabs.addTab(self._roster_tab(), "Roster")
         self.tabs.addTab(self._meta_tab(), "Class meta")
         self.tabs.addTab(self._ikusa_tab(), "War log (Ikusa)")
+        from .warmap import WarMapTab
+        self.map_tab = WarMapTab(self, logo_label(30))
+        self.tabs.addTab(self.map_tab, "War map")
         self.fort_tab = None
         try:
             from .forttimer.tab import FortTab
@@ -1134,17 +1178,36 @@ class Main(QMainWindow):
         w = QWidget()
         h = QHBoxLayout(w)
         sp = QSplitter()
-        self.team_tbl = make_table(["#", "Player", "Class", "Role", "Value", "Player", "Class meta",
-                                    "Tier", "Avg DMG", "CC/war", "Avg Heal", "Ally Heal", "K/D", "GS",
+        # − takes a player out, "Last NW" = node wars since they were last in the team
+        # (player score, class meta, heal and GS are in the player tooltip)
+        self.team_tbl = make_table(["", "#", "Player", "Last NW", "Class", "Role", "Value", "DMG", "CC", "K/D",
                                     "Notes"])
-        self.team_tbl.setItemDelegateForColumn(4, ScoreDelegate(self))
-        self.team_tbl.setItemDelegateForColumn(5, ScoreDelegate(self))
         self.team_tbl.setItemDelegateForColumn(6, ScoreDelegate(self))
         self.team_tbl.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.team_tbl.customContextMenuRequested.connect(lambda pos: self._ctx(self.team_tbl, pos))
-        for i, wd in enumerate([34, 150, 190, 80, 100, 100, 100, 44, 86, 60, 86, 86, 50, 48]):
+        self.team_tbl.cellClicked.connect(self._team_cell)
+        for i, wd in enumerate([24, 28, 130, 84, 165, 66, 92, 64, 44, 42]):
             self.team_tbl.setColumnWidth(i, wd)
+        compact_rows(self.team_tbl)
         sp.addWidget(self.team_tbl)
+
+        # second column: everyone not in the team, + puts them in
+        pool = QWidget()
+        pv = QVBoxLayout(pool)
+        pv.setContentsMargins(0, 0, 0, 0)
+        self.pool_head = QLabel("Not in the team")
+        self.pool_head.setStyleSheet("font-weight:700")
+        pv.addWidget(self.pool_head)
+        self.pool_tbl = make_table(["", "Player", "Last NW", "Class", "Value", "Why not in"])
+        self.pool_tbl.setItemDelegateForColumn(4, ScoreDelegate(self))
+        self.pool_tbl.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.pool_tbl.customContextMenuRequested.connect(lambda pos: self._ctx(self.pool_tbl, pos))
+        self.pool_tbl.cellClicked.connect(self._pool_cell)
+        for i, wd in enumerate([24, 120, 84, 168, 92]):
+            self.pool_tbl.setColumnWidth(i, wd)
+        compact_rows(self.pool_tbl)
+        pv.addWidget(self.pool_tbl, 1)
+        sp.addWidget(pool)
 
         side = QFrame()
         side.setObjectName("card")
@@ -1152,47 +1215,21 @@ class Main(QMainWindow):
         self.team_head = QLabel()
         self.team_head.setObjectName("title")
         sv.addWidget(self.team_head)
-        self.comp_lbl = QLabel()
-        self.comp_lbl.setTextFormat(Qt.TextFormat.RichText)
-        sv.addWidget(self.comp_lbl)
-        sv.addSpacing(6)
-        lab = QLabel("Classes in team")
-        lab.setStyleSheet("font-weight:600")
-        sv.addWidget(lab)
-        self.cls_lbl = QLabel()
-        self.cls_lbl.setWordWrap(True)
-        self.cls_lbl.setTextFormat(Qt.TextFormat.RichText)
-        sv.addWidget(self.cls_lbl)
-        sv.addSpacing(6)
-        lab = QLabel("🔥 BSR targets (feed rage to)")
-        lab.setStyleSheet("font-weight:600")
-        sv.addWidget(lab)
-        self.bsr_lbl = QLabel()
-        self.bsr_lbl.setWordWrap(True)
-        self.bsr_lbl.setTextFormat(Qt.TextFormat.RichText)
-        sv.addWidget(self.bsr_lbl)
-        sv.addSpacing(6)
-        lab = QLabel("Bench (best first)")
-        lab.setStyleSheet("font-weight:600")
-        sv.addWidget(lab)
-        self.bench_lbl = QLabel()
-        self.bench_lbl.setWordWrap(True)
-        self.bench_lbl.setTextFormat(Qt.TextFormat.RichText)
-        sv.addWidget(self.bench_lbl)
-        sv.addStretch(1)
-        wm = logo_label(150, 0.16)
-        wm.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        sv.addWidget(wm)
-        hint = QLabel("Right-click a player to mark them Away — the Substitutions tab then shows who "
-                      "to swap in. Hover anything for details.")
+        hint = QLabel("− out · + in · right-click for more")
         hint.setObjectName("muted")
-        hint.setWordWrap(True)
         sv.addWidget(hint)
-        b = QPushButton("⚡ Auto-fill perfect team")
+        row = QHBoxLayout()
+        self.lock_btn = QPushButton("🔒 Lock in")
+        self.lock_btn.setToolTip("Save this team for the war date: it stays exactly like this (even if data or "
+                                 "signups change) until you unlock it, and counts for “Last NW”")
+        self.lock_btn.clicked.connect(self.toggle_lock)
+        row.addWidget(self.lock_btn)
+        b = QPushButton("⚡ Auto-fill")
         b.setObjectName("accent")
         b.setToolTip("Best balanced team from the signed-up players only, Away marks cleared")
         b.clicked.connect(self.autofill)
-        sv.addWidget(b)
+        row.addWidget(b)
+        sv.addLayout(row)
         self.rec_btn = QPushButton("➕ Recommend invites")
         self.rec_btn.setToolTip("Fewer signed up than the team size: show who from the whole roster would "
                                 "best fill the open slots (ignores availability, changes nothing)")
@@ -1205,7 +1242,27 @@ class Main(QMainWindow):
         b.setObjectName("accent")
         b.clicked.connect(self.copy_discord)
         sv.addWidget(b)
-        side.setMinimumWidth(300)
+        self.comp_lbl = QLabel()
+        self.comp_lbl.setTextFormat(Qt.TextFormat.RichText)
+        sv.addWidget(self.comp_lbl)
+        lab = QLabel("Classes")
+        lab.setStyleSheet("font-weight:600")
+        sv.addWidget(lab)
+        self.cls_lbl = QLabel()
+        self.cls_lbl.setWordWrap(True)
+        self.cls_lbl.setTextFormat(Qt.TextFormat.RichText)
+        sv.addWidget(self.cls_lbl)
+        lab = QLabel("🔥 BSR targets (feed rage to)")
+        lab.setStyleSheet("font-weight:600")
+        sv.addWidget(lab)
+        self.bsr_lbl = QLabel()
+        self.bsr_lbl.setWordWrap(True)
+        self.bsr_lbl.setTextFormat(Qt.TextFormat.RichText)
+        sv.addWidget(self.bsr_lbl)
+        self.bench_lbl = QLabel()            # the bench is the "Not in the team" list now (kept for add-ons)
+        sv.addStretch(1)
+        side.setMinimumWidth(280)
+        sv.setSpacing(5)
         # the card grows with the team (class list, bench): scroll it instead of forcing the window height
         side_scroll = QScrollArea()
         side_scroll.setWidget(side)
@@ -1214,8 +1271,10 @@ class Main(QMainWindow):
         side_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         side_scroll.setMinimumWidth(320)
         sp.addWidget(side_scroll)
-        sp.setStretchFactor(0, 4)
-        sp.setStretchFactor(1, 1)
+        sp.setStretchFactor(0, 3)
+        sp.setStretchFactor(1, 2)
+        sp.setStretchFactor(2, 1)
+        sp.setSizes([980, 620, 330])          # scaled to the window; columns fit without scrolling sideways
         h.addWidget(sp)
         return w
 
@@ -2227,7 +2286,8 @@ class Main(QMainWindow):
                         parties=dict(self.cfg.get("signups", {}).get("party", {})),
                         overrides=dict(self.cfg.get("overrides", {})),
                         signups=dict(self.cfg.get("signups", {}).get("status", {})),
-                        comp_weight=self.comp.value() / 100)
+                        comp_weight=self.comp.value() / 100,
+                        locked=teams.locked_names(date(qd.year(), qd.month(), qd.day())))
 
     def rebuild(self, *_):
         if self._building:
@@ -2271,6 +2331,23 @@ class Main(QMainWindow):
         t.setSortingEnabled(False)
         t.setRowCount(0)
         res = self.res
+        locked = st.locked is not None
+        hist = teams.history(teams.load_locks(), teams.ikusa_teams(ikusa.archive_dir()))
+
+        def last_nw(name):
+            k = teams.wars_ago(name, hist, st.war_date)
+            col = "#a8979b" if k is None else "#7fe0a0" if k == 1 else "#f2eded" if k <= 3 else "#ffb35c"
+            return num(teams.label(k, bool(hist)), k if k is not None else 999, col)
+
+        self._render_pool(st, locked, last_nw)
+        at = teams.locked_at(st.war_date) if locked else None
+        self.lock_btn.setText("🔓 Unlock" if locked else "🔒 Lock in")
+        self.lock_btn.setToolTip(
+            f"Locked in for {st.war_date:%a %d %b}" + (f" at {datetime.fromtimestamp(at):%d %b %H:%M}" if at else "")
+            + ". Unlock to change the team." if locked else
+            f"Save this team for {st.war_date:%a %d %b}: it stays exactly like this (even if data or signups "
+            "change) until you unlock it, and counts for “Last NW”")
+        self.lock_btn.setEnabled(bool(res) or locked)
         if not res:
             self.comp_lbl.setText("")
             self.rec_btn.hide()
@@ -2288,22 +2365,18 @@ class Main(QMainWindow):
         t.setRowCount(len(res.team))
         for r, s in enumerate(res.team):
             p = s.p
-            t.setItem(r, 0, num(str(r + 1), r))
+            t.setItem(r, 0, pick_item("−", locked, f"Take {p.name} out of the team (marks them Away; the best "
+                                      "bench player fills the slot)"))
+            t.setItem(r, 1, num(str(r + 1), r))
             nm = item(p.name, player_tip(s), bold=True, icon=signup_icon(s.signup))
-            t.setItem(r, 1, nm)
-            t.setItem(r, 2, item(p.class_spec, icon=class_icon(s.meta)))
-            t.setItem(r, 3, item(s.role, color=ROLE_COLORS.get(s.role)))
-            t.setItem(r, 4, score_item(s.value))
-            t.setItem(r, 5, score_item(s.player_score))
-            t.setItem(r, 6, score_item(s.meta.score if s.meta else 0.0))
-            t.setItem(r, 7, tier_item(s.meta))
-            t.setItem(r, 8, num(f"{p.dmg:,.0f}" if p.dmg is not None else "–", p.dmg or 0))
-            t.setItem(r, 9, num(f"{p.ccs:.0f}" if p.ccs is not None else "–", p.ccs or 0))
-            t.setItem(r, 10, num(f"{p.healing:,.0f}" if p.healing is not None else "–", p.healing or 0))
-            t.setItem(r, 11, num(f"{p.ally_heal:,.0f}" if p.ally_heal is not None else "–",
-                                 p.ally_heal or 0))
-            t.setItem(r, 12, num(f"{p.kd:.2f}" if p.kd is not None else "–", p.kd or 0))
-            t.setItem(r, 13, num(str(p.gearscore), p.gearscore))
+            t.setItem(r, 2, nm)
+            t.setItem(r, 3, last_nw(p.name))
+            t.setItem(r, 4, item(p.class_spec, icon=class_icon(s.meta)))
+            t.setItem(r, 5, item(s.role, color=ROLE_COLORS.get(s.role)))
+            t.setItem(r, 6, score_item(s.value))
+            t.setItem(r, 7, num(f"{p.dmg / 1000:,.0f}k" if p.dmg is not None else "–", p.dmg or 0))
+            t.setItem(r, 8, num(f"{p.ccs:.0f}" if p.ccs is not None else "–", p.ccs or 0))
+            t.setItem(r, 9, num(f"{p.kd:.2f}" if p.kd is not None else "–", p.kd or 0))
             notes = []
             if p.name in bsr_rank:
                 notes.append(f"🔥 BSR #{bsr_rank[p.name]}")
@@ -2318,7 +2391,7 @@ class Main(QMainWindow):
             if s.override == MUST:
                 notes.append("must play")
             notes += [x for x in p.tags if x.lower() in ("reliable", "new", "old gear")]
-            t.setItem(r, 14, item(" · ".join(notes), color="#7fd3ff" if p.name in swapped_in else None))
+            t.setItem(r, 10, item(" · ".join(notes), color="#7fd3ff" if p.name in swapped_in else None))
             if p.name in swapped_in:
                 for c in range(t.columnCount()):
                     if t.item(r, c):
@@ -2326,7 +2399,8 @@ class Main(QMainWindow):
         t.setSortingEnabled(True)
         t.sortByColumn(t.horizontalHeader().sortIndicatorSection(), t.horizontalHeader().sortIndicatorOrder())
 
-        self.team_head.setText(f"Tier {st.tier} · {len(res.team)}/{st.size} · {st.war_date:%a %d %b}")
+        self.team_head.setText(f"Tier {st.tier} · {len(res.team)}/{st.size} · {st.war_date:%a %d %b}"
+                               + (" · 🔒" if locked else ""))
         missing = st.size - len(res.team)
         self.rec_btn.setVisible(missing > 0 and bool(st.signups))
         self.rec_btn.setText(f"➕ Recommend invites ({missing} open)")
@@ -2349,7 +2423,6 @@ class Main(QMainWindow):
         avg = sum(s.value for s in res.team) / max(1, len(res.team))
         dm = [s.p.dmg for s in res.team if s.p.dmg is not None]
         cc = [s.p.ccs for s in res.team if s.p.ccs is not None]
-        hl = [s.p.healing for s in res.team if s.p.healing is not None]
         ah = [s.p.ally_heal for s in res.team if s.p.ally_heal is not None]
         nodata = len(res.team) - len(dm)
         self.comp_lbl.setText(
@@ -2358,8 +2431,6 @@ class Main(QMainWindow):
             f"<tr><td>Avg DMG / player</td><td align=right><b>{(sum(dm) / len(dm) if dm else 0):,.0f}</b></td></tr>"
             f"<tr><td>Team DMG / war</td><td align=right><b>{sum(dm):,.0f}</b></td></tr>"
             f"<tr><td>Team CC / war</td><td align=right><b>{sum(cc):,.0f}</b></td></tr>"
-            f"<tr><td>Avg CC / player</td><td align=right><b>{(sum(cc) / len(cc) if cc else 0):.0f}</b></td></tr>"
-            f"<tr><td>Avg healing / player</td><td align=right><b>{(sum(hl) / len(hl) if hl else 0):,.0f}</b></td></tr>"
             f"<tr><td>Team ally heal / war</td><td align=right><b>{sum(ah):,.0f}</b></td></tr>"
             f"<tr><td>Average value</td><td align=right><b>{avg*100:.0f}</b></td></tr></table>"
             + (f"<span style='color:#a8979b'>{nodata} player(s) without war stats not counted</span>"
@@ -2371,17 +2442,73 @@ class Main(QMainWindow):
         parts = []
         for cs, (n, m) in sorted(counts.items(), key=lambda kv: (-kv[1][0], kv[0])):
             lab = m.tier_label if m else "–"
-            parts.append(f"{n}× {cs} <span style='color:{TIER_COLORS.get(lab, '#888')}'>[{lab}]</span>")
-        self.cls_lbl.setText("<br>".join(parts))
+            short = cs.replace("(Awakening)", "Awk").replace("(Succession)", "Succ").replace("(Ascension)", "Asc")
+            parts.append(f"{n}× {short}" + (f" <span style='color:{TIER_COLORS.get(lab, '#888')}'>[{lab}]</span>"
+                                           if lab != "–" else ""))
+        self.cls_lbl.setText(" · ".join(parts))
         self.bsr_lbl.setText("<br>".join(
             f"{i}. <b>{s.p.name}</b> <span style='color:#a8979b'>{s.p.class_spec} · {why}</span>"
             for i, (s, why) in enumerate(bsr, 1))
             or "<span style='color:#a8979b'>no rage-target class in the team</span>" if st.bsr_size else
             "<span style='color:#a8979b'>off (BSR = 0)</span>")
-        self.bench_lbl.setText(", ".join(
-            ("<span style='color:#5fdc8a'>✔</span>" if s.signup == su.SIGNED else "")
-            + f"{s.p.name} <span style='color:#a8979b'>({s.p.cls})</span>"
-            for s in res.bench[:12]) or "nobody")
+
+    def _render_pool(self, st: Settings, locked: bool, last_nw):
+        """Everyone not in the team: the bench first, then who can't play and why."""
+        t = self.pool_tbl
+        t.setSortingEnabled(False)
+        t.setRowCount(0)
+        res = self.res
+        if not res:
+            self.pool_head.setText("Not in the team")
+            return
+        rows = [(s, "Bench" + (" · signed up" if s.signup == su.SIGNED else "")) for s in res.bench] + \
+               [(s, "Away (manual)" if s.override == AWAY else (s.unavailable or "Unavailable")) for s in res.out]
+        self.pool_head.setText(f"Not in the team ({len(rows)})" + (" · 🔒 unlock to change" if locked else ""))
+        t.setRowCount(len(rows))
+        for r, (s, why) in enumerate(rows):
+            t.setItem(r, 0, pick_item("+", locked, f"Put {s.p.name} in the team (Must play; the weakest "
+                                      "player who isn't Must play / Defense leaves)"))
+            t.setItem(r, 1, item(s.p.name, player_tip(s), bold=True, icon=signup_icon(s.signup)))
+            t.setItem(r, 2, last_nw(s.p.name))
+            t.setItem(r, 3, item(s.p.class_spec, icon=class_icon(s.meta)))
+            t.setItem(r, 4, score_item(s.value))
+            t.setItem(r, 5, item(why, color=None if why.startswith("Bench") else "#ffb35c"))
+        t.setSortingEnabled(True)
+
+    def _team_cell(self, r: int, c: int):
+        if c == 0 and self.team_tbl.item(r, 2):
+            self.team_remove(self.team_tbl.item(r, 2).text())
+
+    def _pool_cell(self, r: int, c: int):
+        if c == 0 and self.pool_tbl.item(r, 1):
+            self.team_add(self.pool_tbl.item(r, 1).text())
+
+    def _is_locked(self) -> bool:
+        if self.settings().locked is None:
+            return False
+        self.status.showMessage("The team is locked in for this date: 🔓 Unlock it first.", 6000)
+        return True
+
+    def team_remove(self, name: str):
+        if not self._is_locked():
+            self.set_override(name, AWAY)
+            self.status.showMessage(f"{name} taken out of the team (Away). + in “Not in the team” puts them "
+                                    "back.", 8000)
+
+    def team_add(self, name: str):
+        if not self._is_locked():
+            self.set_override(name, MUST)
+            self.status.showMessage(f"{name} put in the team (Must play).", 8000)
+
+    def toggle_lock(self):
+        day = self.settings().war_date
+        if teams.locked_names(day) is not None:
+            teams.unlock(day)
+            self.status.showMessage(f"Team for {day:%a %d %b} unlocked.", 6000)
+        elif self.res and self.res.team:
+            teams.lock(day, [s.p.name for s in self.res.team])
+            self.status.showMessage(f"Team locked in for {day:%a %d %b} ({len(self.res.team)} players).", 8000)
+        self.rebuild()
 
     def _render_subs(self):
         res = self.res
@@ -2659,7 +2786,7 @@ class Main(QMainWindow):
 
     def autofill(self):
         """Best balanced team from the signed-up players (everyone available if no signups)."""
-        if not self.res:
+        if not self.res or self._is_locked():
             return
         has = bool(self.cfg.get("signups", {}).get("status"))
         ov = self.cfg.setdefault("overrides", {})
@@ -2685,7 +2812,9 @@ class Main(QMainWindow):
         idx = table.indexAt(pos)
         if not idx.isValid():
             return
-        name_item = table.item(idx.row(), 0 if table in (self.plan_tbl, self.signup_tbl, self.flex_tbl, self.def_tbl) else 1)
+        col = 2 if table is self.team_tbl else \
+            0 if table in (self.plan_tbl, self.signup_tbl, self.flex_tbl, self.def_tbl) else 1
+        name_item = table.item(idx.row(), col)
         if not name_item:
             return
         name = name_item.text()

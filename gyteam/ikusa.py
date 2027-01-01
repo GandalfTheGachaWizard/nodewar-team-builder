@@ -72,6 +72,8 @@ class War:
     captures: list = field(default_factory=list)      # raw nodewar_fort_captures (newer Ikusa versions)
     stats: dict = field(default_factory=dict)         # family (casefold) -> CsvStats from Ikusa's result CSV
     stats_path: Path | None = None
+    guild_ids: dict = field(default_factory=dict)     # guild id -> guild name (alliance_roster, newer Ikusa)
+    war_forts: list = field(default_factory=list)     # [(region, fort name)] this war's forts (fort_hp nodes)
 
 
     @property
@@ -235,6 +237,10 @@ def load(path: str | Path) -> War:
     war = War(path, day, alliance, min(times) if times else "", max(times) if times else "",
               players, guilds, events, str(d.get("my_region") or ""), str(d.get("war_mode") or ""),
               list(d.get("nodewar_fort_captures") or []))
+    war.guild_ids = {r[2]: r[3] for r in ((d.get("alliance_roster") or {}).get("names") or [])
+                     if isinstance(r, list) and len(r) >= 4}
+    war.war_forts = [(n[1], n[3]) for n in ((d.get("fort_hp") or {}).get("nodes") or [])
+                     if isinstance(n, list) and len(n) >= 4]
     sp = find_stats_csv(path, day)
     if sp:
         try:
